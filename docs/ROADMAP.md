@@ -1,4 +1,4 @@
-Verified tasks: 27/39 (task count only). Owner authorized all six local phases. See PROGRESS.md for scope, acceptance evidence and open release gates. Commit references use local tags phase-N.
+Verified tasks: 30/39 (task count only). Owner authorized all six local phases. See PROGRESS.md for scope, acceptance evidence and open release gates. Commit references use local tags phase-N.
 ### Phase 1 — Foundation (v0.1, suggested Week 1)
 
 **Goal:** A deployable, responsive shell with the existing app launcher and a secure private workspace boundary.
@@ -72,9 +72,9 @@ Additional backlog: command palette, reusable snippets, optional deployment stat
 **Goal:** Broaden day-to-day utility, creative capabilities and device support.
 
 - [ ] Google Calendar integration (read-only initially, explicit OAuth setup).
-- [ ] Photography archive and year-based timeline.
-- [ ] Instagram Story layout maker (9:16, source-preserving local export).
-- [ ] Progressive Web App support and deliberate offline/cache policy.
+- [x] Photography archive and year-based timeline.
+- [x] Instagram Story layout maker (9:16, source-preserving local export).
+- [x] Progressive Web App support and deliberate offline/cache policy.
 - [ ] Performance and accessibility testing across supported devices.
 
 Additional backlog: custom widgets, focus mode, workspace profiles, time capsules, travel planner, wardrobe, fitness enhancements, archive filters and selected public gallery. Assess storage, cache, authentication and backup interactions before enabling offline private content.

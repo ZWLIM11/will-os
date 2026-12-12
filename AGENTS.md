@@ -10,3 +10,5 @@ Resume at the exact next action in PROGRESS.md. Maintain both plan copies, this 
 - phase-3 checkpoint — Implemented session-only spreadsheet mapping and review, local templates, bilingual report compilation, safe Markdown with backlinks, PDFs and flashcards. See PROGRESS.md for current next action.
 
 - phase-4 checkpoint — Added timed worker utilities, synthetic HTTP tester, snippets, tracked project links and site checks, private careers and résumé drafts, reusable prompt templates. See PROGRESS.md for current next action.
+
+- phase-5 checkpoint — Added year-based photo and document collections, timeline, local Story exports, travel, wardrobe, decision scores, offline PWA opt-in, workspace profiles, read-only calendar adapter and synthetic consent. See PROGRESS.md for current next action.

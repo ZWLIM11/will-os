@@ -1,10 +1,21 @@
-# WILL OS · 27/39 checklist items verified locally
+# WILL OS · 30/39 checklist items verified locally
 
-**Exact next action** — Add Archive, Creative Studio, scoped calendar adapter, PWA and customizable layouts.
+**Exact next action** — Implement permission-bounded local companion, record summaries, universal search, provider simulation and encrypted cross-profile reconciliation.
 
 Owner authorized all six sequential development phases on 13 Dec 2026. Base b846635. See docs/ROADMAP.md for every unchecked item, plus limitations below. Hosted preview, owner identity, logout, live integrations, real data and deployment remain unapproved or unverified. Run npm ci and npm run verify on Node 24 with Chrome. No need to repeat finished phases.
 
 <!-- history -->
+
+## Phase 5 · 0.5 · 2026-12-13 (phase-5)
+
+Added year-based photo and document collections, timeline, local Story exports, travel, wardrobe, decision scores, offline PWA opt-in, workspace profiles, read-only calendar adapter and synthetic consent.
+
+Passed lint, strict types, secret/sink checks, production builds, npm audit and 8 unit and 16 Chrome tests including 1080×1920 image headers, offline route navigation, mock consent/revocation, mobile width and local rendering checks.
+
+Outstanding — Google OAuth wiring and real account validation blocked. Phone hardware, assistive technology and multi-browser validation outstanding. No automatic gallery publication or video editing.
+
+Next at checkpoint — Implement permission-bounded local companion, record summaries, universal search, provider simulation and encrypted cross-profile reconciliation.
+
 
 ## Phase 4 · 0.4 · 2026-12-13 (phase-4)
 

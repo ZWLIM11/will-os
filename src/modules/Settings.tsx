@@ -1,6 +1,7 @@
 import { Choice, Toggle } from "../components/UI";
 import changes from "../../CHANGELOG.md?raw";
 import { Backup } from "./Backup";
+import { Layout } from "./Layout";
 export default function Settings() {
   return (
     <>
@@ -38,6 +39,7 @@ export default function Settings() {
           <pre>{changes}</pre>
         </details>
       </section>
+      <Layout />
       <Backup />
     </>
   );

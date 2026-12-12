@@ -23,3 +23,9 @@ Limitations — Trusted small workbooks only. No DuckDB, OCR, PDF report generat
 Added timed worker utilities, synthetic HTTP tester, snippets, tracked project links and site checks, private careers and résumé drafts, reusable prompt templates.
 
 Limitations — GitHub list and project stages are manual. No remote Cloudflare statuses, scheduled monitoring, unrestricted API targets or automatic publishing.
+
+## Phase 5 · 0.5 · 2026-12-13
+
+Added year-based photo and document collections, timeline, local Story exports, travel, wardrobe, decision scores, offline PWA opt-in, workspace profiles, read-only calendar adapter and synthetic consent.
+
+Limitations — Google OAuth wiring and real account validation blocked. Phone hardware, assistive technology and multi-browser validation outstanding. No automatic gallery publication or video editing.

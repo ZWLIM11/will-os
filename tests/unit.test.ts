@@ -83,3 +83,31 @@ it("allows clean project links only", () => {
   expect(approved("https://github.com.evil.invalid", "github.com")).toBe(false);
   expect(approved("https://github.com/?token=abc", "github.com")).toBe(false);
 });
+import { googleClient, scope } from "../src/modules/Calendar";
+import { frames } from "../src/modules/Creative";
+it("uses read-only Google scope, handles denial and revocation", async () => {
+  let revoked = false;
+  const client = googleClient(
+    {
+      authorize: async (s) => {
+        expect(s).toBe(scope);
+        return "mock";
+      },
+      revoke: async () => {
+        revoked = true;
+      },
+    },
+    async () => Response.json({ items: [] }),
+  );
+  expect(await client.list()).toEqual([]);
+  await client.revoke();
+  expect(revoked).toBe(true);
+  await expect(
+    googleClient({ authorize: async () => "", revoke: async () => {} }).list(),
+  ).rejects.toThrow();
+});
+it("makes a double-height first frame", () => {
+  const f = frames(3, 1080, 1920, 0, "Hero");
+  expect(f[0][3]).toBe(960);
+  expect(f[2][1]).toBe(1440);
+});

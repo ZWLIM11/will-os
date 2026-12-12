@@ -33,6 +33,9 @@ const Developer = lazy(() => import("./modules/Developer"));
 const Projects = lazy(() => import("./modules/Projects"));
 const Career = lazy(() => import("./modules/Career"));
 const Prompts = lazy(() => import("./modules/Prompts"));
+const Archive = lazy(() => import("./modules/Archive"));
+const Creative = lazy(() => import("./modules/Creative"));
+const Planner = lazy(() => import("./modules/Planner"));
 const Settings = lazy(() => import("./modules/Settings"));
 class Boundary extends Component<{ children: ReactNode }> {
   state = { failed: false };
@@ -73,23 +76,28 @@ function Cards({ list }: { list: Entry[] }) {
   );
 }
 import { Brief } from "./modules/Agenda";
+import { useLayout } from "./modules/Layout";
 function Overview() {
+  const { ids, hidden } = useLayout();
+  const focus = usePref("focus") === "true";
   return (
     <>
-      <section className="hero">
-        <Landscape />
-        <small>01 &nbsp; / &nbsp; IDENTITY</small>
-        <h2>Me, Myself & I.</h2>
-        <p>My world. My rules. My creations.</p>
-        <a
-          className="primary"
-          href={identity.url}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Explore my universe <ArrowUpRight />
-        </a>
-      </section>
+      {!focus && (
+        <section className="hero">
+          <Landscape />
+          <small>01 &nbsp; / &nbsp; IDENTITY</small>
+          <h2>Me, Myself & I.</h2>
+          <p>My world. My rules. My creations.</p>
+          <a
+            className="primary"
+            href={identity.url}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Explore my universe <ArrowUpRight />
+          </a>
+        </section>
+      )}
       <div className="between">
         <h2>Quick access</h2>
         <a
@@ -102,8 +110,8 @@ function Overview() {
       </div>
       <Brief />
       <Cards
-        list={apps.filter((a) =>
-          ["finance", "calendar", "vault", "projects"].includes(a.id),
+        list={ids.flatMap((id) =>
+          apps.filter((a) => a.id === id && !hidden.includes(id)),
         )}
       />
     </>
@@ -117,6 +125,12 @@ function Screen({ app }: { app: Entry }) {
       </section>
     );
   switch (app.id) {
+    case "archive":
+      return <Archive />;
+    case "creative":
+      return <Creative />;
+    case "planner":
+      return <Planner />;
     case "developer":
       return <Developer />;
     case "projects":
@@ -204,6 +218,7 @@ function Shell() {
     document.querySelector("h1")?.focus();
     window.scrollTo(0, 0);
   }, [path]);
+  const { hidden } = useLayout();
   const nav = (
     <nav
       onClick={(e) => {
@@ -212,26 +227,29 @@ function Shell() {
     >
       <div className="logo">WILL.</div>
       <small>THE SANCTUARY</small>
-      {apps.map((a) =>
-        a.group && ![app?.id, app?.group].includes(a.group) ? null : (
-          <div key={a.id}>
-            <Link
-              className={a.group ? "child" : ""}
-              aria-current={path === a.route ? "page" : undefined}
-              to={a.route}
-            >
-              <a.icon />
-              {a.label}
-              {a.phase > phase && <em>Planned</em>}
-            </Link>
-            {a.id === "home" && <External />}
-          </div>
-        ),
-      )}
+      {apps
+        .filter((a) => !hidden.includes(a.id))
+        .map((a) =>
+          a.group && ![app?.id, app?.group].includes(a.group) ? null : (
+            <div key={a.id}>
+              <Link
+                className={a.group ? "child" : ""}
+                aria-current={path === a.route ? "page" : undefined}
+                to={a.route}
+              >
+                <a.icon />
+                {a.label}
+                {a.phase > phase && <em>Planned</em>}
+              </Link>
+              {a.id === "home" && <External />}
+            </div>
+          ),
+        )}
     </nav>
   );
-  const hits = apps.filter((a) =>
-    a.label.toLowerCase().includes(q.toLowerCase()),
+  const hits = apps.filter(
+    (a) =>
+      !hidden.includes(a.id) && a.label.toLowerCase().includes(q.toLowerCase()),
   );
   return (
     <>

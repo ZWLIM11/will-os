@@ -2,6 +2,12 @@ import Dexie, { type Table } from "dexie";
 import { useLiveQuery } from "dexie-react-hooks";
 import { z } from "zod";
 export const kinds = [
+  "memory",
+  "photo",
+  "paper",
+  "trip",
+  "wardrobe",
+  "decision",
   "snippet",
   "project",
   "skill",

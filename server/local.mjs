@@ -2,6 +2,7 @@ import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { extname } from "node:path";
 const mime = {
+  ".webmanifest": "application/manifest+json",
   ".html": "text/html;charset=utf-8",
   ".css": "text/css",
   ".js": "text/javascript",
@@ -52,15 +53,18 @@ for (const port of [4172, 4173]) {
       )
         return deny(403);
       const path = req.url.split("?")[0];
-      const file = /^\/assets\/[\w.-]+$/.test(path)
-        ? path
-        : pub
-          ? /^\/(me-myself|portfolio|playground|gallery)?$/.test(path)
-            ? "/public.html"
-            : null
-          : /^(\/|\/app(\/[a-z-]+)*\/?)$/.test(path)
-            ? "/index.html"
-            : null;
+      const file =
+        !pub && ["/sw.js", "/manifest.webmanifest", "/icon.svg"].includes(path)
+          ? path
+          : /^\/assets\/[\w.-]+$/.test(path)
+            ? path
+            : pub
+              ? /^\/(me-myself|portfolio|playground|gallery)?$/.test(path)
+                ? "/public.html"
+                : null
+              : /^(\/|\/app(\/[a-z-]+)*\/?)$/.test(path)
+                ? "/index.html"
+                : null;
       if (!file || !mime[extname(file)]) return deny(404);
       try {
         const data = await readFile(
@@ -73,7 +77,7 @@ for (const port of [4172, 4173]) {
           "X-Content-Type-Options": "nosniff",
           "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
           "Content-Security-Policy":
-            "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; worker-src 'self'; connect-src 'self'; font-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
+            "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src 'self'; font-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
         });
         res.end(data);
       } catch {

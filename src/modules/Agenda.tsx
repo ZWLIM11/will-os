@@ -42,6 +42,7 @@ export function Brief() {
     </section>
   );
 }
+import Calendar from "./Calendar";
 export default function Agenda() {
   const today = day(),
     rows = useRows("agenda"),
@@ -49,8 +50,9 @@ export default function Agenda() {
   return (
     <>
       <section>
+        <Calendar />
         <h2>Today & next six days</h2>
-        <p>In-app reminders only · {today}. Google Calendar disconnected.</p>
+        <p>In-app reminders only · {today}. Local dates.</p>
         {rows
           .filter((r) => r.v.status !== "Done" && r.v.date <= end)
           .reverse()
