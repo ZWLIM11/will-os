@@ -12,3 +12,16 @@ Archive filters memories by year, tag or collection. Creative Studio processes u
 ## Intelligence and transfers
 Enable Companion, then check only the permissions you want. Try “open vault” or “remind me to stretch”. Scope Day, Week and Wrapped to selected categories. AI Studio includes local text extraction and recall practice. Browser AI is optional and requires a compatible, preinstalled on-device model. A provider simulation illustrates cost limits with zero external processing. The Market Terminal is a manual sample watchlist.
 In Settings opt in to private record search. To move records, generate an encrypted backup on the source. On the receiving profile choose Merge from another device, select modules and review conflicts. Restore is separate and replaces all records. Read docs/SECURITY.md before any operation.
+## Resume from the portable Git bundle
+The included WILL-OS.bundle contains the feature branch, base branch and all six tags. With Git and Node 24 installed, run the following from the directory containing the bundle. Choose an unused destination.
+
+```powershell
+git clone -b feature/will-os .\WILL-OS.bundle will-os-restored
+Set-Location .\will-os-restored
+npm ci --ignore-scripts
+npm run verify
+npm audit
+npm run dev
+```
+
+The restored clone points to the bundle as its Git origin. The original remote is https://github.com/ZWLIM11/will-os.git . Publishing requires separate approval. The bundle contains source and commit history only. It excludes generated assets, installed dependencies, test outputs, credentials and local user data. Stop the local preview before testing because both commands bind the same loopback ports.

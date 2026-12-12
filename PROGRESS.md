@@ -1,11 +1,14 @@
 # WILL OS · 33/39 checklist items verified locally
 
-**Exact next action** — Verify reproducibility in an independent clean checkout and run the Edge browser suite.
+**Exact next action** — For the next release gate, obtain explicit approval and an isolated staging hostname, then configure the Access settings in docs/ARCHITECTURE.md and test unauthenticated, alternate-host, owner and logout paths before enabling any real records. Without staging approval keep the loopback demo synthetic.
 
 Owner authorized all six sequential development phases on 13 Dec 2026. Base b846635. See docs/ROADMAP.md for every unchecked item, plus limitations below. Hosted preview, owner identity, logout, live integrations, real data and deployment remain unapproved or unverified. Run npm ci and npm run verify on Node 24 with Chrome. No need to repeat finished phases.
 
 ## Cross-phase local review
 All six local phases were implemented in order. The 33/39 count tracks the plan's top-level checkboxes only. It does not measure release readiness or optional backlog coverage. Current source passed npm run verify including ESLint, strict TypeScript, 14 Vitest tests, source checks, two Vite builds and 22 Chrome tests. Axe scanned all 20 private routes. Corrected skipped headings on three hubs. Added stricter backup validation, verified anchors on Me-Myself, an unconfigured staging Worker, an injectable Google consent client and an optional installed-only Browser AI adapter. No model download attempted. Tests inject synthetic clients.
+
+### Reproducibility
+Verified commit 45780a0 in an independent Git clone with npm ci --ignore-scripts on Node 24.21.0 and npm 11.19.0. Installed 247 packages. npm audit reported zero known vulnerabilities. Lint, strict typing, 14 unit tests, security scans and both builds passed from the clean tree. Edge could not launch in the Windows sandbox. Rerunning in a fresh isolated headless profile outside the sandbox passed all 22 Edge cases, including axe checks on all 20 registry routes. The original checkout passed the same 22 Chrome cases. Vite reports client directive warnings from third-party packages. Tests use ephemeral browser profiles and synthetic records only.
 
 ## Still open
 - P1 preview and real login/logout verification require approved isolated hosting, Access issuer, owner policy, audience and private hostname. The loopback demo is intentionally unauthenticated. No production edits.
@@ -24,7 +27,7 @@ Passed lint, strict types, secret/sink checks, production builds, npm audit and 
 
 Outstanding — No external AI or cloud sync. File-based merge only. No credentials or automatic service activation. Keep all release gates closed.
 
-Next at checkpoint — Verify reproducibility in an independent clean checkout and run the Edge browser suite.
+Next at checkpoint — For the next release gate, obtain explicit approval and an isolated staging hostname, then configure the Access settings in docs/ARCHITECTURE.md and test unauthenticated, alternate-host, owner and logout paths before enabling any real records. Without staging approval keep the loopback demo synthetic.
 
 
 ## Phase 5 · 0.5 · 2026-12-13 (phase-5)
