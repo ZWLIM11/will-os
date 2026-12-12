@@ -35,6 +35,7 @@ export default function Studio() {
     page(0);
   }
   function reset(c: Column[]) {
+    undo(undefined);
     columns(c);
     assign([]);
     match(0);
@@ -48,6 +49,8 @@ export default function Studio() {
     status(false);
   }
   function parse(file: File) {
+    show(undefined);
+    load([]);
     cancel();
     status(true);
     const w = new Worker(new URL("./import.worker.ts", import.meta.url), {
@@ -178,7 +181,15 @@ export default function Studio() {
               <input value={name} onChange={(e) => rename(e.target.value)} />
             </label>
             <button
-              disabled={!name.trim()}
+              disabled={
+                !name.trim() ||
+                cols.some(
+                  (c) =>
+                    !c.name.trim() ||
+                    c.name.length > 120 ||
+                    c.fallback.length > 1000,
+                )
+              }
               onClick={() =>
                 save("template", {
                   title: name,
@@ -255,6 +266,7 @@ export default function Studio() {
               <select
                 value={index}
                 onChange={(e) => {
+                  show(undefined);
                   pick(+e.target.value);
                   assign([]);
                 }}

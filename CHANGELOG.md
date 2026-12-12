@@ -35,3 +35,7 @@ Limitations — Google OAuth wiring and real account validation blocked. Phone h
 Added permission-scoped Companion, local date summaries and Wrapped, opt-in private search, ranked text excerpts and study prompts, manual market series, cost simulations and selective encrypted merge.
 
 Limitations — No external AI or cloud sync. File-based merge only. No credentials or automatic service activation. Keep all release gates closed.
+## 1.0-local review · 2026-12-13
+- Corrected heading levels in Life, Work and Developer Lab. Added direct links to the verified Me-Myself project and playground anchors.
+- Validated backup content for money fields, attachment types and column definitions. Added a private staging handler and explicit OAuth consent adapter with injected credentials and no default network integration.
+- Added Browser AI for a ready model only. No automatic model download. Added all-route accessibility and layout checks, fitness edits and Studio validation regression tests.

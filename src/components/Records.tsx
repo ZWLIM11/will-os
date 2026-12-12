@@ -83,6 +83,7 @@ export function Records({
       {draft && !masked && (
         <section>
           <form
+            data-kind={kind}
             onSubmit={async (e) => {
               e.preventDefault();
               const msg = validate?.(draft);
@@ -204,7 +205,13 @@ export function Records({
                   <button
                     onClick={() => {
                       open(r);
-                      window.scrollTo(0, 0);
+                      requestAnimationFrame(() => {
+                        const input = document.querySelector<HTMLInputElement>(
+                          `form[data-kind="${kind}"] input`,
+                        );
+                        input?.scrollIntoView({ block: "center" });
+                        input?.focus();
+                      });
                     }}
                   >
                     Edit

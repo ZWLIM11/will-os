@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { save, remove, useRows } from "../database/store";
 import { Records, title, date, tags } from "../components/Records";
 import { day } from "../app/prefs";
@@ -23,7 +23,10 @@ export function extract(source: string) {
     .map((r) => r.s)
     .join(" ");
 }
+import { askLocal } from "./model";
 export function Intelligence() {
+  const running = useRef<AbortController | null>(null);
+  const [busy, setBusy] = useState(false);
   const rows = useRows("conversation"),
     [provider, choose] = useState("Local extraction"),
     [text, edit] = useState(""),
@@ -35,13 +38,31 @@ export function Intelligence() {
     cost = (tokens * Number(price)) / 1000;
   const mock = provider === "Provider simulation";
   const spent = rows.reduce((n, r) => n + Number(r.v.cost || 0), 0);
-  function analyze() {
+  async function analyze() {
     if (!ok || !text.trim()) return;
     if (
       mock &&
       (!Number.isFinite(cost) || cost < 0 || spent + cost > Number(budget))
     )
       return show("Blocked by simulated budget");
+    if (provider === "Browser AI") {
+      consent(false);
+      setBusy(true);
+      show("");
+      const request = new AbortController();
+      running.current = request;
+      try {
+        show(await askLocal(text, request.signal));
+      } catch {
+        show(
+          "Blocked · no ready local model, cancelled or unsupported. No download requested.",
+        );
+      } finally {
+        setBusy(false);
+        running.current = null;
+      }
+      return;
+    }
     const result = extract(text);
     show(
       provider === "Study questions"
@@ -61,78 +82,89 @@ export function Intelligence() {
         <h2>Document assistant</h2>
         <p>
           On this device only · no paid calls. Rank sentences by word frequency,
-          make recall prompts, or simulate a provider budget. No generative
-          model is connected.
+          make recall prompts, or simulate a provider budget. Browser AI
+          requires an already available on-device model. It receives only your
+          excerpt. Review generated content. No cloud fallback.
         </p>
-        <label>
-          Provider / method
-          <select
-            value={provider}
-            onChange={(e) => {
-              choose(e.target.value);
-              show("");
-              consent(false);
-            }}
-          >
-            {["Local extraction", "Study questions", "Provider simulation"].map(
-              (p) => (
+        <fieldset disabled={busy}>
+          <label>
+            Provider / method
+            <select
+              value={provider}
+              onChange={(e) => {
+                choose(e.target.value);
+                show("");
+                consent(false);
+              }}
+            >
+              {[
+                "Local extraction",
+                "Study questions",
+                "Provider simulation",
+                "Browser AI",
+              ].map((p) => (
                 <option key={p}>{p}</option>
-              ),
-            )}
-          </select>
-        </label>
-        <label>
-          Approved excerpt
-          <textarea
-            maxLength={12000}
-            value={text}
-            onChange={(e) => {
-              edit(e.target.value);
-              show("");
-              consent(false);
-            }}
-          />
-        </label>
-        {mock && (
-          <div className="grid">
-            <label>
-              Simulated USD per 1k input tokens
-              <input
-                type="number"
-                value={price}
-                min="0"
-                onChange={(e) => {
-                  rate(e.target.value);
-                  show("");
-                }}
-              />
-            </label>
-            <label>
-              Simulated USD limit
-              <input
-                type="number"
-                value={budget}
-                min="0"
-                onChange={(e) => {
-                  limit(e.target.value);
-                  show("");
-                }}
-              />
-            </label>
-          </div>
+              ))}
+            </select>
+          </label>
+          <label>
+            Approved excerpt
+            <textarea
+              maxLength={12000}
+              value={text}
+              onChange={(e) => {
+                edit(e.target.value);
+                show("");
+                consent(false);
+              }}
+            />
+          </label>
+          {mock && (
+            <div className="grid">
+              <label>
+                Simulated USD per 1k input tokens
+                <input
+                  type="number"
+                  value={price}
+                  min="0"
+                  onChange={(e) => {
+                    rate(e.target.value);
+                    show("");
+                  }}
+                />
+              </label>
+              <label>
+                Simulated USD limit
+                <input
+                  type="number"
+                  value={budget}
+                  min="0"
+                  onChange={(e) => {
+                    limit(e.target.value);
+                    show("");
+                  }}
+                />
+              </label>
+            </div>
+          )}
+          <p>
+            Rough input estimate · {tokens} tokens (bytes ÷ 4) · simulated USD{" "}
+            {mock ? cost.toFixed(4) : "0"} · saved simulations{" "}
+            {spent.toFixed(4)} USD
+          </p>
+          <label className="row">
+            <input type="checkbox" checked={ok} onChange={() => consent(!ok)} />
+            Allow this method to process this synthetic excerpt locally once
+          </label>
+          <button disabled={!text.trim() || !ok} onClick={analyze}>
+            Analyze excerpt
+          </button>
+        </fieldset>
+        {busy && (
+          <button onClick={() => running.current?.abort()}>
+            Cancel local inference
+          </button>
         )}
-        <p>
-          Rough input estimate · {tokens} tokens (bytes ÷ 4) · simulated USD{" "}
-          {mock ? cost.toFixed(4) : "0"} · saved simulations {spent.toFixed(4)}{" "}
-          USD
-        </p>
-        <label className="row">
-          <input type="checkbox" checked={ok} onChange={() => consent(!ok)} />
-          Allow this method to process this synthetic excerpt locally once
-        </label>
-        <button disabled={!text.trim() || !ok} onClick={analyze}>
-          Analyze excerpt
-        </button>
         <pre role="status">{answer}</pre>
         {answer && !answer.startsWith("Blocked") && (
           <button
@@ -162,6 +194,7 @@ export function Intelligence() {
                 </p>
                 <pre>{r.v.answer}</pre>
                 <button
+                  disabled={busy}
                   onClick={() => {
                     edit(r.v.text);
                     consent(false);
@@ -189,6 +222,7 @@ export function Intelligence() {
       >
         {(r) => (
           <button
+            disabled={busy}
             onClick={() => {
               choose(r.v.type);
               edit((r.v.instructions + "\n" + text).slice(0, 12000));

@@ -73,7 +73,8 @@ export default function Finance() {
         validate={(v) => {
           try {
             net(v);
-            sen(v.saved);
+            for (const key of ["saved", "fixed", "variable", "deductions"])
+              sen(v[key]);
             return sen(v.amount) > 0 ? "" : "Enter a positive amount";
           } catch {
             return "Use up to nine digits and two decimal places";
@@ -87,7 +88,7 @@ export default function Finance() {
                 [...fields.map((f) => f[1]), "Net MYR"],
                 ...rows.map(({ v }) => [
                   ...fields.map(([k, , t]) =>
-                    t === "number" && v[k] ? Number(v[k]) : v[k],
+                    t === "number" && v[k] ? Number(v[k]) : (v[k] ?? ""),
                   ),
                   net(v) / 100,
                 ]),

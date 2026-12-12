@@ -41,7 +41,11 @@ export function googleClient(consent: Consent, request = fetch) {
     },
   };
 }
-export default function Calendar() {
+export default function Calendar({
+  client,
+}: {
+  client?: ReturnType<typeof googleClient>;
+}) {
   const [events, show] = useState<EventItem[]>(),
     [status, update] = useState("Disconnected"),
     zone = usePref("zone", "Asia/Kuala_Lumpur");
@@ -49,43 +53,83 @@ export default function Calendar() {
     <details>
       <summary>Google Calendar · {status}</summary>
       <p>
-        OAuth not configured. Simulate read-only access to synthetic events in
-        this view. No requests to Google.
+        {client
+          ? "Google will receive your read-only calendar request. Only titles, IDs and start times of up to 25 upcoming primary events are retrieved. Revoke before leaving."
+          : "OAuth not configured. Simulate read-only access to synthetic events in this view. No requests to Google."}
       </p>
-      <div className="row">
-        <button
-          onClick={() => {
-            if (
-              confirm(
-                "Allow the local calendar simulation to display read-only sample events?",
+      {client ? (
+        <div className="row">
+          <button
+            disabled={!!events}
+            onClick={async () => {
+              if (
+                !confirm(
+                  "Authorize Google read-only access and retrieve upcoming event titles and times?",
+                )
               )
-            ) {
-              show([
-                {
-                  id: "sample",
-                  summary: "Sample planning session",
-                  start: { date: day() },
-                },
-              ]);
-              update("Mock connected");
-            } else {
+                return;
+              try {
+                update("Requesting access");
+                show(await client.list());
+                update("Read only");
+              } catch {
+                show(undefined);
+                update("Denied or unavailable");
+              }
+            }}
+          >
+            Connect Google Calendar
+          </button>
+          <button
+            onClick={async () => {
               show(undefined);
-              update("Permission denied");
-            }
-          }}
-        >
-          Simulate consent
-        </button>
-        <button
-          disabled={!events}
-          onClick={() => {
-            show(undefined);
-            update("Revoked");
-          }}
-        >
-          Revoke simulation
-        </button>
-      </div>
+              try {
+                await client.revoke();
+                update("Disconnected");
+              } catch {
+                update("Check permissions in Google account");
+              }
+            }}
+          >
+            Revoke calendar
+          </button>
+        </div>
+      ) : (
+        <div className="row">
+          <button
+            onClick={() => {
+              if (
+                confirm(
+                  "Allow the local calendar simulation to display read-only sample events?",
+                )
+              ) {
+                show([
+                  {
+                    id: "sample",
+                    summary: "Sample planning session",
+                    start: { date: day() },
+                  },
+                ]);
+                update("Mock connected");
+              } else {
+                show(undefined);
+                update("Permission denied");
+              }
+            }}
+          >
+            Simulate consent
+          </button>
+          <button
+            disabled={!events}
+            onClick={() => {
+              show(undefined);
+              update("Revoked");
+            }}
+          >
+            Revoke simulation
+          </button>
+        </div>
+      )}
       {events?.map((e) => (
         <p key={e.id}>
           {e.start.date ??

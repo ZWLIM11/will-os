@@ -1,8 +1,18 @@
 # WILL OS · 33/39 checklist items verified locally
 
-**Exact next action** — Review all module routes for accessibility and desktop/mobile regressions, strengthen schema checks, then verify a portable Git checkout.
+**Exact next action** — Verify reproducibility in an independent clean checkout and run the Edge browser suite.
 
 Owner authorized all six sequential development phases on 13 Dec 2026. Base b846635. See docs/ROADMAP.md for every unchecked item, plus limitations below. Hosted preview, owner identity, logout, live integrations, real data and deployment remain unapproved or unverified. Run npm ci and npm run verify on Node 24 with Chrome. No need to repeat finished phases.
+
+## Cross-phase local review
+All six local phases were implemented in order. The 33/39 count tracks the plan's top-level checkboxes only. It does not measure release readiness or optional backlog coverage. Current source passed npm run verify including ESLint, strict TypeScript, 14 Vitest tests, source checks, two Vite builds and 22 Chrome tests. Axe scanned all 20 private routes. Corrected skipped headings on three hubs. Added stricter backup validation, verified anchors on Me-Myself, an unconfigured staging Worker, an injectable Google consent client and an optional installed-only Browser AI adapter. No model download attempted. Tests inject synthetic clients.
+
+## Still open
+- P1 preview and real login/logout verification require approved isolated hosting, Access issuer, owner policy, audience and private hostname. The loopback demo is intentionally unauthenticated. No production edits.
+- P5 calendar needs approved Google Identity setup, a separate test account and real grant/revoke/expiry testing. Physical phone, screen-reader and non-Chromium acceptance remain open. Simulated viewports are evidence only for the tested layout.
+- P6 external AI billing and network sync are disabled. Browser AI availability varies and a real inference has not been verified. The encrypted file workflow supports selected manual transfer, not background replication.
+- Deferred optional scope includes automatic statutory payroll, cloud scheduling, PDF OCR, arbitrary workbook preservation, live GitHub/Cloudflare/market feeds, remote uptime monitoring, automatic portfolio publication, video templates, advanced autonomous agents and a password manager. Use an audited password manager. Never store credentials in WILL OS. Publication review produces files only. The public gallery intentionally has no unapproved photos.
+- The six-phase local branch and tags are local. Publishing to the public GitHub remote and real data, DNS, cloud and production work require separate approval.
 
 <!-- history -->
 
@@ -14,7 +24,7 @@ Passed lint, strict types, secret/sink checks, production builds, npm audit and 
 
 Outstanding — No external AI or cloud sync. File-based merge only. No credentials or automatic service activation. Keep all release gates closed.
 
-Next at checkpoint — Review all module routes for accessibility and desktop/mobile regressions, strengthen schema checks, then verify a portable Git checkout.
+Next at checkpoint — Verify reproducibility in an independent clean checkout and run the Edge browser suite.
 
 
 ## Phase 5 · 0.5 · 2026-12-13 (phase-5)

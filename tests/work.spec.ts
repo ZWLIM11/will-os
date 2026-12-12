@@ -44,3 +44,27 @@ test("journal aggregation and safe local Markdown", async ({ page }) => {
   await expect(page.locator("article strong")).toHaveText("Hello");
   await expect(page.locator("article img,article script")).toHaveCount(0);
 });
+test("template validation, rule previews and undo", async ({ page }) => {
+  await page.goto("/app/work/data-studio");
+  await page.getByText("Columns & reusable templates").click();
+  await page.getByLabel("Required").first().check();
+  await page.getByText("Save template").click();
+  await expect(page.getByText("Load Records")).toBeVisible();
+  await page
+    .getByLabel("Paste table")
+    .fill("Name,Category\n,Invalid\nAlpha,Original");
+  await page.getByText("Preview paste").click();
+  await page.getByText("Preview append").click();
+  await page.getByText("Apply preview").click();
+  await expect(page.getByText("Export CSV")).toBeDisabled();
+  await page.getByLabel("Name row 1").fill("Beta");
+  await expect(page.getByText("Export CSV")).toBeEnabled();
+  await page.getByLabel("Key contains").fill("Alpha");
+  await page.getByLabel("Replacement").fill("Classified");
+  await page.getByText("Preview bulk rule").click();
+  await expect(page.getByLabel("Category row 2")).toHaveValue("Original");
+  await page.getByText("Apply preview").click();
+  await expect(page.getByLabel("Category row 2")).toHaveValue("Classified");
+  await page.getByText("Undo / redo").click();
+  await expect(page.getByLabel("Category row 2")).toHaveValue("Original");
+});

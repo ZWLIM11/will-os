@@ -28,10 +28,37 @@ createRoot(document.getElementById("root")!).render(
         className="primary"
         target="_blank"
         rel="noopener noreferrer"
-        href={identity.url}
+        href={
+          identity.url +
+          (title === "The Playground"
+            ? "#playground"
+            : title === "Portfolio"
+              ? "#projects"
+              : "")
+        }
       >
         Open Me-Myself ↗
       </a>
     </section>
+    {title === "The Playground" && (
+      <a
+        className="primary"
+        target="_blank"
+        rel="noreferrer"
+        href={identity.url + "#board-games"}
+      >
+        Explore board games ↗
+      </a>
+    )}
+    {title === "Portfolio" && (
+      <a
+        className="primary"
+        target="_blank"
+        rel="noreferrer"
+        href={identity.url + "projects/makan-mana/"}
+      >
+        Makan Mana ↗
+      </a>
+    )}
   </main>,
 );

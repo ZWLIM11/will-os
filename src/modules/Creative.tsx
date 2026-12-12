@@ -48,18 +48,30 @@ export default function Creative() {
   useEffect(() => {
     const el = canvas.current!,
       ctx = el.getContext("2d")!;
-    el.width = width;
+    el.width =
+      layout === "Resize" && images[0]
+        ? Math.max(
+            1,
+            Math.min(
+              width,
+              Math.round((4096 * images[0].width) / images[0].height),
+            ),
+          )
+        : width;
     el.height =
       layout === "Resize" && images[0]
         ? Math.min(
             4096,
-            Math.round((width * images[0].height) / images[0].width),
+            Math.max(
+              1,
+              Math.round((el.width * images[0].height) / images[0].width),
+            ),
           )
         : Math.round((width * 16) / 9);
     ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, width, el.height);
+    ctx.fillRect(0, 0, el.width, el.height);
     if (layout === "Resize" && images[0]) {
-      ctx.drawImage(images[0], 0, 0, width, el.height);
+      ctx.drawImage(images[0], 0, 0, el.width, el.height);
       return;
     }
     frames(images.length, width, el.height, pad, layout).forEach(
@@ -87,8 +99,8 @@ export default function Creative() {
       <div>
         <h2>Story maker</h2>
         <p>
-          9:16 · center crop · up to six photos. Resize converts the first
-          photo. Originals remain untouched.
+          9:16 · center crop · up to six photos. Resize converts the first photo
+          with a maximum height of 4096 px. Originals remain untouched.
         </p>
         <label>
           Choose photos

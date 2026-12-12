@@ -49,3 +49,24 @@ test("tasks survive encrypted transfer to a fresh profile", async ({
   await other.close();
   expect(sent.join("")).not.toContain("SyntheticCanary900");
 });
+test("fitness filters and confirmed edit or deletion", async ({ page }) => {
+  await page.goto("/app/life/fitness");
+  await page.getByText("Add session").click();
+  await page.getByLabel("Title").fill("Training");
+  await page.getByLabel("Minutes").fill("35");
+  await page.getByText("Save record").click();
+  await expect(page.getByText(/35 minutes/)).toBeVisible();
+  await page.getByText("Edit", { exact: true }).click();
+  await page.getByLabel("Minutes").fill("45");
+  await page.getByText("Save record").click();
+  await expect(page.getByText(/45 minutes/)).toBeVisible();
+  await page.getByLabel("Filter by Activity").selectOption("Badminton");
+  await expect(page.getByText(/0 sessions/)).toBeVisible();
+  await page.getByLabel("Filter by Activity").selectOption("Gym");
+  page.once("dialog", (d) => d.dismiss());
+  await page.getByText("Delete", { exact: true }).click();
+  await expect(page.getByText(/45 minutes/)).toBeVisible();
+  page.once("dialog", (d) => d.accept());
+  await page.getByText("Delete", { exact: true }).click();
+  await expect(page.getByText(/0 sessions/)).toBeVisible();
+});

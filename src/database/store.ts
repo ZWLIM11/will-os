@@ -27,16 +27,23 @@ export const kinds = [
 ] as const;
 export type Kind = (typeof kinds)[number];
 export type Values = Record<string, string>;
-const row = z.strictObject({
-  id: z.uuid(),
-  kind: z.enum(kinds),
-  updated: z.iso.datetime(),
-  v: z
-    .record(z.string().regex(/^[A-Za-z][\w ]{0,64}$/), z.string().max(6000000))
-    .refine(
-      (v) => Boolean(v.title?.trim()) && z.iso.date().safeParse(v.date).success,
-    ),
-});
+import { validRecord } from "./validation";
+const row = z
+  .strictObject({
+    id: z.uuid(),
+    kind: z.enum(kinds),
+    updated: z.iso.datetime(),
+    v: z
+      .record(
+        z.string().regex(/^[A-Za-z][\w ]{0,64}$/),
+        z.string().max(6000000),
+      )
+      .refine(
+        (v) =>
+          Boolean(v.title?.trim()) && z.iso.date().safeParse(v.date).success,
+      ),
+  })
+  .refine(validRecord);
 export type Row = z.infer<typeof row>;
 export const snapshot = z
   .strictObject({

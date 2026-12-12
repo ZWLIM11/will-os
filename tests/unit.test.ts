@@ -133,3 +133,75 @@ it("reports and reconciles actual entries without deleting unmatched ones", () =
   expect(reconcile([a], [b, c])).toEqual({ conflicts: [b], additions: [c] });
   expect(reconcile([a], []).conflicts).toEqual([]);
 });
+import { askLocal } from "../src/modules/model";
+import { snapshot } from "../src/database/store";
+import worker from "../server/worker.mjs";
+it("rejects malformed restore rows and unknown versions", () => {
+  const fixture = {
+    version: 1,
+    created: new Date().toISOString(),
+    rows: [
+      {
+        id: crypto.randomUUID(),
+        kind: "finance",
+        updated: new Date().toISOString(),
+        v: {
+          date: "2026-01-01",
+          title: "Example",
+          type: "Income",
+          amount: "12.34",
+        },
+      },
+    ],
+  };
+  expect(snapshot.safeParse(fixture).success).toBe(true);
+  expect(snapshot.safeParse({ ...fixture, version: 2 }).success).toBe(false);
+  fixture.rows[0].v.amount = "NaN";
+  expect(snapshot.safeParse(fixture).success).toBe(false);
+});
+it("fails closed without staging config", async () => {
+  const res = await worker.fetch(
+    new Request("https://private.invalid/app"),
+    {},
+  );
+  expect(res.status).toBe(503);
+});
+it("only runs an available local model and frees the session", async () => {
+  let opened = false,
+    closed = false;
+  const provider = {
+    availability: async () => "downloadable",
+    create: async () => {
+      opened = true;
+      return {
+        prompt: async (s: string) => s,
+        destroy: () => {
+          closed = true;
+        },
+      };
+    },
+  };
+  const signal = new AbortController().signal;
+  await expect(askLocal("sample", signal, provider)).rejects.toThrow();
+  expect(opened).toBe(false);
+  expect(
+    await askLocal("sample", signal, {
+      ...provider,
+      availability: async () => "available",
+    }),
+  ).toBe("sample");
+  expect(closed).toBe(true);
+});
+import { googleConsent } from "../src/modules/google";
+it("requests a single calendar scope and verifies provider responses", async () => {
+  const consent = googleConsent("synthetic", {
+    initTokenClient: (options) => ({
+      requestAccessToken: () =>
+        options.callback({ scope: options.scope, access_token: "mock" }),
+    }),
+    revoke: (_, done) => done({ successful: true }),
+  });
+  await expect(consent.authorize("different")).rejects.toThrow();
+  expect(await consent.authorize(scope)).toBe("mock");
+  await consent.revoke("mock");
+});

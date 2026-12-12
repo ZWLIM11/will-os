@@ -17,7 +17,7 @@ export default function Archive() {
     [q, filter] = useState(""),
     [when, pick] = useState(day()),
     [label, tag] = useState("");
-  const all = useRows().filter(
+  const all = useRows(["photo", "memory", "skill"]).filter(
     (r) =>
       ["photo", "memory", "skill"].includes(r.kind) &&
       !(r.kind === "skill" && r.v.type !== "Milestone"),

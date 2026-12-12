@@ -102,11 +102,7 @@ function Overview() {
       )}
       <div className="between">
         <h2>Quick access</h2>
-        <a
-          href="http://127.0.0.1:4172/playground"
-          target="_blank"
-          rel="noreferrer"
-        >
+        <a href={identity.url + "#playground"} target="_blank" rel="noreferrer">
           The Playground <ArrowUpRight />
         </a>
       </div>
@@ -162,7 +158,12 @@ function Screen({ app }: { app: Entry }) {
     case "settings":
       return <Settings />;
     default:
-      return <Cards list={apps.filter((a) => a.group === app.id)} />;
+      return (
+        <>
+          <h2>Applications</h2>
+          <Cards list={apps.filter((a) => a.group === app.id)} />
+        </>
+      );
   }
 }
 function Clock() {

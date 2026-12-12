@@ -68,7 +68,7 @@ export function Backup() {
         />
       </label>
       <button
-        disabled={pwd.length < 12 || !chosen.length}
+        disabled={pwd.length < 12 || !rows.some((r) => chosen.includes(r.kind))}
         onClick={async () => {
           try {
             download(

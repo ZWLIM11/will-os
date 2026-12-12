@@ -96,3 +96,13 @@ Additional backlog: AI question generation, model comparison, token/API cost das
 **Exit criteria:** core app works without AI; AI operations show data destinations and consent; action execution is verified and sensitive actions require confirmation; sync is opt-in with documented conflict resolution, deletion, export and privacy implications. Assess separate API charges and hosting limits before enabling paid resources.
 
 
+## Local checkpoint index
+| Phase | Local commit | Unit / Chrome checks at checkpoint | Remaining gate |
+|---|---|---|---|
+| 1 | 84f38c0 | 2 / 6 | Preview, hosted identity and logout |
+| 2 | 1320e3c | 4 / 8 | Verified payroll year and sensitive-data approval |
+| 3 | e14519f | 5 / 10 | Trusted small sheets only |
+| 4 | 572a090 | 6 / 12 | Remote provider permissions |
+| 5 | fa31c6e | 8 / 16 | Live OAuth, physical device testing |
+| 6 | 2529e7e | 10 / 19 | Live model and remote synchronization |
+Counts are cumulative at each tag. The owner authorized development for phases 1–6. No production approval, paid resources or PR. See PROGRESS.md for subsequent review and remaining work.

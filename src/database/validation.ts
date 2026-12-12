@@ -1,0 +1,83 @@
+import { z } from "zod";
+import type { Kind, Values } from "./store";
+const template = z
+  .array(
+    z.strictObject({
+      name: z.string().min(1).max(120),
+      required: z.boolean(),
+      type: z.enum(["Number", "Date", "Text"]),
+      fallback: z.string().max(1000),
+    }),
+  )
+  .min(1)
+  .max(40);
+const monetary = /^\d{1,9}(\.\d{1,2})?$/;
+export function validRecord({ kind, v }: { kind: Kind; v: Values }) {
+  if (
+    Object.keys(v).length > 48 ||
+    Object.entries(v).some(
+      ([k, value]) =>
+        ["constructor", "prototype"].includes(k) ||
+        (k !== "file" && value.length > 100000),
+    )
+  )
+    return false;
+  if (kind === "photo" || kind === "paper" || kind === "document") {
+    const file = v.file;
+    if (!file || file.length > 5400000) return false;
+    const prefix =
+      kind === "photo"
+        ? /^data:image\/(?:jpeg|webp|png);base64,/
+        : /^data:application\/pdf;base64,JVBERi0/;
+    return (
+      prefix.test(file) &&
+      /^[a-z0-9+/]+={0,2}$/i.test(file.slice(file.indexOf(",") + 1))
+    );
+  }
+  if (v.file !== undefined) return false;
+  if (kind === "finance")
+    return (
+      [
+        "Expense",
+        "Income",
+        "Salary",
+        "Budget",
+        "Savings goal",
+        "Emergency fund",
+        "Asset",
+        "Liability",
+        "Subscription",
+      ].includes(v.type) &&
+      Number(v.amount) > 0 &&
+      ["amount", "fixed", "variable", "deductions", "saved"].every((k) =>
+        monetary.test(v[k] || "0"),
+      )
+    );
+  if (kind === "agenda") return ["Done", "Open"].includes(v.status);
+  if (kind === "template") {
+    try {
+      return template.safeParse(JSON.parse(v.schema)).success;
+    } catch {
+      return false;
+    }
+  }
+  if (kind === "note" || kind === "prompt") return typeof v.body === "string";
+  if (kind === "card") return !!v.answer;
+  if (kind === "fitness")
+    return ["sets", "weight", "duration", "reps"].every(
+      (k) => Number.isFinite(Number(v[k] || 0)) && Number(v[k] || 0) >= 0,
+    );
+  if (kind === "conversation")
+    return !!v.answer && Number.isFinite(Number(v.cost)) && Number(v.cost) >= 0;
+  if (kind === "agent")
+    return ["Local extraction", "Study questions"].includes(v.type);
+  if (kind === "skill" && v.evidence) {
+    try {
+      const url = new URL(v.evidence);
+      return url.protocol === "https:" && !url.username && !url.password;
+    } catch {
+      return false;
+    }
+  }
+  return true;
+}
