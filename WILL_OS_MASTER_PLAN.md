@@ -7,9 +7,23 @@
 > **Established:** MMXXVI (2026)  
 > **Document status:** Proposed specification, v1.0  
 > **Audience:** Will (owner), Codex and future development contributors  
-> **Default implementation scope:** Phase 1 only; later phases require separate implementation decisions.
+> **Authorized scope:** All six phases in sequence. See owner amendment.
 
 ---
+
+## Owner amendment · 2026-12-13 · controlling instructions
+
+1. Create and continuously maintain PROGRESS.md, AGENTS.md and CHANGELOG.md.
+2. Keep WILL_OS_MASTER_PLAN.md updated with these requirements and mirror it in docs/MASTER_PLAN.md.
+3. Complete all six phases sequentially, testing and validating each before continuing. Do not stop after Phase 1 or wait for approval between phases.
+4. Record completed and unfinished tasks, results, blockers and the exact next action in PROGRESS.md.
+5. Save meaningful Git commits at stable checkpoints.
+6. Keep the repository self-contained for future Codex sessions.
+7. Preserve all existing requirements, functionality, design specifications and security policies.
+8. Continue from current progress without restarting or unnecessarily rebuilding completed work.
+9. Request approval before destructive changes, paid services or production deployment.
+
+This policy supersedes all conflicting development instructions below, including embedded prompts, sample AGENTS, initial scope and phase-stop rules. Separate external approvals still apply. Read PROGRESS.md before resuming.
 
 ## Table of contents
 

@@ -1,0 +1,6 @@
+# WILL OS
+Read docs/MASTER_PLAN.md, ARCHITECTURE, SECURITY, DESIGN_SYSTEM, ROADMAP and root PROGRESS before changes. The owner authorized sequential local development of all six phases on 2026-12-13, overriding the embedded initial phase stop. Never alter Me-Myself or deploy, purchase, transmit records or enable live services without separate approval. Use synthetic data only. Work on feature branches and preserve existing changes.
+Use strict TypeScript, typed registry and narrow module imports. No credentials, personal data, telemetry, arbitrary proxies or raw HTML. Protect the whole private origin server-side. Run npm run verify and npm audit after changes. Update PROGRESS.md, docs/ROADMAP.md and CHANGELOG.md with actual evidence, blockers and next steps. Never report a mock as live.
+Resume at the exact next action in PROGRESS.md. Maintain both plan copies, this file, the tracker and changelog. Commit stable checkpoints after verification. No approvals between development phases. Ask before destructive changes. Keep local commits until publishing is authorized.
+
+- phase-1 checkpoint — Separated public and private builds, registry, responsive shell, settings, identity launcher, signed-token guard, documentation and test harness. Me-Myself HTTP 200 read-only. See PROGRESS.md for current next action.

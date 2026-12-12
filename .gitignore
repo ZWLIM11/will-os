@@ -1,0 +1,17 @@
+node_modules/
+dist/
+test-results/
+playwright-report/
+coverage/
+.env*
+*.local
+*.log
+*.pem
+*.key
+*.will
+*.xlsx
+*.csv
+imports/
+backups/
+.dev.vars*
+.wrangler/

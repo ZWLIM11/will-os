@@ -1,0 +1,298 @@
+import {
+  Component,
+  Suspense,
+  lazy,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
+import { createRoot } from "react-dom/client";
+import { BrowserRouter, Link, useLocation } from "react-router-dom";
+import {
+  Menu,
+  Search,
+  ArrowUpRight,
+  X,
+  ArrowRight,
+  Globe,
+  Settings as Gear,
+} from "lucide-react";
+import { apps, phase, type Entry } from "./app/registry";
+import { identity } from "./identity";
+import { Landscape } from "./components/Landscape";
+import { usePref } from "./app/prefs";
+import "./style.css";
+const Settings = lazy(() => import("./modules/Settings"));
+class Boundary extends Component<{ children: ReactNode }> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  render() {
+    return this.state.failed ? (
+      <section role="alert">
+        Unable to load this view. Check browser storage and connection.{" "}
+        <a href="/app">Return home</a>
+      </section>
+    ) : (
+      this.props.children
+    );
+  }
+}
+function External() {
+  return (
+    <a href={identity.url} target="_blank" rel="noopener noreferrer">
+      <Globe />
+      Me-Myself
+      <ArrowUpRight />
+    </a>
+  );
+}
+function Cards({ list }: { list: Entry[] }) {
+  return (
+    <div className="grid">
+      {list.map((a) => (
+        <Link key={a.id} className="card" to={a.route}>
+          <a.icon />
+          <h3>{a.label}</h3>
+          {a.phase > phase ? "Planned · Phase " + a.phase : <ArrowRight />}
+        </Link>
+      ))}
+    </div>
+  );
+}
+function Overview() {
+  return (
+    <>
+      <section className="hero">
+        <Landscape />
+        <small>01 &nbsp; / &nbsp; IDENTITY</small>
+        <h2>Me, Myself & I.</h2>
+        <p>My world. My rules. My creations.</p>
+        <a
+          className="primary"
+          href={identity.url}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Explore my universe <ArrowUpRight />
+        </a>
+      </section>
+      <div className="between">
+        <h2>Quick access</h2>
+        <a
+          href="http://127.0.0.1:4172/playground"
+          target="_blank"
+          rel="noreferrer"
+        >
+          The Playground <ArrowUpRight />
+        </a>
+      </div>
+      <Cards
+        list={apps.filter((a) =>
+          ["finance", "calendar", "vault", "projects"].includes(a.id),
+        )}
+      />
+    </>
+  );
+}
+function Screen({ app }: { app: Entry }) {
+  if (app.phase > phase)
+    return (
+      <section>
+        Planned for Phase {app.phase}. <Link to="/app">Back to overview</Link>
+      </section>
+    );
+  switch (app.id) {
+    case "home":
+      return <Overview />;
+    case "settings":
+      return <Settings />;
+    default:
+      return <Cards list={apps.filter((a) => a.group === app.id)} />;
+  }
+}
+function Clock() {
+  const zone = usePref("zone", "Asia/Kuala_Lumpur");
+  const [date, update] = useState(new Date());
+  useEffect(() => {
+    const timer = setInterval(() => update(new Date()), 15000);
+    return () => clearInterval(timer);
+  }, []);
+  return (
+    <time>
+      {date.toLocaleString("en-GB", {
+        timeZone: zone,
+        weekday: "short",
+        day: "numeric",
+        month: "short",
+        hour: "2-digit",
+        minute: "2-digit",
+      })}
+    </time>
+  );
+}
+function Shell() {
+  const path = useLocation().pathname.replace(/\/$/, "") || "/app";
+  const app = apps.find((a) => a.route === path);
+  const search = useRef<HTMLDialogElement>(null),
+    drawer = useRef<HTMLDialogElement>(null);
+  const [q, query] = useState(""),
+    [online, connection] = useState(navigator.onLine);
+  const open = () => {
+    query("");
+    search.current?.showModal();
+  };
+  const theme = usePref("theme", "Dark");
+  document.documentElement.dataset.theme = theme;
+  document.documentElement.dataset.motion = usePref("motion");
+  document.documentElement.dataset.compact = usePref("compact");
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        drawer.current?.close();
+        open();
+      }
+    };
+    const check = () => connection(navigator.onLine);
+    window.addEventListener("keydown", key);
+    window.addEventListener("offline", check);
+    window.addEventListener("online", check);
+    return () => {
+      window.removeEventListener("keydown", key);
+      window.removeEventListener("offline", check);
+      window.removeEventListener("online", check);
+    };
+  }, []);
+  useEffect(() => {
+    drawer.current?.close();
+    search.current?.close();
+    document.querySelector("h1")?.focus();
+    window.scrollTo(0, 0);
+  }, [path]);
+  const nav = (
+    <nav
+      onClick={(e) => {
+        if ((e.target as Element).closest("a")) drawer.current?.close();
+      }}
+    >
+      <div className="logo">WILL.</div>
+      <small>THE SANCTUARY</small>
+      {apps.map((a) =>
+        a.group && ![app?.id, app?.group].includes(a.group) ? null : (
+          <div key={a.id}>
+            <Link
+              className={a.group ? "child" : ""}
+              aria-current={path === a.route ? "page" : undefined}
+              to={a.route}
+            >
+              <a.icon />
+              {a.label}
+              {a.phase > phase && <em>Planned</em>}
+            </Link>
+            {a.id === "home" && <External />}
+          </div>
+        ),
+      )}
+    </nav>
+  );
+  const hits = apps.filter((a) =>
+    a.label.toLowerCase().includes(q.toLowerCase()),
+  );
+  return (
+    <>
+      <a className="skip" href="#main">
+        Skip to content
+      </a>
+      <aside>{nav}</aside>
+      <dialog ref={drawer} aria-label="Navigation">
+        <button aria-label="Close menu" onClick={() => drawer.current?.close()}>
+          <X />
+        </button>
+        {nav}
+      </dialog>
+      <dialog ref={search} aria-label="Search workspace">
+        <div className="row">
+          <input
+            autoFocus
+            aria-label="Search"
+            placeholder="Find an app…"
+            value={q}
+            onChange={(e) => query(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter")
+                search.current?.querySelector("a")?.click();
+            }}
+          />
+          <button
+            aria-label="Close search"
+            onClick={() => search.current?.close()}
+          >
+            <X />
+          </button>
+        </div>
+        <nav onClick={() => search.current?.close()}>
+          {hits.map((a) => (
+            <Link key={a.id} to={a.route}>
+              <a.icon />
+              {a.label} {a.phase > phase ? "· Planned" : ""}
+            </Link>
+          ))}
+          {"me-myself".includes(q.toLowerCase()) ? (
+            <External />
+          ) : !hits.length ? (
+            "No results"
+          ) : null}
+        </nav>
+      </dialog>
+      <div className="shell">
+        <header>
+          <button
+            className="menu"
+            aria-label="Open menu"
+            onClick={() => drawer.current?.showModal()}
+          >
+            <Menu />
+          </button>
+          <button onClick={open}>
+            <Search /> Search <kbd>Ctrl K</kbd>
+          </button>
+          <span className="grow" />
+          <Clock />
+          <Link to="/app/settings" aria-label="Preferences">
+            <Gear />
+          </Link>
+        </header>
+        <main id="main">
+          <div className="between">
+            <small>THE SANCTUARY &nbsp; / &nbsp; {app?.label}</small>
+            <small>{online ? "LOCAL DEMO" : "OFFLINE"} · SYNTHETIC ONLY</small>
+          </div>
+          <h1 tabIndex={-1}>
+            {app?.id === "home"
+              ? "Welcome, Will."
+              : app?.label || "Page unavailable"}
+          </h1>
+          <Boundary key={path}>
+            <Suspense fallback={<p role="status">Loading workspace…</p>}>
+              {app ? <Screen app={app} /> : <Link to="/app">Return home</Link>}
+            </Suspense>
+          </Boundary>
+          <footer className="between">
+            <small>WILL OS &nbsp; / &nbsp; 0.{phase}</small>
+            <small>MY WORLD. REDEFINED. &nbsp; MMXXVI</small>
+          </footer>
+        </main>
+      </div>
+    </>
+  );
+}
+createRoot(document.getElementById("root")!).render(
+  <Boundary>
+    <BrowserRouter>
+      <Shell />
+    </BrowserRouter>
+  </Boundary>,
+);
