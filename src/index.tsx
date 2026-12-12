@@ -23,6 +23,9 @@ import { identity } from "./identity";
 import { Landscape } from "./components/Landscape";
 import { usePref } from "./app/prefs";
 import "./style.css";
+const Finance = lazy(() => import("./modules/Finance"));
+const Agenda = lazy(() => import("./modules/Agenda"));
+const Fitness = lazy(() => import("./modules/Fitness"));
 const Settings = lazy(() => import("./modules/Settings"));
 class Boundary extends Component<{ children: ReactNode }> {
   state = { failed: false };
@@ -62,6 +65,7 @@ function Cards({ list }: { list: Entry[] }) {
     </div>
   );
 }
+import { Brief } from "./modules/Agenda";
 function Overview() {
   return (
     <>
@@ -89,6 +93,7 @@ function Overview() {
           The Playground <ArrowUpRight />
         </a>
       </div>
+      <Brief />
       <Cards
         list={apps.filter((a) =>
           ["finance", "calendar", "vault", "projects"].includes(a.id),
@@ -105,6 +110,12 @@ function Screen({ app }: { app: Entry }) {
       </section>
     );
   switch (app.id) {
+    case "finance":
+      return <Finance />;
+    case "calendar":
+      return <Agenda />;
+    case "fitness":
+      return <Fitness />;
     case "home":
       return <Overview />;
     case "settings":

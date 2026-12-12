@@ -1,4 +1,4 @@
-Verified tasks: 12/39 (task count only). Owner authorized all six local phases. See PROGRESS.md for scope, acceptance evidence and open release gates. Commit references use local tags phase-N.
+Verified tasks: 17/39 (task count only). Owner authorized all six local phases. See PROGRESS.md for scope, acceptance evidence and open release gates. Commit references use local tags phase-N.
 ### Phase 1 — Foundation (v0.1, suggested Week 1)
 
 **Goal:** A deployable, responsive shell with the existing app launcher and a secure private workspace boundary.
@@ -29,11 +29,11 @@ Supporting implementation tasks:
 
 **Goal:** First genuinely useful daily personal tools, backed by local persistence.
 
-- [ ] Personal finance dashboard (MYR, income/expense views, savings and budget summaries).
-- [ ] Income and expense tracker, filters, edit/delete and CSV/XLSX exports.
-- [ ] Task manager and daily goals.
-- [ ] Quick notes.
-- [ ] Local database, versioned schema and backup/restore system.
+- [x] Personal finance dashboard (MYR, income/expense views, savings and budget summaries).
+- [x] Income and expense tracker, filters, edit/delete and CSV/XLSX exports.
+- [x] Task manager and daily goals.
+- [x] Quick notes.
+- [x] Local database, versioned schema and backup/restore system.
 
 Additional backlog: subscription tracking, salary/payroll estimates after official rule verification, basic privacy mask, finance charts, initial fitness logging and settings improvements. If payroll integration is not ready, offer manual deductions rather than inaccurate calculations. Implement encrypted backup before sensitive real-world use.
 

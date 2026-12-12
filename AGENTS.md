@@ -4,3 +4,5 @@ Use strict TypeScript, typed registry and narrow module imports. No credentials,
 Resume at the exact next action in PROGRESS.md. Maintain both plan copies, this file, the tracker and changelog. Commit stable checkpoints after verification. No approvals between development phases. Ask before destructive changes. Keep local commits until publishing is authorized.
 
 - phase-1 checkpoint — Separated public and private builds, registry, responsive shell, settings, identity launcher, signed-token guard, documentation and test harness. Me-Myself HTTP 200 read-only. See PROGRESS.md for current next action.
+
+- phase-2 checkpoint — Added MYR ledger and budgets, savings, manually entered payroll, subscription dates, agenda, goals, quick notes, fitness, Dexie and encrypted selective backup. See PROGRESS.md for current next action.

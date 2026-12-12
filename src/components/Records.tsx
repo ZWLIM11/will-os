@@ -1,0 +1,222 @@
+import { useState, type ReactNode } from "react";
+import {
+  save,
+  remove,
+  useRows,
+  type Row,
+  type Kind,
+  type Values,
+} from "../database/store";
+import { day } from "../app/prefs";
+export type Field = [string, string, (string | string[])?, boolean?];
+export const title: Field = ["title", "Title", "text", true],
+  date: Field = ["date", "Date", "date", true],
+  notes: Field = ["notes", "Notes", "area"],
+  tags: Field = ["tags", "Tags"];
+export function Records({
+  kind,
+  fields,
+  caption,
+  children,
+  summary,
+  preview,
+  validate,
+  masked = false,
+  initial = {},
+}: {
+  kind: Kind;
+  fields: Field[];
+  caption: string;
+  children?: (r: Row) => ReactNode;
+  summary?: (rows: Row[]) => ReactNode;
+  preview?: (v: Values) => ReactNode;
+  validate?: (v: Values) => string;
+  masked?: boolean;
+  initial?: Values;
+}) {
+  const rows = useRows(kind);
+  const [edit, select] = useState<Row>(),
+    [draft, update] = useState<Values>(),
+    [q, query] = useState(""),
+    [start, from] = useState(""),
+    [end, to] = useState(""),
+    [err, error] = useState(""),
+    [category, filter] = useState("");
+  const choices = fields.find((f) => Array.isArray(f[2]));
+  const list = rows.filter(
+    ({ v }) =>
+      (!start || v.date >= start) &&
+      (!end || v.date <= end) &&
+      (!category || !choices || v[choices[0]] === category) &&
+      Object.values(v).join(" ").toLowerCase().includes(q.toLowerCase()),
+  );
+  function open(r?: Row) {
+    error("");
+    select(r);
+    update(
+      r?.v ?? {
+        ...Object.fromEntries(
+          fields.map(([key, , type]) => [
+            key,
+            key === "date" ? day() : Array.isArray(type) ? type[0] : "",
+          ]),
+        ),
+        ...initial,
+      },
+    );
+  }
+  return (
+    <>
+      <div className="between">
+        <h2>{caption}</h2>
+        {!masked && (
+          <button className="primary" onClick={() => open()}>
+            Add {caption.toLowerCase()}
+          </button>
+        )}
+      </div>
+      {draft && !masked && (
+        <section>
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault();
+              const msg = validate?.(draft);
+              if (msg) {
+                error(msg);
+                return;
+              }
+              try {
+                await save(kind, draft, edit?.id);
+                update(undefined);
+                error("");
+              } catch {
+                error("Check the title, date, length and storage space.");
+              }
+            }}
+          >
+            <div className="grid">
+              {fields.map(([k, label, type = "text", required]) => {
+                const props = {
+                  value: draft[k] ?? "",
+                  required,
+                  onChange: (e: { target: { value: string } }) =>
+                    update({ ...draft, [k]: e.target.value }),
+                };
+                return (
+                  <label key={k}>
+                    {label}
+                    {Array.isArray(type) ? (
+                      <select {...props}>
+                        {type.map((o) => (
+                          <option key={o}>{o}</option>
+                        ))}
+                      </select>
+                    ) : type === "area" ? (
+                      <textarea {...props} />
+                    ) : (
+                      <input
+                        {...props}
+                        type={type}
+                        min={type === "number" ? 0 : undefined}
+                        step={type === "number" ? "0.01" : undefined}
+                      />
+                    )}
+                  </label>
+                );
+              })}
+            </div>
+            {preview?.(draft)}
+            {err && <p role="alert">{err}</p>}
+            <div className="row">
+              <button className="primary">Save record</button>
+              <button type="button" onClick={() => update(undefined)}>
+                Cancel
+              </button>
+            </div>
+          </form>
+        </section>
+      )}
+      {!masked && (
+        <div className="grid">
+          <label>
+            Search records
+            <input value={q} onChange={(e) => query(e.target.value)} />
+          </label>
+          {choices && (
+            <label>
+              Filter by {choices[1]}
+              <select value={category} onChange={(e) => filter(e.target.value)}>
+                <option value="">All</option>
+                {(choices[2] as string[]).map((o) => (
+                  <option key={o}>{o}</option>
+                ))}
+              </select>
+            </label>
+          )}
+          <label>
+            From
+            <input
+              type="date"
+              value={start}
+              onChange={(e) => from(e.target.value)}
+            />
+          </label>
+          <label>
+            Through
+            <input
+              type="date"
+              value={end}
+              onChange={(e) => to(e.target.value)}
+            />
+          </label>
+        </div>
+      )}
+      {masked ? (
+        <section>Privacy mode · Records hidden</section>
+      ) : (
+        <>
+          {summary?.(list)}
+          <section>
+            {!list.length && (
+              <p>No matching records. Add an entry or adjust the filters.</p>
+            )}
+            {list.map((r) => (
+              <article key={r.id}>
+                <small>
+                  {r.v.date} · {r.v.type}
+                </small>
+                <h3>{r.v.title}</h3>
+                {children
+                  ? children(r)
+                  : fields.slice(2).map(([key, label]) =>
+                      r.v[key] ? (
+                        <p key={key}>
+                          {label} · {r.v[key]}
+                        </p>
+                      ) : null,
+                    )}
+                <div className="row">
+                  <button
+                    onClick={() => {
+                      open(r);
+                      window.scrollTo(0, 0);
+                    }}
+                  >
+                    Edit
+                  </button>
+                  <button
+                    onClick={() =>
+                      void remove(r).catch(() => alert("Delete failed"))
+                    }
+                  >
+                    Delete
+                  </button>
+                </div>
+              </article>
+            ))}
+          </section>
+        </>
+      )}
+    </>
+  );
+}

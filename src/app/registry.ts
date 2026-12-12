@@ -45,7 +45,7 @@ function item(
       "/app" + (group ? "/" + group : "") + (id === "home" ? "" : "/" + id),
   };
 }
-export const phase = 1;
+export const phase = 2;
 export const apps = [
   item("home", "Overview", House),
   item("life", "Life", Orbit),

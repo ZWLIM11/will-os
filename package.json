@@ -1,6 +1,6 @@
 {
   "name": "will-os",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -14,23 +14,27 @@
     "verify": "npm run lint && npm run typecheck && npm test && npm run security && npm run build && npm run test:e2e"
   },
   "dependencies": {
+    "dexie": "4.4.7",
+    "dexie-react-hooks": "4.4.0",
+    "jose": "6.3.1",
+    "lucide-react": "1.91.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-router-dom": "7.18.7",
-    "lucide-react": "1.91.0",
-    "jose": "6.3.1"
+    "write-excel-file": "4.1.1",
+    "zod": "4.6.7"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.66.0",
+    "@types/node": "24",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
-    "@types/node": "24",
-    "@playwright/test": "1.66.0",
-    "@axe-core/playwright": "4.14.1",
-    "vite": "8.4.2",
-    "typescript": "6",
     "eslint": "10.17.0",
+    "prettier": "3.10.2",
+    "typescript": "6",
     "typescript-eslint": "8.75.0",
-    "vitest": "5.1.2",
-    "prettier": "3.10.2"
+    "vite": "8.4.2",
+    "vitest": "5.1.2"
   }
 }

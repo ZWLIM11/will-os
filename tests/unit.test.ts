@@ -40,3 +40,28 @@ it("requires signed owner identity on private routes", async () => {
   expect(await check(valid)).toBe(200);
   expect(await check(valid, config.host, "/api")).toBe(404);
 });
+import { sen, net } from "../src/modules/Finance";
+import { safeCell } from "../src/database/store";
+import { day } from "../src/app/prefs";
+import { seal, unseal } from "../src/database/crypto";
+it("tracks sen and calendar boundaries", () => {
+  expect(sen("0.1") + sen("1.02")).toBe(112);
+  expect(() => sen("1.223")).toThrow();
+  expect(
+    net({
+      type: "Salary",
+      amount: "100",
+      fixed: "20",
+      variable: "5",
+      deductions: "3",
+    }),
+  ).toBe(12200);
+  expect(day(new Date("2026-01-01T16:01Z"), "Asia/Kuala_Lumpur")).toBe(
+    "2026-01-02",
+  );
+  expect(safeCell(" =x")).toBe("' =x");
+});
+it("rejects invalid backup passphrases", async () => {
+  const file = await seal([], "example demo salt");
+  await expect(unseal(file, "different demo salt")).rejects.toThrow();
+});
