@@ -48,7 +48,12 @@ export function Records({
       (!start || v.date >= start) &&
       (!end || v.date <= end) &&
       (!category || !choices || v[choices[0]] === category) &&
-      Object.values(v).join(" ").toLowerCase().includes(q.toLowerCase()),
+      Object.entries(v)
+        .filter(([k]) => k !== "file")
+        .map(([, value]) => value)
+        .join(" ")
+        .toLowerCase()
+        .includes(q.toLowerCase()),
   );
   function open(r?: Row) {
     error("");
@@ -181,7 +186,7 @@ export function Records({
               <p>No matching records. Add an entry or adjust the filters.</p>
             )}
             {list.map((r) => (
-              <article key={r.id}>
+              <article key={r.id} id={r.id}>
                 <small>
                   {r.v.date} · {r.v.type}
                 </small>

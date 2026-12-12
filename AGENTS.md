@@ -6,3 +6,5 @@ Resume at the exact next action in PROGRESS.md. Maintain both plan copies, this 
 - phase-1 checkpoint — Separated public and private builds, registry, responsive shell, settings, identity launcher, signed-token guard, documentation and test harness. Me-Myself HTTP 200 read-only. See PROGRESS.md for current next action.
 
 - phase-2 checkpoint — Added MYR ledger and budgets, savings, manually entered payroll, subscription dates, agenda, goals, quick notes, fitness, Dexie and encrypted selective backup. See PROGRESS.md for current next action.
+
+- phase-3 checkpoint — Implemented session-only spreadsheet mapping and review, local templates, bilingual report compilation, safe Markdown with backlinks, PDFs and flashcards. See PROGRESS.md for current next action.

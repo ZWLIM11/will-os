@@ -1,6 +1,6 @@
 {
   "name": "will-os",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -14,13 +14,17 @@
     "verify": "npm run lint && npm run typecheck && npm test && npm run security && npm run build && npm run test:e2e"
   },
   "dependencies": {
+    "@types/papaparse": "5.5.2",
     "dexie": "4.4.7",
     "dexie-react-hooks": "4.4.0",
     "jose": "6.3.1",
     "lucide-react": "1.91.0",
+    "papaparse": "5.7.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "react-markdown": "10.1.0",
     "react-router-dom": "7.18.7",
+    "read-excel-file": "9.3.26",
     "write-excel-file": "4.1.1",
     "zod": "4.6.7"
   },

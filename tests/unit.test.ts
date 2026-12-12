@@ -65,3 +65,15 @@ it("rejects invalid backup passphrases", async () => {
   const file = await seal([], "example demo salt");
   await expect(unseal(file, "different demo salt")).rejects.toThrow();
 });
+import { compare, clean, valid, column } from "../src/modules/transform";
+it("normalizes, validates and compares keys", () => {
+  const c = { ...column("date"), type: "Date", required: true };
+  expect(clean(" 12/11/2025 ", c)).toBe("2025-11-12");
+  expect(valid("2025-02-29", c)).toBe(false);
+  expect(valid("", c)).toBe(false);
+  expect(compare([["A", "1"], ["B"]], [["A", "2"], ["C"]], 0)).toEqual({
+    added: [["C"]],
+    missing: [["B"]],
+    changed: [["A", "1"]],
+  });
+});

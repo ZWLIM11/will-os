@@ -11,3 +11,9 @@ Limitations — Access middleware tested with ephemeral signing keys only. No ho
 Added MYR ledger and budgets, savings, manually entered payroll, subscription dates, agenda, goals, quick notes, fitness, Dexie and encrypted selective backup.
 
 Limitations — Statutory computations await official year-specific rules. No closed-app alerts, automatic recurring postings, investment projections or sensitive-data approval. Excel writer pinned to 4.1.1 after audit findings on 4.1.13.
+
+## Phase 3 · 0.3 · 2026-12-13
+
+Implemented session-only spreadsheet mapping and review, local templates, bilingual report compilation, safe Markdown with backlinks, PDFs and flashcards.
+
+Limitations — Trusted small workbooks only. No DuckDB, OCR, PDF report generation or employer data. See architecture for limits.

@@ -1,4 +1,4 @@
-Verified tasks: 17/39 (task count only). Owner authorized all six local phases. See PROGRESS.md for scope, acceptance evidence and open release gates. Commit references use local tags phase-N.
+Verified tasks: 22/39 (task count only). Owner authorized all six local phases. See PROGRESS.md for scope, acceptance evidence and open release gates. Commit references use local tags phase-N.
 ### Phase 1 — Foundation (v0.1, suggested Week 1)
 
 **Goal:** A deployable, responsive shell with the existing app launcher and a secure private workspace boundary.
@@ -43,11 +43,11 @@ Additional backlog: subscription tracking, salary/payroll estimates after offici
 
 **Goal:** Deliver time-saving work and knowledge tools.
 
-- [ ] Private data-entry workspace with custom templates and keyboard navigation.
-- [ ] Excel/CSV import and export.
-- [ ] Data validation, classification rules, cleaning, duplicate review, merge/comparison.
-- [ ] Daily work journal, bilingual 日结/周报/月报 templates.
-- [ ] Knowledge vault with local Markdown notes, search and tags.
+- [x] Private data-entry workspace with custom templates and keyboard navigation.
+- [x] Excel/CSV import and export.
+- [x] Data validation, classification rules, cleaning, duplicate review, merge/comparison.
+- [x] Daily work journal, bilingual 日结/周报/月报 templates.
+- [x] Knowledge vault with local Markdown notes, search and tags.
 
 Additional backlog: PDF organization, local flashcards, local analytics (DuckDB-Wasm if justified), session-only processing, worksheet previews, configurable export and knowledge links.
 

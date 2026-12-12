@@ -23,9 +23,12 @@ import { identity } from "./identity";
 import { Landscape } from "./components/Landscape";
 import { usePref } from "./app/prefs";
 import "./style.css";
-const Finance = lazy(() => import("./modules/Finance"));
-const Agenda = lazy(() => import("./modules/Agenda"));
+import Finance from "./modules/Finance";
+import Agenda from "./modules/Agenda";
 const Fitness = lazy(() => import("./modules/Fitness"));
+const Studio = lazy(() => import("./modules/Studio"));
+const Journal = lazy(() => import("./modules/Journal"));
+const Vault = lazy(() => import("./modules/Vault"));
 const Settings = lazy(() => import("./modules/Settings"));
 class Boundary extends Component<{ children: ReactNode }> {
   state = { failed: false };
@@ -110,6 +113,12 @@ function Screen({ app }: { app: Entry }) {
       </section>
     );
   switch (app.id) {
+    case "data-studio":
+      return <Studio />;
+    case "journal":
+      return <Journal />;
+    case "vault":
+      return <Vault />;
     case "finance":
       return <Finance />;
     case "calendar":

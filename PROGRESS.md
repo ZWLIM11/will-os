@@ -1,10 +1,21 @@
-# WILL OS · 17/39 checklist items verified locally
+# WILL OS · 22/39 checklist items verified locally
 
-**Exact next action** — Build session-only Data Studio, reports and Markdown knowledge base.
+**Exact next action** — Add local developer utilities, project checks, career records and prompt library.
 
 Owner authorized all six sequential development phases on 13 Dec 2026. Base b846635. See docs/ROADMAP.md for every unchecked item, plus limitations below. Hosted preview, owner identity, logout, live integrations, real data and deployment remain unapproved or unverified. Run npm ci and npm run verify on Node 24 with Chrome. No need to repeat finished phases.
 
 <!-- history -->
+
+## Phase 3 · 0.3 · 2026-12-13 (phase-3)
+
+Implemented session-only spreadsheet mapping and review, local templates, bilingual report compilation, safe Markdown with backlinks, PDFs and flashcards.
+
+Passed lint, strict types, secret/sink checks, production builds, npm audit and 5 unit and 10 Chrome tests. XLSX reopened from an extensionless download after fixing file detection. Canary remained local.
+
+Outstanding — Trusted small workbooks only. No DuckDB, OCR, PDF report generation or employer data. See architecture for limits.
+
+Next at checkpoint — Add local developer utilities, project checks, career records and prompt library.
+
 
 ## Phase 2 · 0.2 · 2026-12-13 (phase-2)
 
