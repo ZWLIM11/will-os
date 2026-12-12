@@ -12,3 +12,5 @@ Resume at the exact next action in PROGRESS.md. Maintain both plan copies, this 
 - phase-4 checkpoint — Added timed worker utilities, synthetic HTTP tester, snippets, tracked project links and site checks, private careers and résumé drafts, reusable prompt templates. See PROGRESS.md for current next action.
 
 - phase-5 checkpoint — Added year-based photo and document collections, timeline, local Story exports, travel, wardrobe, decision scores, offline PWA opt-in, workspace profiles, read-only calendar adapter and synthetic consent. See PROGRESS.md for current next action.
+
+- phase-6 checkpoint — Added permission-scoped Companion, local date summaries and Wrapped, opt-in private search, ranked text excerpts and study prompts, manual market series, cost simulations and selective encrypted merge. See PROGRESS.md for current next action.

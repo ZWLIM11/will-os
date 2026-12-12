@@ -111,3 +111,25 @@ it("makes a double-height first frame", () => {
   expect(f[0][3]).toBe(960);
   expect(f[2][1]).toBe(1440);
 });
+import { summary, intent, interval } from "../src/modules/Companion";
+import { reconcile, type Row } from "../src/database/store";
+import { extract } from "../src/modules/Intelligence";
+it("checks restrictive intents and weekly boundaries", () => {
+  expect(intent("delete everything").type).toBe("unknown");
+  expect(intent("remind me to test").value).toBe("test");
+  expect(interval("2026-01-01", "Week")).toEqual(["2025-12-29", "2026-01-04"]);
+  expect(extract("One test. Two.")).toBe("One test. Two.");
+});
+it("reports and reconciles actual entries without deleting unmatched ones", () => {
+  const a: Row = {
+    id: "one",
+    kind: "agenda",
+    updated: "now",
+    v: { title: "A", status: "Done", date: "2026-01-01" },
+  };
+  expect(summary([a], "2026-01-01", "2026-01-31")).toContain("Completed 1");
+  const b = { ...a, v: { ...a.v, title: "B" } },
+    c = { ...a, id: "two" };
+  expect(reconcile([a], [b, c])).toEqual({ conflicts: [b], additions: [c] });
+  expect(reconcile([a], []).conflicts).toEqual([]);
+});

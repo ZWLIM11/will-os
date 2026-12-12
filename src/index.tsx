@@ -36,6 +36,8 @@ const Prompts = lazy(() => import("./modules/Prompts"));
 const Archive = lazy(() => import("./modules/Archive"));
 const Creative = lazy(() => import("./modules/Creative"));
 const Planner = lazy(() => import("./modules/Planner"));
+const Companion = lazy(() => import("./modules/Companion"));
+const Market = lazy(() => import("./modules/Market"));
 const Settings = lazy(() => import("./modules/Settings"));
 class Boundary extends Component<{ children: ReactNode }> {
   state = { failed: false };
@@ -125,6 +127,10 @@ function Screen({ app }: { app: Entry }) {
       </section>
     );
   switch (app.id) {
+    case "companion":
+      return <Companion />;
+    case "market":
+      return <Market />;
     case "archive":
       return <Archive />;
     case "creative":
@@ -179,7 +185,53 @@ function Clock() {
     </time>
   );
 }
+import { usePermitted } from "./database/scope";
+function LocalResults({ query, hidden }: { query: string; hidden: string[] }) {
+  const rows = usePermitted(["note", "project", "agenda"]);
+  const results = rows
+    .filter((r) =>
+      Object.values(r.v).join(" ").toLowerCase().includes(query.toLowerCase()),
+    )
+    .slice(0, 12);
+  return (
+    <>
+      {results.map((r) => {
+        const app = apps.find(
+          (a) =>
+            a.id ===
+            (
+              {
+                note: "vault",
+                project: "projects",
+                agenda: "calendar",
+              } as Record<string, string>
+            )[r.kind],
+        );
+        return app && !hidden.includes(app.id) ? (
+          <Link key={r.id} to={app.route + "#" + r.id}>
+            {app.label} · {r.v.title}
+          </Link>
+        ) : null;
+      })}
+      {!results.length && <p>No matching records</p>}
+    </>
+  );
+}
 function Shell() {
+  const records = usePref("searchRecords") === "true";
+  const hash = useLocation().hash;
+  useEffect(() => {
+    if (!hash) return;
+    let tries = 0;
+    const timer = setInterval(() => {
+      const el = document.getElementById(hash.slice(1));
+      if (el) {
+        el.scrollIntoView();
+        clearInterval(timer);
+      } else if (++tries > 30) clearInterval(timer);
+    }, 100);
+    return () => clearInterval(timer);
+  }, [hash]);
   const path = useLocation().pathname.replace(/\/$/, "") || "/app";
   const app = apps.find((a) => a.route === path);
   const search = useRef<HTMLDialogElement>(null),
@@ -263,12 +315,16 @@ function Shell() {
         </button>
         {nav}
       </dialog>
-      <dialog ref={search} aria-label="Search workspace">
+      <dialog
+        ref={search}
+        onClose={() => query("")}
+        aria-label="Search workspace"
+      >
         <div className="row">
           <input
             autoFocus
             aria-label="Search"
-            placeholder="Find an app…"
+            placeholder={records ? "Find an app or record…" : "Find an app…"}
             value={q}
             onChange={(e) => query(e.target.value)}
             onKeyDown={(e) => {
@@ -293,8 +349,13 @@ function Shell() {
           {"me-myself".includes(q.toLowerCase()) ? (
             <External />
           ) : !hits.length ? (
-            "No results"
+            records ? null : (
+              "No results"
+            )
           ) : null}
+          {records && q.trim() && (
+            <LocalResults query={q.trim()} hidden={hidden} />
+          )}
         </nav>
       </dialog>
       <div className="shell">
@@ -331,7 +392,7 @@ function Shell() {
             </Suspense>
           </Boundary>
           <footer className="between">
-            <small>WILL OS &nbsp; / &nbsp; 0.{phase}</small>
+            <small>WILL OS &nbsp; / &nbsp; 1.0 local</small>
             <small>MY WORLD. REDEFINED. &nbsp; MMXXVI</small>
           </footer>
         </main>

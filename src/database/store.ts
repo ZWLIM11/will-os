@@ -2,6 +2,9 @@ import Dexie, { type Table } from "dexie";
 import { useLiveQuery } from "dexie-react-hooks";
 import { z } from "zod";
 export const kinds = [
+  "market",
+  "conversation",
+  "agent",
   "memory",
   "photo",
   "paper",
@@ -44,17 +47,23 @@ export const snapshot = z
   .refine((p) => new Set(p.rows.map((r) => r.id)).size === p.rows.length);
 const db = new Dexie("will-local-demo") as Dexie & { rows: Table<Row, string> };
 db.version(1).stores({ rows: "id,kind,updated" });
-export function useRows(kind?: Kind) {
+export function useRows(kind?: Kind | Kind[]) {
   return useLiveQuery(
     async () => {
-      const data = await (kind ? db.rows.where({ kind }) : db.rows).toArray();
+      const data = await (
+        Array.isArray(kind)
+          ? db.rows.where("kind").anyOf(kind)
+          : kind
+            ? db.rows.where({ kind })
+            : db.rows
+      ).toArray();
       return data.sort(
         (a, b) =>
           b.v.date.localeCompare(a.v.date) ||
           b.updated.localeCompare(a.updated),
       );
     },
-    [kind],
+    [JSON.stringify(kind)],
     [],
   );
 }
@@ -113,4 +122,37 @@ export async function sheet(
     const write = (await import("write-excel-file/browser")).default;
     download(name + ".xlsx", await write(rows, { sheet: tab }).toBlob());
   }
+}
+export function reconcile(local: Row[], incoming: Row[]) {
+  const byId = new Map(local.map((r) => [r.id, r]));
+  const additions: Row[] = [],
+    conflicts: Row[] = [];
+  for (const item of incoming) {
+    const current = byId.get(item.id);
+    if (!current) additions.push(item);
+    else if (current.kind !== item.kind) throw Error("Type mismatch");
+    else if (JSON.stringify(current.v) !== JSON.stringify(item.v))
+      conflicts.push(item);
+  }
+  return { additions, conflicts };
+}
+export async function mergeRecords(
+  local: Row[],
+  incoming: Row[],
+  approved: string[],
+) {
+  await db.transaction("rw", db.rows, async () => {
+    const current = await db.rows.toArray();
+    const versions = new Map(local.map((r) => [r.id, r.updated]));
+    if (
+      current.length !== local.length ||
+      current.some((r) => versions.get(r.id) !== r.updated)
+    )
+      throw Error("Concurrent change");
+    const { additions, conflicts } = reconcile(current, incoming);
+    await db.rows.bulkPut([
+      ...additions,
+      ...conflicts.filter((r) => approved.includes(r.id)),
+    ]);
+  });
 }

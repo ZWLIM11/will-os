@@ -39,6 +39,10 @@ export default function Settings() {
           <pre>{changes}</pre>
         </details>
       </section>
+      <Toggle
+        name="searchRecords"
+        label="Include local notes, projects and tasks in search"
+      />
       <Layout />
       <Backup />
     </>

@@ -1,10 +1,12 @@
 import { useState } from "react";
 import { Records, title, date, tags } from "../components/Records";
+import { Intelligence } from "./Intelligence";
 export default function Prompts() {
   const [input, edit] = useState(""),
     [draft, write] = useState("");
   return (
     <>
+      <Intelligence />
       <section>
         <h2>Prompt workbench</h2>
         <p>

@@ -1,10 +1,21 @@
-# WILL OS · 30/39 checklist items verified locally
+# WILL OS · 33/39 checklist items verified locally
 
-**Exact next action** — Implement permission-bounded local companion, record summaries, universal search, provider simulation and encrypted cross-profile reconciliation.
+**Exact next action** — Review all module routes for accessibility and desktop/mobile regressions, strengthen schema checks, then verify a portable Git checkout.
 
 Owner authorized all six sequential development phases on 13 Dec 2026. Base b846635. See docs/ROADMAP.md for every unchecked item, plus limitations below. Hosted preview, owner identity, logout, live integrations, real data and deployment remain unapproved or unverified. Run npm ci and npm run verify on Node 24 with Chrome. No need to repeat finished phases.
 
 <!-- history -->
+
+## Phase 6 · 1.0-local · 2026-12-13 (phase-6)
+
+Added permission-scoped Companion, local date summaries and Wrapped, opt-in private search, ranked text excerpts and study prompts, manual market series, cost simulations and selective encrypted merge.
+
+Passed lint, strict types, secret/sink checks, production builds, npm audit and 10 unit and 19 Chrome tests including permission revocation, budget denial, zero outbound provider requests and cross-profile transfer.
+
+Outstanding — No external AI or cloud sync. File-based merge only. No credentials or automatic service activation. Keep all release gates closed.
+
+Next at checkpoint — Review all module routes for accessibility and desktop/mobile regressions, strengthen schema checks, then verify a portable Git checkout.
+
 
 ## Phase 5 · 0.5 · 2026-12-13 (phase-5)
 

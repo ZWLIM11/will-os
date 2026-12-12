@@ -45,13 +45,14 @@ function item(
       "/app" + (group ? "/" + group : "") + (id === "home" ? "" : "/" + id),
   };
 }
-export const phase = 5;
+export const phase = 6;
 export const apps = [
   item("home", "Overview", House),
   item("life", "Life", Orbit),
   item("finance", "Finance", Wallet, 2, "life"),
   item("calendar", "Calendar & tasks", CalendarDays, 2, "life"),
   item("fitness", "Fitness", Dumbbell, 2, "life"),
+  item("market", "Market Terminal", Wallet, 6, "life"),
   item("planner", "Personal tools", Orbit, 5, "life"),
   item("work", "Work", Briefcase),
   item("data-studio", "Data Studio", Table, 3, "work"),

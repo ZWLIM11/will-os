@@ -29,3 +29,9 @@ Limitations — GitHub list and project stages are manual. No remote Cloudflare 
 Added year-based photo and document collections, timeline, local Story exports, travel, wardrobe, decision scores, offline PWA opt-in, workspace profiles, read-only calendar adapter and synthetic consent.
 
 Limitations — Google OAuth wiring and real account validation blocked. Phone hardware, assistive technology and multi-browser validation outstanding. No automatic gallery publication or video editing.
+
+## Phase 6 · 1.0-local · 2026-12-13
+
+Added permission-scoped Companion, local date summaries and Wrapped, opt-in private search, ranked text excerpts and study prompts, manual market series, cost simulations and selective encrypted merge.
+
+Limitations — No external AI or cloud sync. File-based merge only. No credentials or automatic service activation. Keep all release gates closed.

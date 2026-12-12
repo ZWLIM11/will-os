@@ -42,7 +42,7 @@ test("tasks survive encrypted transfer to a fresh profile", async ({
   await other.goto("/app/settings");
   other.on("dialog", (d) => d.accept());
   await other.getByLabel("Backup passphrase").fill(pass);
-  await other.locator("input[type=file]").setInputFiles(path);
+  await other.getByLabel(/Restore encrypted backup/).setInputFiles(path);
   await expect(other.getByText("Restored", { exact: true })).toBeVisible();
   await other.goto("/app/life/calendar");
   await expect(other.getByText("SyntheticCanary900")).toBeVisible();

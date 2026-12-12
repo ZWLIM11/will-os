@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useRows, download, replace, kinds } from "../database/store";
 import { seal, unseal } from "../database/crypto";
 import { usePref, set } from "../app/prefs";
+import { Transfer } from "./Transfer";
 export function Backup() {
   const rows = useRows(),
     [chosen, choose] = useState([...kinds]),
@@ -136,6 +137,7 @@ export function Backup() {
         Erase local records
       </button>
       <p role="status">{msg}</p>
+      <Transfer />
     </section>
   );
 }

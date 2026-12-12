@@ -1,4 +1,4 @@
-Verified tasks: 30/39 (task count only). Owner authorized all six local phases. See PROGRESS.md for scope, acceptance evidence and open release gates. Commit references use local tags phase-N.
+Verified tasks: 33/39 (task count only). Owner authorized all six local phases. See PROGRESS.md for scope, acceptance evidence and open release gates. Commit references use local tags phase-N.
 ### Phase 1 — Foundation (v0.1, suggested Week 1)
 
 **Goal:** A deployable, responsive shell with the existing app launcher and a secure private workspace boundary.
@@ -86,9 +86,9 @@ Additional backlog: custom widgets, focus mode, workspace profiles, time capsule
 **Goal:** Add optional intelligence without compromising privacy or core reliability.
 
 - [ ] Optional AI assistant with provider choice and explicit cost/permission controls.
-- [ ] Digital companion with customizable gentleman/fantasy-robot appearance.
-- [ ] Natural language commands with restricted, authorized actions.
-- [ ] Daily/weekly summaries and annual Wrapped from actual recorded data.
+- [x] Digital companion with customizable gentleman/fantasy-robot appearance.
+- [x] Natural language commands with restricted, authorized actions.
+- [x] Daily/weekly summaries and annual Wrapped from actual recorded data.
 - [ ] Optional secure cross-device synchronization with explicit data selection.
 
 Additional backlog: AI question generation, model comparison, token/API cost dashboard, reusable workflows and custom agents, universal search, market terminal, broader application integrations and time machine features.
