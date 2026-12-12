@@ -29,6 +29,10 @@ const Fitness = lazy(() => import("./modules/Fitness"));
 const Studio = lazy(() => import("./modules/Studio"));
 const Journal = lazy(() => import("./modules/Journal"));
 const Vault = lazy(() => import("./modules/Vault"));
+const Developer = lazy(() => import("./modules/Developer"));
+const Projects = lazy(() => import("./modules/Projects"));
+const Career = lazy(() => import("./modules/Career"));
+const Prompts = lazy(() => import("./modules/Prompts"));
 const Settings = lazy(() => import("./modules/Settings"));
 class Boundary extends Component<{ children: ReactNode }> {
   state = { failed: false };
@@ -113,6 +117,14 @@ function Screen({ app }: { app: Entry }) {
       </section>
     );
   switch (app.id) {
+    case "developer":
+      return <Developer />;
+    case "projects":
+      return <Projects />;
+    case "career":
+      return <Career />;
+    case "ai":
+      return <Prompts />;
     case "data-studio":
       return <Studio />;
     case "journal":

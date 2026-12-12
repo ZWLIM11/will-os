@@ -6,6 +6,7 @@ test("ledger, masking and export", async ({ page }) => {
   await page.getByLabel("Title").fill("Canary410");
   await page.getByLabel("Amount /").fill("12.34");
   await page.getByText("Save record").click();
+  await expect(page.getByRole("heading", { name: "Canary410" })).toBeVisible();
   await page.reload();
   await expect(page.getByText("RM -12.34").first()).toBeVisible();
   for (const ext of ["CSV", "XLSX"]) {

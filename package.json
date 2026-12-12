@@ -1,6 +1,6 @@
 {
   "name": "will-os",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -25,6 +25,7 @@
     "react-markdown": "10.1.0",
     "react-router-dom": "7.18.7",
     "read-excel-file": "9.3.26",
+    "sql-formatter": "15.10.0",
     "write-excel-file": "4.1.1",
     "zod": "4.6.7"
   },

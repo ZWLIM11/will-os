@@ -7,3 +7,5 @@ Settings generates a version 1 record snapshot using Web Crypto PBKDF2-SHA256 (6
 Plain exports are unencrypted. Protect or securely discard downloaded files. Masking hides displayed values only.
 ## Input boundaries
 The 3 MB Studio input limit and cancellable worker limit ordinary imports. Highly compressed or hostile files may still exhaust browser memory. Use trusted synthetic fixtures only. No untrusted workbook approval. The backup validator checks envelope, types, dates, IDs and sizes, not every field-specific business rule. Private storage is not an untrusted exchange format.
+## Lab
+The synthetic API tester sends only to /api/demo with explicit confirmation. The loopback server implements a non-persistent echo. Browser monitoring uses HEAD on fixed local routes and stops with the tab. No API keys, proxy or remote probing. Project URLs use explicit navigation only. If approved later, review CORS, CSP connect-src, header allowlists, rate limits and scopes before adding remote hosts. Do not configure the local echo in production.

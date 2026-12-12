@@ -1,10 +1,21 @@
-# WILL OS · 22/39 checklist items verified locally
+# WILL OS · 27/39 checklist items verified locally
 
-**Exact next action** — Add local developer utilities, project checks, career records and prompt library.
+**Exact next action** — Add Archive, Creative Studio, scoped calendar adapter, PWA and customizable layouts.
 
 Owner authorized all six sequential development phases on 13 Dec 2026. Base b846635. See docs/ROADMAP.md for every unchecked item, plus limitations below. Hosted preview, owner identity, logout, live integrations, real data and deployment remain unapproved or unverified. Run npm ci and npm run verify on Node 24 with Chrome. No need to repeat finished phases.
 
 <!-- history -->
+
+## Phase 4 · 0.4 · 2026-12-13 (phase-4)
+
+Added timed worker utilities, synthetic HTTP tester, snippets, tracked project links and site checks, private careers and résumé drafts, reusable prompt templates.
+
+Passed lint, strict types, secret/sink checks, production builds, npm audit and 6 unit and 12 Chrome tests. Fixed test timing to wait for persisted records before reload.
+
+Outstanding — GitHub list and project stages are manual. No remote Cloudflare statuses, scheduled monitoring, unrestricted API targets or automatic publishing.
+
+Next at checkpoint — Add Archive, Creative Studio, scoped calendar adapter, PWA and customizable layouts.
+
 
 ## Phase 3 · 0.3 · 2026-12-13 (phase-3)
 

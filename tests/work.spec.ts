@@ -39,6 +39,7 @@ test("journal aggregation and safe local Markdown", async ({ page }) => {
       "**Hello** ![x](https://invalid.example/image) <script>alert(0)</script>",
     );
   await page.getByText("Save record").click();
+  await expect(page.locator("article strong")).toHaveText("Hello");
   await page.reload();
   await expect(page.locator("article strong")).toHaveText("Hello");
   await expect(page.locator("article img,article script")).toHaveCount(0);

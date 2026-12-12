@@ -3,3 +3,7 @@ My World. Redefined.
 
 Local **synthetic-only** development. Node 24 and npm. Install with `npm ci`. Run `npm run dev` to build and serve the public site at http://127.0.0.1:4172 and the separate Sanctuary demo at http://127.0.0.1:4173/app. Restart after source edits. No login in loopback demo. Never forward these ports.
 Run `npm run verify` (lint, strict types, unit, security, production build, Playwright with installed Chrome) and `npm audit`. See PROGRESS.md for evidence, docs/SECURITY.md for release gates. No deployment configured.
+## Using the modules
+Start with Overview or Ctrl/⌘ K. Life → Finance starts masked. Toggle privacy mode to create sample amounts. Treat assets and liabilities as single balances, editing each when it changes. Use Settings to export and verify an encrypted backup. The workspace is origin-specific.
+Work → Data Studio accepts header-first spreadsheets or pasted rows. Configure columns, inspect the preview, then apply. Work Journal compiles the filtered entries in the selected week or month. Knowledge Vault supports [[Title]] links and offline flashcards.
+Developer Lab includes worker-based JSON, regex, Base64 and SQL tools, a local API echo, manual projects and a local prompt workbench. Career résumé drafts and publication review files never publish themselves.

@@ -77,3 +77,9 @@ it("normalizes, validates and compares keys", () => {
     changed: [["A", "1"]],
   });
 });
+import { approved } from "../src/modules/Projects";
+it("allows clean project links only", () => {
+  expect(approved("https://github.com/a/b", "github.com")).toBe(true);
+  expect(approved("https://github.com.evil.invalid", "github.com")).toBe(false);
+  expect(approved("https://github.com/?token=abc", "github.com")).toBe(false);
+});

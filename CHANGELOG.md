@@ -17,3 +17,9 @@ Limitations — Statutory computations await official year-specific rules. No cl
 Implemented session-only spreadsheet mapping and review, local templates, bilingual report compilation, safe Markdown with backlinks, PDFs and flashcards.
 
 Limitations — Trusted small workbooks only. No DuckDB, OCR, PDF report generation or employer data. See architecture for limits.
+
+## Phase 4 · 0.4 · 2026-12-13
+
+Added timed worker utilities, synthetic HTTP tester, snippets, tracked project links and site checks, private careers and résumé drafts, reusable prompt templates.
+
+Limitations — GitHub list and project stages are manual. No remote Cloudflare statuses, scheduled monitoring, unrestricted API targets or automatic publishing.

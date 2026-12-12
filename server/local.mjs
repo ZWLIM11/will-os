@@ -18,6 +18,35 @@ for (const port of [4172, 4173]) {
         res.end();
       };
       if (
+        !pub &&
+        req.headers.host === "127.0.0.1:" + port &&
+        req.url === "/api/demo" &&
+        ["GET", "POST", "PUT", "PATCH", "DELETE"].includes(req.method)
+      ) {
+        if (
+          req.headers.origin &&
+          req.headers.origin !== "http://127.0.0.1:" + port
+        )
+          return deny(403);
+        let content = "";
+        for await (const part of req) {
+          content += part.toString();
+          if (content.length > 8192) return deny(413);
+        }
+        res.writeHead(200, {
+          "Content-Type": "application/json",
+          "Cache-Control": "no-store",
+          "X-Content-Type-Options": "nosniff",
+        });
+        return res.end(
+          JSON.stringify({
+            method: req.method,
+            example: req.headers["x-example"],
+            body: content,
+          }),
+        );
+      }
+      if (
         req.headers.host !== "127.0.0.1:" + port ||
         !["HEAD", "GET"].includes(req.method)
       )

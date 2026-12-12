@@ -1,4 +1,4 @@
-Verified tasks: 22/39 (task count only). Owner authorized all six local phases. See PROGRESS.md for scope, acceptance evidence and open release gates. Commit references use local tags phase-N.
+Verified tasks: 27/39 (task count only). Owner authorized all six local phases. See PROGRESS.md for scope, acceptance evidence and open release gates. Commit references use local tags phase-N.
 ### Phase 1 — Foundation (v0.1, suggested Week 1)
 
 **Goal:** A deployable, responsive shell with the existing app launcher and a secure private workspace boundary.
@@ -57,11 +57,11 @@ Additional backlog: PDF organization, local flashcards, local analytics (DuckDB-
 
 **Goal:** Make WILL OS a home for development, technical learning and projects.
 
-- [ ] GitHub project dashboard and repository links.
-- [ ] Developer utilities: JSON, regex, SQL, Base64 and API tools.
-- [ ] Career and skill tracker.
-- [ ] Prompt management.
-- [ ] Website monitoring with clearly defined online/scheduled limitations.
+- [x] GitHub project dashboard and repository links.
+- [x] Developer utilities: JSON, regex, SQL, Base64 and API tools.
+- [x] Career and skill tracker.
+- [x] Prompt management.
+- [x] Website monitoring with clearly defined online/scheduled limitations.
 
 Additional backlog: command palette, reusable snippets, optional deployment status, project changelogs, portfolio publication workflow and career resume exports.
 
