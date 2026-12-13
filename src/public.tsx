@@ -6,15 +6,10 @@ import {
   Globe2,
   Compass,
 } from "lucide-react";
-import { identity, publicPages } from "./identity";
+import { identity, publicPages, launcher } from "./identity";
 import { Panorama, Etching } from "./components/Panorama";
 
 const links = {
-  "/": [
-    ["Portfolio", "Selected work", "/portfolio", "cube"],
-    ["The Playground", "Games & experiments", "/playground", "dice"],
-    ["Gallery", "Photography", "/gallery", "land"],
-  ],
   "/me-myself": [
     ["About me", "My story", "#about", "land"],
     ["Beyond work", "Books, films & more", "#beyond", "cube"],
@@ -75,7 +70,155 @@ const pages = {
   ],
 } as const;
 
+function AppCard({
+  title,
+  summary,
+  route,
+  icon,
+  index,
+}: {
+  title: string;
+  summary: string;
+  route: string;
+  icon: string;
+  index: number;
+}) {
+  const external = route.startsWith(identity.url);
+  return (
+    <a
+      className="tile"
+      href={route}
+      target={external ? "_blank" : undefined}
+      rel={external ? "noopener noreferrer" : undefined}
+    >
+      <Etching kind={icon} />
+      <small>
+        0{index + 1}
+        {external ? " · EXTERNAL" : route === "/app" ? " · PRIVATE" : ""}
+      </small>
+      {external ? (
+        <ArrowUpRight />
+      ) : route === "/app" ? (
+        <LockKeyhole />
+      ) : (
+        <ArrowRight />
+      )}
+      <div>
+        <h3>{title}</h3>
+        <p>{summary}</p>
+      </div>
+    </a>
+  );
+}
+const plates = [
+  ["Moonrise", "A pale moon rises above a pine forest beside the lake."],
+  ["Blue hour", "Cool blue light crosses a valley at dusk."],
+  ["October mist", "Amber evening light falls across the mountain ridges."],
+];
+export function illustration() {
+  return renderToStaticMarkup(<Panorama />).replace(
+    "<svg ",
+    '<svg xmlns="http://www.w3.org/2000/svg" ',
+  );
+}
+function Gallery() {
+  return (
+    <section className="prints">
+      <h2>Lake studies</h2>
+      <p>
+        Three colour studies from the WILL OS landscape. Select a print to
+        enlarge it.
+      </p>
+      <div className="tiles">
+        {plates.map(([title, alt], i) => (
+          <div key={title}>
+            <button popoverTarget={"study-" + i}>
+              <img
+                className={"study-" + i}
+                loading="lazy"
+                src="/assets/lake.svg"
+                alt={alt}
+              />
+              {title}
+            </button>
+            <div
+              id={"study-" + i}
+              role="dialog"
+              aria-label={title}
+              popover="auto"
+            >
+              <img
+                className={"study-" + i}
+                loading="lazy"
+                src="/assets/lake.svg"
+                alt={alt}
+              />
+              <p>
+                {title} · {alt}
+              </p>
+              <button popoverTarget={"study-" + i} popoverTargetAction="hide">
+                Close print
+              </button>
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+function Portfolio() {
+  return (
+    <section className="prints">
+      <h2>Inside the laboratory</h2>
+      <details open>
+        <summary>WILL OS · Live</summary>
+        <p>
+          A script-free public home built with React, TypeScript and Vite.
+          Cloudflare Workers serves the site and checks access to the private
+          workspace.
+        </p>
+        <img
+          src="/assets/public-release.png"
+          loading="lazy"
+          alt="Earlier WILL OS public release with a moonlit lake and three launch cards."
+        />
+        <p>
+          <a href="/">Open WILL OS</a> ·{" "}
+          <a
+            href="https://github.com/ZWLIM11/will-os"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            GitHub ↗
+          </a>
+        </p>
+      </details>
+      <details>
+        <summary>Makan Mana · Live</summary>
+        <p>
+          Deciding where to eat? Open the food discovery project on Me-Myself.
+        </p>
+        <a
+          target="_blank"
+          rel="noopener noreferrer"
+          href={identity.url + "projects/makan-mana/"}
+        >
+          Try Makan Mana ↗
+        </a>
+      </details>
+    </section>
+  );
+}
 export function render(path: keyof typeof publicPages) {
+  const cards =
+    path === "/"
+      ? launcher.filter((entry) => entry.enabled)
+      : links[path].map(([title, summary, anchor, icon]) => ({
+          title,
+          summary,
+          icon,
+          route: identity.url + anchor,
+        }));
   const [eyebrow, blurb, action, anchor, section] = pages[path];
   return renderToStaticMarkup(
     <div className="hub">
@@ -141,30 +284,15 @@ export function render(path: keyof typeof publicPages) {
         <div className="heading">
           <h2>{section}</h2>
           <span />
-          <small>01 — 03</small>
+          <small>01 — 0{cards.length}</small>
         </div>
-        <div className="tiles">
-          {links[path].map(([title, desc, href, art], i) => {
-            const external = path !== "/";
-            return (
-              <a
-                key={href}
-                className="tile"
-                href={external ? identity.url + href : href}
-                target={external ? "_blank" : undefined}
-                rel={external ? "noopener noreferrer" : undefined}
-              >
-                <Etching kind={art} />
-                <small>0{i + 1}</small>
-                {external ? <ArrowUpRight /> : <ArrowRight />}
-                <div>
-                  <h3>{title}</h3>
-                  <p>{desc}</p>
-                </div>
-              </a>
-            );
-          })}
+        <div className={path === "/" ? "tiles launcher" : "tiles"}>
+          {cards.map((card, i) => (
+            <AppCard key={card.route} {...card} index={i} />
+          ))}
         </div>
+        {path === "/gallery" && <Gallery />}
+        {path === "/portfolio" && <Portfolio />}
       </main>
       <footer>
         <div>

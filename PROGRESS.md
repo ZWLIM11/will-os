@@ -2,7 +2,9 @@
 
 ## V2 · 13 December 2026 · feature/will-os-v2
 
-**Exact next action** — V2.2 implement the public app registry and accessible public collections. V2.3 adds opt-in draft recovery. V2.4–8 pending.
+**Exact next action** — V2.3 add Daily and Capture, profile-based widgets and recovery tests.
+
+V2.2 · src/identity.ts and public.tsx register eight public launch destinations, a project preview, a keyboard lightbox for original lake studies and public metadata. Books, Steam and photography stay on their verified Me-Myself anchors pending explicit asset permission. Checks lint, typecheck, npm test (17), security, both builds, 9 connected/shell browser tests, dry runs and audit passed after disambiguating two valid owner entry links.
 
 V2.1 · Shared server/sessions.mjs for hosted and loopback sign-in, expiring signed activation, password and device controls, cross-tab locking and backup reauthentication in Session.tsx. Existing credentials preserved. New setup codes expire in 15 minutes. Old sessions and unused legacy setup codes cannot be reused on V2. Checks npm run verify, npm run check:cloudflare and npm audit exited 0 with 17 unit, 27 browser tests and no advisories. Expanded connected test passed password revocation. Additional phone warning test initially failed due to hidden aside, then both private tests passed after correction. Local TLS handshake warnings from workerd did not prevent HTTPS assertions.
 

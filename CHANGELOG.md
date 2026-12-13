@@ -74,3 +74,7 @@ Integrated the V2 specification and eight-stage roadmap. Preserved phase history
 ### 2.0.0-dev.1 · 13 December 2026
 
 Shared server/sessions.mjs for hosted and loopback sign-in, expiring signed activation, password and device controls, cross-tab locking and backup reauthentication in Session.tsx. Existing credentials preserved. New setup codes expire in 15 minutes. Old sessions and unused legacy setup codes cannot be reused on V2.
+
+### 2.0.0-dev.2 · 13 December 2026
+
+src/identity.ts and public.tsx register eight public launch destinations, a project preview, a keyboard lightbox for original lake studies and public metadata. Books, Steam and photography stay on their verified Me-Myself anchors pending explicit asset permission.

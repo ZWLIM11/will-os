@@ -28,7 +28,7 @@ await build({
     rolldownOptions: { output: { entryFileNames: "render.mjs" } },
   },
 });
-const { render } = await import("../dist/renderer/render.mjs");
+const { render, illustration } = await import("../dist/renderer/render.mjs");
 const root = new URL("../dist/public/", import.meta.url);
 const shell = readFileSync(new URL("public.html", root), "utf8");
 const expected = new Set(["public.html", "404.html", "_headers", "assets"]);
@@ -45,6 +45,11 @@ for (const [route, title] of Object.entries(publicPages)) {
   writeFileSync(
     new URL(file, root),
     shell
+      .replace(
+        "</head>",
+        () =>
+          `<meta name="description" content="${safe} · Will’s projects, games, photography and reading room."><meta property="og:title" content="WILL OS · ${safe}"><meta property="og:type" content="website"><meta property="og:image" content="${config.vars.SITE_ORIGIN}/assets/public-release.png"><link rel="canonical" href="${config.vars.SITE_ORIGIN}${route}"></head>`,
+      )
       .replace('<div id="root"></div>', () => body)
       .replace(/<title>.*?<\/title>/, () => `<title>WILL OS · ${safe}</title>`),
   );
@@ -73,3 +78,10 @@ for (const name of readdirSync(new URL("assets/", root))) {
   if (!name.endsWith(".css") || !shell.includes("/assets/" + name))
     throw Error("Unexpected public asset");
 }
+
+// Explicit, tracked public art only. Never enumerate workspace media.
+writeFileSync(new URL("assets/lake.svg", root), illustration());
+writeFileSync(
+  new URL("assets/public-release.png", root),
+  readFileSync("src/components/public-release.png"),
+);

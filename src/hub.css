@@ -387,3 +387,63 @@
     width: 96px;
   }
 }
+
+@media (min-width: 701px) {
+  .launcher {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1160px) {
+  .launcher {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .launcher .tile {
+    min-height: 212px;
+  }
+}
+.launcher .tile .etch {
+  top: 14%;
+  width: 38%;
+}
+.launcher .tile > div {
+  position: relative;
+}
+.launcher .tile:hover {
+  border-color: var(--muted);
+}
+.prints {
+  margin: 36px 0;
+  padding: clamp(16px, 3vw, 38px);
+}
+.prints button {
+  display: grid;
+  gap: 14px;
+  text-align: left;
+}
+.prints img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 9px;
+}
+.prints .study-1 {
+  filter: sepia(0.7) hue-rotate(165deg) saturate(1.6);
+}
+.prints .study-2 {
+  filter: sepia(0.9) saturate(1.6);
+}
+.prints [popover] {
+  max-width: 92vw;
+  max-height: 90vh;
+  padding: 20px;
+  background: var(--panel);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+.prints [popover]::backdrop {
+  background: #000c;
+}
+.prints a {
+  text-decoration: underline;
+}

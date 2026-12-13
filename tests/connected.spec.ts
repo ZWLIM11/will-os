@@ -55,7 +55,7 @@ test("combined site protects setup, private files and owner sessions in local wo
       });
     await page.goto(origin);
     await expect(page.locator("script")).toHaveCount(0);
-    await page.getByRole("link", { name: "The Sanctuary" }).click();
+    await page.getByRole("link", { name: "The Sanctuary", exact: true }).click();
     await expect(page).toHaveURL(origin + "/login");
     await expect(page.getByLabel("One-time setup code")).toBeVisible();
     expect(
@@ -207,7 +207,14 @@ test("static public identity, direct links and mobile width", async ({
   test.setTimeout(50000);
   for (const path of Object.keys(publicPages)) {
     await page.goto("http://127.0.0.1:4272" + path);
-    await expect(page.locator(".tile")).toHaveCount(3);
+    await expect(page.locator(".tile")).toHaveCount(path === "/" ? 8 : 3);
+    await expect(page.locator('meta[name="description"]')).toHaveCount(1);
+    if (path === "/gallery") {
+      await page.getByRole("button", { name: /Moonrise/ }).press("Enter");
+      await expect(page.getByRole("dialog")).toBeVisible();
+      await page.keyboard.press("Escape");
+      await expect(page.getByRole("dialog")).toHaveCount(0);
+    }
     await expect(page.locator(".lock")).toHaveAttribute("href", "/app");
     await expect(page.locator("script")).toHaveCount(0);
     expect(
