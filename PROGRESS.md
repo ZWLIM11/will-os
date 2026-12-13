@@ -1,6 +1,6 @@
 # WILL OS · 33/39 checklist items verified locally
 
-**Exact next action** — For the next release gate, obtain explicit approval and an isolated staging hostname, then configure the Access settings in docs/ARCHITECTURE.md and test unauthenticated, alternate-host, owner and logout paths before enabling any real records. Without staging approval keep the loopback demo synthetic.
+**Exact next action** — The owner is handling Cloudflare. When a public preview URL is available, verify the five public routes, response headers and denial of private routes per README. Keep the Sanctuary loopback-only until separate owner-approved Access staging and login/logout tests pass.
 
 Owner authorized all six sequential development phases on 13 Dec 2026. Base b846635. See docs/ROADMAP.md for every unchecked item, plus limitations below. Hosted preview, owner identity, logout, live integrations, real data and deployment remain unapproved or unverified. Run npm ci and npm run verify on Node 24 with Chrome. No need to repeat finished phases.
 
@@ -15,7 +15,10 @@ Verified commit 45780a0 in an independent Git clone with npm ci --ignore-scripts
 - P5 calendar needs approved Google Identity setup, a separate test account and real grant/revoke/expiry testing. Physical phone, screen-reader and non-Chromium acceptance remain open. Simulated viewports are evidence only for the tested layout.
 - P6 external AI billing and network sync are disabled. Browser AI availability varies and a real inference has not been verified. The encrypted file workflow supports selected manual transfer, not background replication.
 - Deferred optional scope includes automatic statutory payroll, cloud scheduling, PDF OCR, arbitrary workbook preservation, live GitHub/Cloudflare/market feeds, remote uptime monitoring, automatic portfolio publication, video templates, advanced autonomous agents and a password manager. Use an audited password manager. Never store credentials in WILL OS. Publication review produces files only. The public gallery intentionally has no unapproved photos.
-- The six-phase local branch and tags are local. Publishing to the public GitHub remote and real data, DNS, cloud and production work require separate approval.
+- GitHub publication authorized on 13 Dec 2026 for the six-phase implementation. Cloudflare deployment, real data and DNS changes are separate. No production configuration was changed.
+
+### Public static build
+The public-only build generates direct HTML pages, a 404 page and response headers for Cloudflare. npm run verify passed lint, type checks, 14 unit tests, security checks, both builds and 23 Chrome cases. The new browser test covers all five public routes and private/unknown URL denial locally. npm audit found zero known vulnerabilities. Cloudflare behavior has not been live-tested.
 
 <!-- history -->
 
@@ -27,7 +30,7 @@ Passed lint, strict types, secret/sink checks, production builds, npm audit and 
 
 Outstanding — No external AI or cloud sync. File-based merge only. No credentials or automatic service activation. Keep all release gates closed.
 
-Next at checkpoint — For the next release gate, obtain explicit approval and an isolated staging hostname, then configure the Access settings in docs/ARCHITECTURE.md and test unauthenticated, alternate-host, owner and logout paths before enabling any real records. Without staging approval keep the loopback demo synthetic.
+Next at checkpoint — The owner is handling Cloudflare. When a public preview URL is available, verify the five public routes, response headers and denial of private routes per README. Keep the Sanctuary loopback-only until separate owner-approved Access staging and login/logout tests pass.
 
 
 ## Phase 5 · 0.5 · 2026-12-13 (phase-5)

@@ -2,7 +2,8 @@ import { createRoot } from "react-dom/client";
 import { publicPages, identity } from "./identity";
 import { Landscape } from "./components/Landscape";
 import "./style.css";
-const title = publicPages[location.pathname as keyof typeof publicPages];
+const path = location.pathname.replace(/\.html$|\/$/, "") || "/";
+const title = publicPages[path as keyof typeof publicPages] ?? publicPages["/"];
 createRoot(document.getElementById("root")!).render(
   <main className="public">
     <strong className="logo">WILL.</strong>

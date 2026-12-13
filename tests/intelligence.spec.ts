@@ -28,7 +28,7 @@ test("provider simulation blocks over budget and sends nothing", async ({
 }) => {
   const outbound: string[] = [];
   page.on("request", (r) => {
-    if (!r.url().startsWith("http://127.0.0.1:4173/") || r.postData())
+    if (!r.url().startsWith("http://127.0.0.1:4273/") || r.postData())
       outbound.push(r.url());
   });
   await page.goto("/app/lab/ai");

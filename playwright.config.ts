@@ -5,7 +5,7 @@ export default defineConfig({
   workers: 2,
   use: {
     channel: process.env.WILL_BROWSER === "edge" ? "msedge" : "chrome",
-    baseURL: "http://127.0.0.1:4173",
+    baseURL: "http://127.0.0.1:4273",
   },
   globalSetup: "./tests/setup.ts",
   timeout: 30000,

@@ -10,8 +10,9 @@ const mime = {
   ".woff2": "font/woff2",
 };
 export const servers = [];
-for (const port of [4172, 4173]) {
-  const pub = port === 4172;
+const publicPort = process.env.WILL_TEST === "1" ? 4272 : 4172;
+for (const port of [publicPort, publicPort + 1]) {
+  const pub = port === publicPort;
   servers.push(
     createServer(async (req, res) => {
       const deny = (n) => {
@@ -59,8 +60,10 @@ for (const port of [4172, 4173]) {
           : /^\/assets\/[\w.-]+$/.test(path)
             ? path
             : pub
-              ? /^\/(me-myself|portfolio|playground|gallery)?$/.test(path)
-                ? "/public.html"
+              ? /^\/[a-z-]*$/.test(path)
+                ? path === "/"
+                  ? "/index.html"
+                  : path + ".html"
                 : null
               : /^(\/|\/app(\/[a-z-]+)*\/?)$/.test(path)
                 ? "/index.html"

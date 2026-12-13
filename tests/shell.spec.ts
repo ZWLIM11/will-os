@@ -1,7 +1,29 @@
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
+import { publicPages } from "../src/identity";
+test("public static links load directly without a private SPA fallback", async ({
+  page,
+  request,
+}) => {
+  const origin = "http://127.0.0.1:4272";
+  for (const [path, title] of Object.entries(publicPages)) {
+    const response = await page.goto(origin + path);
+    expect(response?.status()).toBe(200);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
+    await expect(page).toHaveTitle("WILL OS · " + title);
+  }
+  for (const path of [
+    "/app",
+    "/app/settings",
+    "/api/demo",
+    "/sw.js",
+    "/missing",
+  ]) {
+    expect((await request.get(origin + path)).status()).toBe(404);
+  }
+});
 test("public isolation", async ({ page, request }) => {
-  const pub = "http://127.0.0.1:4172";
+  const pub = "http://127.0.0.1:4272";
   await page.goto(pub);
   await expect(
     page.getByText("Open Me-Myself", { exact: false }),

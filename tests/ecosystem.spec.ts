@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 test("photo timeline and 9:16 PNG", async ({ page }) => {
   const sent: string[] = [];
   page.on("request", (r) => {
-    if (r.method() !== "GET" || !r.url().startsWith("http://127.0.0.1:4173/"))
+    if (r.method() !== "GET" || !r.url().startsWith("http://127.0.0.1:4273/"))
       sent.push(r.url());
   });
   await page.goto("/app/archive");

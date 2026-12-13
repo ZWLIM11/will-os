@@ -40,3 +40,7 @@ Limitations — No external AI or cloud sync. File-based merge only. No credenti
 - Validated backup content for money fields, attachment types and column definitions. Added a private staging handler and explicit OAuth consent adapter with injected credentials and no default network integration.
 - Added Browser AI for a ready model only. No automatic model download. Added all-route accessibility and layout checks, fitness edits and Studio validation regression tests.
 - Verified clean-clone installation and the 22-case suite in Edge as well as Chrome. Added portable Git bundle recovery instructions.
+
+## Cloudflare public build · 2026-12-13
+- Added npm run build:public, static entry points for all five public routes, a 404 page and Cloudflare response headers. The public Vite build rejects imports from private workspace directories.
+- Moved automated browser checks to separate loopback ports so they can run while the local preview is open. No hosted deployment was performed.

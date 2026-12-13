@@ -8,7 +8,8 @@
     "lint": "eslint src tests server scripts *.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run tests/unit.test.ts",
-    "build": "vite build && vite build --mode public && node scripts/offline.mjs",
+    "build": "vite build && npm run build:public && node scripts/offline.mjs",
+    "build:public": "vite build --mode public && node scripts/public.mjs",
     "security": "node scripts/scan.mjs && node scripts/checkpoint.mjs",
     "test:e2e": "playwright test",
     "verify": "npm run lint && npm run typecheck && npm test && npm run security && npm run build && npm run test:e2e"
