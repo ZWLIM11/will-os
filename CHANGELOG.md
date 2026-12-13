@@ -94,3 +94,7 @@ Added Controls.tsx, keyboard commands and private search by type, favorites, rec
 ### 2.0.0-dev.6 · 13 December 2026
 
 Codex.tsx and codexModel.ts add private Level A project profiles, manual task and release board, recovery templates, reviewed Markdown imports, optional metadata audit and official launcher. scripts/codex-probe.mjs is terminal-only.
+
+### 2.0.0-dev.7 · 13 December 2026
+
+Collections.tsx adds manual movies, series, books and games, inventory linked to private PDFs and archive photos, warranty reminders, travel and food visits with offline coordinate plot, month and annual summaries. Creative.tsx adds crop alignment, zoom, neutral backgrounds and square highlight covers. Existing local Companion, timeline and separate publication copies preserved.

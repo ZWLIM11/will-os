@@ -132,5 +132,5 @@ Original 33/39 measures the six historical phases. Each row below requires worki
 | V2.4 | §4 end-to-end domain workflows and exports | Local workflows tested |
 | V2.5 | §§5,7 search, commands, alerts, themes, accessibility and offline | Local checks passed |
 | V2.6 | §11 Codex Level A, controlled runtime and threat model | Level A tested · B synthetic only · C gated |
-| V2.7 | §§4,8 media, possessions, travel, creative, analytics and companion | Pending |
+| V2.7 | §§4,8 media, possessions, travel, creative, analytics and companion | Local workflows tested |
 | V2.8 | §§8,9,12,13 integration, performance, release and handoff | Pending |

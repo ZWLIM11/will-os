@@ -16,7 +16,7 @@ export function Documents({ kind = "document" }: { kind?: Kind }) {
     [q, search] = useState("");
   return (
     <section>
-      <h2>Documents</h2>
+      <h2>{kind === "receipt" ? "Private receipts" : "Documents"}</h2>
       <div className="grid">
         <label>
           Collection

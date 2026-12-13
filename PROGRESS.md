@@ -2,7 +2,9 @@
 
 ## V2 · 13 December 2026 · feature/will-os-v2
 
-**Exact next action** — V2.7 extend media, inventory, travel, creative exports and local analytics, then V2.8 integration and release review.
+**Exact next action** — V2.8 verify security edge cases and new workflows across the complete app. Review screenshots and performance, record release gates and push only the feature branch.
+
+V2.7 · Collections.tsx adds manual movies, series, books and games, inventory linked to private PDFs and archive photos, warranty reminders, travel and food visits with offline coordinate plot, month and annual summaries. Creative.tsx adds crop alignment, zoom, neutral backgrounds and square highlight covers. Existing local Companion, timeline and separate publication copies preserved. Checks 21 unit tests, 10 targeted browser tests, lint, types, security, builds, both dry runs and audit passed after fixing the attachment selector scope and exact media format test. No map, Steam or model service used.
 
 V2.6 · Codex.tsx and codexModel.ts add private Level A project profiles, manual task and release board, recovery templates, reviewed Markdown imports, optional metadata audit and official launcher. scripts/codex-probe.mjs is terminal-only. Checks npm lint, types, security, builds, 21 unit, 5 browser cases after heading and selector fixes, both dry runs and audit passed. Real approved CLI 0.177.4 test exited 0 after process-local connector isolation. One ephemeral ChatGPT turn, four streamed deltas and expected synthetic answer. No personal repo, paid API, extra turns or production changes. Real interrupt, resume, approvals, write and hosted execution remain gated. See docs/CODEX_INTEGRATION.md.
 

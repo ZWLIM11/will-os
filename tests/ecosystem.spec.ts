@@ -30,6 +30,10 @@ test("photo timeline and 9:16 PNG", async ({ page }) => {
   expect([bytes.readUInt32BE(16), bytes.readUInt32BE(20)]).toEqual([
     1080, 1920,
   ]);
+  await page.getByLabel("Layout").selectOption("Highlight");
+  await page.getByText("Ivory").click();
+  await page.getByLabel(/Crop zoom/).fill("150");
+  await expect(page.locator("canvas")).toHaveAttribute("height", "1080");
   expect(sent).toEqual([]);
 });
 test("mock calendar consent and revocation", async ({ page }) => {
@@ -61,6 +65,11 @@ test("mobile module widths and local render budget", async ({ page }) => {
   test.setTimeout(45000);
   await page.setViewportSize({ width: 360, height: 790 });
   for (const path of [
+    "life/places",
+    "life/analytics",
+    "life/media",
+    "life/inventory",
+    "lab/codex",
     "archive",
     "archive/creative",
     "settings",

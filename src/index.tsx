@@ -26,6 +26,18 @@ import "./style.css";
 import { OwnerButton, OwnerSession, privateBuild } from "./app/Session";
 import Finance from "./modules/Finance";
 import Agenda from "./modules/Agenda";
+const Media = lazy(async () => ({
+  default: (await import("./modules/Collections")).Entertainment,
+}));
+const Inventory = lazy(async () => ({
+  default: (await import("./modules/Collections")).Inventory,
+}));
+const Places = lazy(async () => ({
+  default: (await import("./modules/Collections")).Places,
+}));
+const Analytics = lazy(async () => ({
+  default: (await import("./modules/Collections")).Analytics,
+}));
 const Fitness = lazy(() => import("./modules/Fitness"));
 const Codex = lazy(() => import("./modules/Codex"));
 const Studio = lazy(() => import("./modules/Studio"));
@@ -137,6 +149,14 @@ function Screen({ app }: { app: Entry }) {
       return <Archive />;
     case "creative":
       return <Creative />;
+    case "media":
+      return <Media />;
+    case "inventory":
+      return <Inventory />;
+    case "places":
+      return <Places />;
+    case "analytics":
+      return <Analytics />;
     case "planner":
       return <Planner />;
     case "codex":

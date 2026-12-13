@@ -23,7 +23,12 @@ export function validRecord({ kind, v }: { kind: Kind; v: Values }) {
     )
   )
     return false;
-  if (kind === "photo" || kind === "paper" || kind === "document") {
+  if (
+    kind === "receipt" ||
+    kind === "photo" ||
+    kind === "paper" ||
+    kind === "document"
+  ) {
     const file = v.file;
     if (!file || file.length > 5400000) return false;
     const prefix =
@@ -56,6 +61,38 @@ export function validRecord({ kind, v }: { kind: Kind; v: Values }) {
       return statuses.includes(v.status) && !!v.request?.trim();
     if (kind === "codexDoc") return sources.includes(v.title) && !!v.body;
     if (kind === "codexPrompt") return !!v.body;
+  }
+  if (["inventory", "place", "media", "trip"].includes(kind)) {
+    if (
+      !monetary.test(v.amount || "0") ||
+      !monetary.test(v.cost || "0") ||
+      !monetary.test(v.rating || "0") ||
+      +v.rating > 5
+    )
+      return false;
+    if (
+      [v.finished, v.warranty].some(
+        (s) => s && (!z.iso.date().safeParse(s).success || s < v.date),
+      )
+    )
+      return false;
+    if (kind === "place" && (v.lat || v.lon))
+      return (
+        [v.lat, v.lon].every((x) => /^-?\d+(\.\d+)?$/.test(x)) &&
+        Math.abs(+v.lat) <= 90 &&
+        Math.abs(+v.lon) <= 180
+      );
+    if (kind === "media")
+      return (
+        ["Movie", "Series", "Book", "Steam game", "Game"].includes(v.type) &&
+        ["Planned", "In progress", "Completed", "Paused", "Dropped"].includes(
+          v.status,
+        ) &&
+        monetary.test(v.total || "0") &&
+        monetary.test(v.progress || "0") &&
+        (!v.total || +v.progress <= +v.total) &&
+        (v.status !== "Completed" || !!v.finished)
+      );
   }
   if (kind === "finance")
     return (

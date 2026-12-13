@@ -140,7 +140,7 @@ export function Alerts() {
             ? "/app/life/calendar"
             : kind === "finance"
               ? "/app/life/finance"
-              : "/app/life/planner") +
+              : "/app/life/inventory") +
           "#" +
           id,
       },

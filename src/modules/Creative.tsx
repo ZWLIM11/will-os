@@ -4,6 +4,9 @@ type Config = {
   images: ImageBitmap[];
   layout: string;
   pad: number;
+  x: number;
+  y: number;
+  zoom: number;
   bg: string;
   width: number;
 };
@@ -34,13 +37,16 @@ export default function Creative() {
       images: [],
       layout: "Rows",
       pad: 8,
+      x: 50,
+      y: 50,
+      zoom: 100,
       bg: "#000000",
       width: 1080,
     }),
     [last, store] = useState<Config>(),
     [format, choose] = useState("png"),
     [quality, adjust] = useState(90);
-  const { images, width, layout, pad, bg } = c;
+  const { images, width, layout, pad, bg, x: cx, y: cy, zoom } = c;
   function patch(delta: Partial<Config>) {
     store(c);
     update({ ...c, ...delta });
@@ -67,40 +73,47 @@ export default function Creative() {
               Math.round((el.width * images[0].height) / images[0].width),
             ),
           )
-        : Math.round((width * 16) / 9);
+        : layout === "Highlight"
+          ? width
+          : Math.round((width * 16) / 9);
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, el.width, el.height);
     if (layout === "Resize" && images[0]) {
       ctx.drawImage(images[0], 0, 0, el.width, el.height);
       return;
     }
-    frames(images.length, width, el.height, pad, layout).forEach(
-      ([x, y, w, h], i) => {
-        const img = images[i],
-          scale = Math.max(w / img.width, h / img.height),
-          sw = w / scale,
-          sh = h / scale;
-        ctx.drawImage(
-          img,
-          (img.width - sw) / 2,
-          (img.height - sh) / 2,
-          sw,
-          sh,
-          x,
-          y,
-          w,
-          h,
-        );
-      },
-    );
-  }, [images, width, layout, pad, bg]);
+    frames(
+      layout === "Highlight" ? Math.min(1, images.length) : images.length,
+      width,
+      el.height,
+      pad,
+      layout,
+    ).forEach(([x, y, w, h], i) => {
+      const img = images[i],
+        scale = (Math.max(w / img.width, h / img.height) * zoom) / 100,
+        sw = w / scale,
+        sh = h / scale;
+      ctx.drawImage(
+        img,
+        ((img.width - sw) * cx) / 100,
+        ((img.height - sh) * cy) / 100,
+        sw,
+        sh,
+        x,
+        y,
+        w,
+        h,
+      );
+    });
+  }, [images, width, layout, pad, bg, cx, cy, zoom]);
   return (
     <section className="split">
       <div>
         <h2>Story maker</h2>
         <p>
-          9:16 · center crop · up to six photos. Resize converts the first photo
-          with a maximum height of 4096 px. Originals remain untouched.
+          9:16 collages · up to six photos. Highlight creates a square cover
+          from the first photo. Resize converts the first photo with a maximum
+          height of 4096 px. Originals remain untouched.
         </p>
         <label>
           Choose photos
@@ -140,7 +153,7 @@ export default function Creative() {
               value={layout}
               onChange={(e) => patch({ layout: e.target.value })}
             >
-              {["Rows", "Columns", "Hero", "Resize"].map((m) => (
+              {["Rows", "Columns", "Hero", "Highlight", "Resize"].map((m) => (
                 <option key={m}>{m}</option>
               ))}
             </select>
@@ -195,6 +208,31 @@ export default function Creative() {
             </label>
           )}
         </div>
+        {layout !== "Resize" && (
+          <>
+            <div className="row">
+              <button onClick={() => patch({ bg: "#000000" })}>Black</button>
+              <button onClick={() => patch({ bg: "#f5f1e6" })}>Ivory</button>
+              <button onClick={() => patch({ x: 50, y: 50, zoom: 100 })}>
+                Center crop
+              </button>
+            </div>
+            <div className="grid">
+              {(["x", "y", "zoom"] as const).map((k) => (
+                <label key={k}>
+                  Crop {k} · {c[k]}%
+                  <input
+                    type="range"
+                    min={k === "zoom" ? 100 : 0}
+                    max={k === "zoom" ? 300 : 100}
+                    value={c[k]}
+                    onChange={(e) => patch({ [k]: +e.target.value })}
+                  />
+                </label>
+              ))}
+            </div>
+          </>
+        )}
         <div className="row">
           {images.map((_, i) => (
             <button

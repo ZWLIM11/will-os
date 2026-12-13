@@ -43,3 +43,5 @@ V2.4 — Maintain the typed additive snapshot schema in database/store.ts and va
 V2.5 — Global search is opt-in, respects masking and excludes Codex. Never cache protected pages for offline use.
 
 V2.6 — The one approved synthetic test has run. Do not repeat, enable a runtime or send work to any provider without fresh explicit authorization. Level A is local manual only.
+
+V2.7 — Do not send location, media, inventory, local papers or finance context to providers. Keep receipt, inventory and photo IDs together in encrypted transfers.

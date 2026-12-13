@@ -23,6 +23,7 @@ export function Records({
   preview,
   validate,
   masked = false,
+  optionLabel,
   scope,
   initial = {},
 }: {
@@ -34,6 +35,7 @@ export function Records({
   preview?: (v: Values) => ReactNode;
   validate?: (v: Values) => string;
   masked?: boolean;
+  optionLabel?: (key: string, id: string) => string;
   scope?: string;
   initial?: Values;
 }) {
@@ -117,7 +119,11 @@ export function Records({
                     {Array.isArray(type) ? (
                       <select {...props}>
                         {type.map((o) => (
-                          <option key={o}>{o}</option>
+                          <option value={o} key={o}>
+                            {optionLabel && ["receipt", "photo"].includes(k)
+                              ? optionLabel(k, o)
+                              : o}
+                          </option>
                         ))}
                       </select>
                     ) : type === "area" ? (
@@ -157,7 +163,9 @@ export function Records({
               <select value={category} onChange={(e) => filter(e.target.value)}>
                 <option value="">All</option>
                 {(choices[2] as string[]).map((o) => (
-                  <option key={o}>{o}</option>
+                  <option key={o} value={o}>
+                    {o}
+                  </option>
                 ))}
               </select>
             </label>

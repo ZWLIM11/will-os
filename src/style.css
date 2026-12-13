@@ -697,3 +697,12 @@ dialog nav button {
   overflow-wrap: anywhere;
   white-space: pre-wrap;
 }
+
+.places {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: var(--raised);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}

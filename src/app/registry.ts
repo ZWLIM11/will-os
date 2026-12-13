@@ -1,4 +1,5 @@
 import {
+  Globe,
   House,
   Orbit,
   Briefcase,
@@ -53,6 +54,10 @@ export const apps = [
   item("calendar", "Calendar & tasks", CalendarDays, 2, "life"),
   item("fitness", "Fitness", Dumbbell, 2, "life"),
   item("market", "Market Terminal", Wallet, 6, "life"),
+  item("media", "Entertainment", Library, 5, "life"),
+  item("inventory", "Inventory", Briefcase, 5, "life"),
+  item("places", "Travel & food", Globe, 5, "life"),
+  item("analytics", "Life Analytics", Orbit, 6, "life"),
   item("planner", "Personal tools", Orbit, 5, "life"),
   item("work", "Work", Briefcase),
   item("data-studio", "Data Studio", Table, 3, "work"),

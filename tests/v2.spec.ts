@@ -140,3 +140,41 @@ test("Codex Level A project scope, safe progress, task and template persistence 
   }
   expect(remote).toEqual([]);
 });
+
+test("inventory, media progress, manual coordinates and summaries stay local", async ({
+  page,
+  baseURL,
+}) => {
+  const sent: string[] = [];
+  page.on("request", (r) => {
+    if (!r.url().startsWith(baseURL!)) sent.push(r.resourceType());
+  });
+  await page.goto("/app/life/media");
+  await page.getByText("Add media item").click();
+  await page.getByLabel("Title").fill("Practice book");
+  await page.getByRole("combobox",{name:"Format",exact:true}).selectOption("Book");
+  await page.getByLabel("Progress", { exact: true }).fill("12");
+  await page.getByLabel("Total units").fill("100");
+  await page.getByText("Save record").click();
+  await expect(page.getByText("Practice book")).toBeVisible();
+  await page.goto("/app/life/inventory");
+  await page.getByLabel("Mask private previews").click();
+  await page.getByText("Add possession").click();
+  await page.getByLabel("Title").fill("Fixture camera");
+  await page.getByLabel("Purchase price").fill("32.20");
+  await page.getByText("Save record").click();
+  await expect(page.getByText(/RM 32.20 in/)).toBeVisible();
+  await page.goto("/app/life/places");
+  await page.getByText("Add visit").click();
+  await page.getByLabel("Title").fill("Fixture cafe");
+  await page.getByLabel(/Latitude/).fill("1.5");
+  await page.getByLabel(/Longitude/).fill("45");
+  await page.getByText("Save record").click();
+  await expect(page.locator(".places circle")).toHaveCount(1);
+  await page.reload();
+  await expect(page.locator(".places circle")).toHaveCount(1);
+  await page.goto("/app/life/analytics");
+  await page.getByText("Annual", { exact: true }).click();
+  await expect(page.getByText(/Annual Wrapped/)).toBeVisible();
+  expect(sent).toEqual([]);
+});
