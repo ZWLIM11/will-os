@@ -1088,3 +1088,7 @@ No existing repository, live site, account configuration, domain availability or
 ---
 
 **End of WILL OS Master Product & Engineering Plan.**
+
+## V2 addendum · 13 December 2026
+
+The full WILL_OS_V2_ENHANCEMENT_PLAN.md at repository root is incorporated here by reference. Its §§0–13 extend all original phases, including acceptance tests and release gates. Preserve the existing identity, public URLs, protected records and six checkpoints. Follow the ordered V2 stages in docs/ROADMAP.md and continue locally between stages. Explicit owner instructions take precedence. In particular §§6 and 10 supersede older session examples. Use a 24-hour absolute lifetime or 30 days only by opt-in, two hours idle, meaningful input only, fresh authorization for sensitive operations and revocable devices. Provide a native public launcher and a useful local Sanctuary, complete domain workflows, global controls, a private Codex Command Center, media and analytics. Ship local Level A independently. Gate real Codex calls on documented integration support, identity, isolation, consent and billing checks. Never authorize a live deployment, purchased service or transmission of personal data by inference. Record evidence and limitations at every checkpoint.

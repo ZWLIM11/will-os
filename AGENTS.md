@@ -27,3 +27,7 @@ Cloudflare built main 9e3a7db successfully. The public routes and signed-out bou
 The owner approved the tested sign-in repair on 13 Dec 2026. Preserve server/password.mjs compatibility with the original verifier. Keep the synthetic self-check distinct from owner credentials. Never use or print the real activation code in testing. Check the deployment and signed-out boundary before asking the owner to retry.
 
 Sign-in fix 2213947 is live. Keep tests separate from owner activation. See docs/public-release for deployment results.
+
+## V2 · feature/will-os-v2
+
+Read the V2 extension at repository root in full. Use docs/ROADMAP.md stages V2.1–V2.8 and PROGRESS.md for resumption. Never push V2 to main or change production without new approval. Permission for a single real subscription test is confined to an empty disposable synthetic repository in read-only mode. Never submit work files, reuse account tokens, change auth configuration or activate API billing. Preserve the local owner profile. Run npm run verify, npm run check:cloudflare and npm audit. The latter Wrangler script only dry-runs both Workers.

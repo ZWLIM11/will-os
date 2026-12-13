@@ -1,6 +1,10 @@
 # WILL OS · 33/39 checklist items verified locally
 
-**Exact next action** — The owner can now retry the original one-time setup and confirm password sign-in and logout. Never enter owner credentials in automation. For subsequent issues check the signed-out login state before proposing any action. No resets, migrations or key changes are authorized.
+## V2 · 13 December 2026 · feature/will-os-v2
+
+**Exact next action** — V2.1 replace both owner session timers and validate with synthetic credentials. V2.2–8 pending in docs/ROADMAP.md. Base 39d1a33 includes main 2213947. Use git log -1 for the latest checkpoint.
+
+Audit complete. Signed-out public pages and Me-Myself returned HTTP 200. Private routing reached password sign-in, with no setup field. No owner data accessed. Both owner implementations used a fixed 30-minute cookie and server record. Standalone Access uses upstream JWT expiration. Baseline npm run verify, npm run check:cloudflare and npm audit exited 0 with 15 unit and 27 browser tests, zero reported advisories. Connected upload 329.82 KiB gzip. Master mirrors, V2 source, AGENTS, ROADMAP and CHANGELOG updated. No production permission for this branch. Earlier operational notes below are historical.
 
 Owner authorized all six sequential development phases, the public release and the connected Cloudflare site on 13 Dec 2026. Base b846635. See docs/ROADMAP.md for every unchecked item and limitations below. Live owner enrollment, external integrations and sensitive data acceptance remain open. Do not repeat finished phases.
 

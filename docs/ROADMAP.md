@@ -119,3 +119,18 @@ Owner approved deployment of the same-site password option. All 20 protected app
 Connected production release 9e3a7db verified for public and unauthenticated visitors. Owner enrollment, real authenticated login/logout and device acceptance remain open.
 
 Owner sign-in repair tested against the stored verifier format and a disposable Cloudflare runtime. Owner-controlled live setup and sign-out remain separate acceptance tasks.
+
+## V2 development roadmap · see WILL_OS_V2_ENHANCEMENT_PLAN.md
+
+Original 33/39 measures the six historical phases. Each row below requires working behaviour and test evidence in PROGRESS.md.
+
+| ID | Required scope and gates | State |
+|---|---|---|
+| V2.1 | §§1,6,10 baseline, access, sessions, security, data protection | In progress |
+| V2.2 | §2 launch registry, public collections and verified external references | Pending |
+| V2.3 | §3 daily workspace, widgets, capture, privacy and recovery | Pending |
+| V2.4 | §4 end-to-end domain workflows and exports | Pending |
+| V2.5 | §§5,7 search, commands, alerts, themes, accessibility and offline | Pending |
+| V2.6 | §11 Codex Level A, controlled runtime and threat model | Pending |
+| V2.7 | §§4,8 media, possessions, travel, creative, analytics and companion | Pending |
+| V2.8 | §§8,9,12,13 integration, performance, release and handoff | Pending |
