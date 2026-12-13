@@ -90,3 +90,7 @@ Added Finance annual and monthly reports, manual EPF entries and balance snapsho
 ### 2.0.0-dev.5 · 13 December 2026
 
 Added Controls.tsx, keyboard commands and private search by type, favorites, recent apps, profile-specific navigation, Silver, Ivory and Obsidian, in-app reminders, read and dismiss preferences.
+
+### 2.0.0-dev.6 · 13 December 2026
+
+Codex.tsx and codexModel.ts add private Level A project profiles, manual task and release board, recovery templates, reviewed Markdown imports, optional metadata audit and official launcher. scripts/codex-probe.mjs is terminal-only.

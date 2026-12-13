@@ -88,3 +88,55 @@ test("palette, profile pins, alerts and silver theme", async ({ page }) => {
   await expect(page.locator("html")).toHaveAttribute("data-theme", "Silver");
   await expect(page.locator(".chip").first()).toContainText("Settings");
 });
+
+test("Codex Level A project scope, safe progress, task and template persistence without egress", async ({
+  page,
+  baseURL,
+}) => {
+  const remote: string[] = [];
+  page.on("request", (r) => {
+    if (!r.url().startsWith(baseURL!)) remote.push(r.resourceType());
+  });
+  await page.goto("/app/lab/codex");
+  await page.getByText("Add coding task").click();
+  const form = page.locator("form[data-kind=codexTask]");
+  await form.getByLabel("Title").fill("Synthetic ticket");
+  await form.getByLabel("Requested work").fill("Run a test");
+  await form.getByText("Save record").click();
+  await expect(page.getByText("Synthetic ticket")).toBeVisible();
+  await page.reload();
+  await expect(page.getByText("Synthetic ticket")).toBeVisible();
+  await page.getByLabel("Selected project").selectOption("identity");
+  await expect(page.getByText("Synthetic ticket")).toHaveCount(0);
+  await page.getByLabel("Selected project").selectOption("will");
+  await page.getByRole("button", { name: "Progress", exact: true }).click();
+  await page.getByLabel("Revision or source").fill("test-revision");
+  await page.getByLabel("Import project document").setInputFiles({
+    name: "PROGRESS.md",
+    mimeType: "text/markdown",
+    buffer: Buffer.from(
+      "**Local brief** ![blocked](https://example.invalid/a.png) <script>bad()</script>",
+    ),
+  });
+  await page.getByText("PROGRESS.md", { exact: true }).click();
+  await expect(page.getByText("Local brief")).toBeVisible();
+  await expect(page.locator(".reading img,.reading script")).toHaveCount(0);
+  await page.getByRole("button", { name: "Prompts", exact: true }).click();
+  await page
+    .getByRole("combobox", { name: "Template", exact: true })
+    .selectOption("1");
+  await expect(page.locator("pre")).toContainText(
+    "WILL_OS_V2_ENHANCEMENT_PLAN.md",
+  );
+  await page.getByText("Save template copy").click();
+  await expect(page.getByText("Saved a local copy.")).toBeVisible();
+  await page.getByRole("button", { name: "Tasks", exact: true }).click();
+  await page.screenshot({ path: "test-results/codex.png", fullPage: true });
+  for (const width of [360, 768, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(width);
+  }
+  expect(remote).toEqual([]);
+});

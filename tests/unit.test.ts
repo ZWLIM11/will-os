@@ -287,3 +287,45 @@ it("applies typed steps without mutating source rows", () => {
   expect(rows[0][0]).toBe(" a ");
   expect(() => pipeline(rows, [], [{ op: "uppercase", index: 2 }])).toThrow();
 });
+
+import { redact, validProject, expand } from "../src/modules/codexModel";
+it("constrains local coding records and limits prompt expansion", () => {
+  expect(
+    validProject({ repo: "https://github.com.evil.invalid/org/repo" }),
+  ).toBe(false);
+  expect(validProject({ branch: "../../bad" })).toBe(false);
+  expect(redact("Authorization: " + "test fixture")).not.toContain("fixture");
+  expect(
+    expand("{project}/{branch}/{finance}", {
+      project: "demo",
+      branch: "main",
+      finance: "hidden",
+    }),
+  ).toBe("demo/main/{finance}");
+});
+
+import { decision, outcome, permits, inside } from "../scripts/codex-probe.mjs";
+it("simulates permission, traversal and provider boundaries without starting Codex", () => {
+  const root = process.cwd();
+  const allowed = {
+    sandbox: { type: "readOnly", networkAccess: false },
+    modelProvider: "openai",
+    approvalPolicy: "on-request",
+    cwd: root,
+  };
+  expect(permits(allowed, root)).toBe(true);
+  expect(
+    permits({ ...allowed, sandbox: { type: "workspaceWrite" } }, root),
+  ).toBe(false);
+  expect(() => inside(root, "..")).toThrow();
+  expect(decision("item/commandExecution/requestApproval")).toEqual({
+    decision: "decline",
+  });
+  expect(decision("item/fileChange/requestApproval")).toEqual({
+    decision: "decline",
+  });
+  expect(decision("unknown")).toBeNull();
+  expect(outcome("interrupted", true)).toBe("Interrupted");
+  expect(outcome("lost", false)).toBe("Failed");
+  expect(outcome("completed", true)).toBe("Completed");
+});

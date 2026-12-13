@@ -41,3 +41,5 @@ V2.3 — Avoid storing expense, payroll, journal or credential drafts. Explicit 
 V2.4 — Maintain the typed additive snapshot schema in database/store.ts and validation.ts. Use integer sen. Recurring completion and note revisions must remain transactional. Spreadsheets stay in memory.
 
 V2.5 — Global search is opt-in, respects masking and excludes Codex. Never cache protected pages for offline use.
+
+V2.6 — The one approved synthetic test has run. Do not repeat, enable a runtime or send work to any provider without fresh explicit authorization. Level A is local manual only.

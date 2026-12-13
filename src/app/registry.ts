@@ -60,6 +60,7 @@ export const apps = [
   item("career", "Career", GraduationCap, 4, "work"),
   item("vault", "Knowledge Vault", Library, 3),
   item("lab", "Developer Lab", FlaskConical),
+  item("codex", "Codex Command Center", Terminal, 6, "lab"),
   item("developer", "Developer Studio", Terminal, 4, "lab"),
   item("projects", "Project Monitor", GitBranch, 4, "lab"),
   item("ai", "AI Studio", Brain, 4, "lab"),

@@ -9,7 +9,7 @@ export function useLayout() {
     key = "widgets" + profile;
   const defaults =
     profile === "Developer"
-      ? "developer,projects,ai,vault"
+      ? "codex,developer,projects,ai,vault"
       : profile === "Professional"
         ? "data-studio,journal,career,vault"
         : "finance,calendar,vault,projects";

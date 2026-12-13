@@ -663,3 +663,37 @@ dialog nav button {
     display: none;
   }
 }
+
+.command {
+  background: linear-gradient(120deg, var(--panel), var(--raised));
+  padding: clamp(18px, 3vw, 36px);
+}
+.command .grid {
+  align-items: center;
+}
+.command small {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+.command a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.command-tabs {
+  margin: 18px 0;
+}
+.command-tabs button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--bg);
+}
+.reading {
+  max-height: 60vh;
+  overflow: auto;
+}
+.reading,
+.reading pre {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}

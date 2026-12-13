@@ -23,6 +23,7 @@ export function Records({
   preview,
   validate,
   masked = false,
+  scope,
   initial = {},
 }: {
   kind: Kind;
@@ -33,9 +34,10 @@ export function Records({
   preview?: (v: Values) => ReactNode;
   validate?: (v: Values) => string;
   masked?: boolean;
+  scope?: string;
   initial?: Values;
 }) {
-  const rows = useRows(kind);
+  const rows = useRows(kind).filter((r) => !scope || r.v.project === scope);
   const [edit, select] = useState<Row>(),
     [draft, update] = useState<Values>(),
     [q, query] = useState(""),

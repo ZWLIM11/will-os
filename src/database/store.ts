@@ -2,6 +2,11 @@ import Dexie, { type Table } from "dexie";
 import { useLiveQuery } from "dexie-react-hooks";
 import { z } from "zod";
 export const kinds = [
+  "codexDoc",
+  "codexPrompt",
+  "codexRelease",
+  "codexProject",
+  "codexAudit",
   "codexTask",
   "inventory",
   "workflow",
@@ -109,6 +114,15 @@ export async function save(
       await db.rows.put(record);
     });
   } else await db.rows.put(record);
+  if (
+    kind.startsWith("codex") &&
+    kind !== "codexAudit" &&
+    localStorage.getItem("will.codingAudit") === "true"
+  )
+    await save("codexAudit", {
+      title: "Saved " + kind,
+      date: record.updated.slice(0, 10),
+    });
   return record;
 }
 export async function undoCreate(record: Pick<Row, "id" | "updated">) {

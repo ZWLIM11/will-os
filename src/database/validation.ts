@@ -1,3 +1,4 @@
+import { validProject, sources, statuses } from "../modules/codexModel";
 import { z } from "zod";
 import type { Kind, Values } from "./store";
 const template = z
@@ -41,6 +42,21 @@ export function validRecord({ kind, v }: { kind: Kind; v: Values }) {
       Number(v.minutes) > 0 &&
       Number(v.minutes) <= 1440
     );
+  if (kind.startsWith("codex")) {
+    if (!validProject(v)) return false;
+    if (kind === "codexAudit")
+      return /^Saved codex(Task|Release|Doc|Prompt|Project)$/.test(v.title);
+    if (kind === "codexProject")
+      return (
+        (!v.seed || ["will", "identity"].includes(v.seed)) &&
+        ["Active", "Archived"].includes(v.state)
+      );
+    if (!v.project) return false;
+    if (kind === "codexTask")
+      return statuses.includes(v.status) && !!v.request?.trim();
+    if (kind === "codexDoc") return sources.includes(v.title) && !!v.body;
+    if (kind === "codexPrompt") return !!v.body;
+  }
   if (kind === "finance")
     return (
       [

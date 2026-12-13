@@ -27,6 +27,7 @@ import { OwnerButton, OwnerSession, privateBuild } from "./app/Session";
 import Finance from "./modules/Finance";
 import Agenda from "./modules/Agenda";
 const Fitness = lazy(() => import("./modules/Fitness"));
+const Codex = lazy(() => import("./modules/Codex"));
 const Studio = lazy(() => import("./modules/Studio"));
 const Journal = lazy(() => import("./modules/Journal"));
 const Vault = lazy(() => import("./modules/Vault"));
@@ -138,6 +139,8 @@ function Screen({ app }: { app: Entry }) {
       return <Creative />;
     case "planner":
       return <Planner />;
+    case "codex":
+      return <Codex />;
     case "developer":
       return <Developer />;
     case "projects":

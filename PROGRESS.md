@@ -2,7 +2,9 @@
 
 ## V2 · 13 December 2026 · feature/will-os-v2
 
-**Exact next action** — V2.6 wire Codex Level A and verify a single read-only disposable repository test under approved ChatGPT access.
+**Exact next action** — V2.7 extend media, inventory, travel, creative exports and local analytics, then V2.8 integration and release review.
+
+V2.6 · Codex.tsx and codexModel.ts add private Level A project profiles, manual task and release board, recovery templates, reviewed Markdown imports, optional metadata audit and official launcher. scripts/codex-probe.mjs is terminal-only. Checks npm lint, types, security, builds, 21 unit, 5 browser cases after heading and selector fixes, both dry runs and audit passed. Real approved CLI 0.177.4 test exited 0 after process-local connector isolation. One ephemeral ChatGPT turn, four streamed deltas and expected synthetic answer. No personal repo, paid API, extra turns or production changes. Real interrupt, resume, approvals, write and hosted execution remain gated. See docs/CODEX_INTEGRATION.md.
 
 V2.5 · Added Controls.tsx, keyboard commands and private search by type, favorites, recent apps, profile-specific navigation, Silver, Ivory and Obsidian, in-app reminders, read and dismiss preferences. Checks types, lint, 19 unit, builds and security passed. Fixed inactive panel selectors and a startup timing assertion, then 13 browser tests passed with both dry runs and audit. Earlier routes and private tests also passed.
 
