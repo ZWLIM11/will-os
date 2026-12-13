@@ -57,26 +57,8 @@ export function expand(template: string, fields: Values) {
     (_, k) => fields[k] || "[" + k + "]",
   );
 }
-export function redact(text: string) {
-  return text
-    .replace(
-      /-----BEGIN [^-]*PRIVATE KEY-----[\s\S]*?(?:-----END [^-]*PRIVATE KEY-----|$)/g,
-      "[private key removed]",
-    )
-    .replace(
-      /(?:authorization|cookie|token|password|secret|api[_-]?key)\s*[:=].*/gi,
-      "[sensitive line removed]",
-    )
-    .replace(
-      /(?:Bearer\s+\S+|(?:gh[pousr]_|github_pat_|sk-|AKIA)[\w-]{12,})/gi,
-      "[credential removed]",
-    )
-    .replace(
-      /(?:[A-Za-z]:[\\/]+Users[\\/]+|\/(?:Users|home)\/)[^\\/\n]+/gi,
-      "[home]",
-    )
-    .slice(0, 96000);
-}
+import { redact } from "./codexSafety.mjs";
+export { redact };
 export function safeUrl(value: string, github = false) {
   try {
     const u = new URL(value);

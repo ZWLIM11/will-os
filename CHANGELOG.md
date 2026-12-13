@@ -1,5 +1,9 @@
 # WILL OS releases
 
+## Local Codex · 14 December 2026
+
+Added a Windows launcher and a paired Command Center on codex.localhost. Each approved request uses installed Codex with ChatGPT sign-in and available usage checks. Supports reviewed source attachments, streamed responses, in-session follow-ups, cancellation, local copy and export. Tools and repository writes are denied. The hosted app provides a local link and setup instructions. The Worker has no runtime endpoint.
+
 ## V2 · 14 December 2026 · Cloudflare production
 
 Released 2500270 from main with owner approval. The extended sessions, redesigned public launcher, private workflows and manual Codex Command Center are live. Existing sessions require sign-in again. Enrolled passwords remain valid. All five public routes and the signed-out private boundary passed production checks. See PROGRESS.md for remaining owner-only checks.

@@ -1,9 +1,13 @@
 # WILL OS
 My World. Redefined.
 
-## V2 development branch
+## Run Codex on your Windows PC
 
-Use Node 24.21 or newer in the 24.x line and npm ci. Run `npm run preview:v2` for the [loopback launcher](http://127.0.0.1:4176/), [synthetic demo](http://127.0.0.1:4177/app) and [manual Command Center](http://127.0.0.1:4177/app/lab/codex). This explicit preview mode opens an unauthenticated second loopback origin for synthetic examples only. Use npm run sanctuary instead to test password sign-in on the private loopback origin. The existing online deployment remains unchanged until release approval.
+Double-click [Start-Codex.cmd](Start-Codex.cmd) in the checkout. The first build needs Node 24 and `npm ci`. Use the installed Codex desktop CLI signed in with ChatGPT. Enter the temporary code from the terminal at [local pairing](http://codex.localhost:4178/login). Keep the window open. In **Run Codex**, choose a project, enter a request, review any selected source files and approve one turn. Review the [limits and privacy notes](docs/CODEX_INTEGRATION.md). No API keys or cloud runner.
+
+## V2 local previews
+
+Use Node 24.21 or newer in the 24.x line and npm ci. Run `npm run preview:v2` for the [loopback launcher](http://127.0.0.1:4176/), [synthetic demo](http://127.0.0.1:4177/app) and [manual Command Center](http://127.0.0.1:4177/app/lab/codex). This explicit preview mode opens an unauthenticated second loopback origin for synthetic examples only. Use npm run sanctuary to test password sign-in on the private loopback origin.
 
 Read [V2 scope](WILL_OS_V2_ENHANCEMENT_PLAN.md), [progress and outstanding work](PROGRESS.md), [session migration](docs/SANCTUARY.md) and [Codex integration](docs/CODEX_INTEGRATION.md). The real synthetic Codex demonstration is separate from test automation and its single-use authorization has been consumed.
 

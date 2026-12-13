@@ -1,5 +1,15 @@
 # WILL OS · 33/39 checklist items verified locally
 
+## Codex companion · feature/codex-local · 14 December 2026
+
+The owner requested live ChatGPT-backed Codex inside the Command Center and approved deploying the tested handoff link on main. Installed Codex 0.177.4 reported ChatGPT login. Reviewed protocol schemas and the official account, rate limit and turn APIs. The new two-turn authorization is exhausted. No other real tests or repository access authorized.
+
+The protected codex.localhost companion and offline provider tests are implemented. Typecheck, 28 unit tests and two focused browser tests passed. Repaired a Node .localhost test lookup, a heading role and an unaccepted sign-out confirmation in the test. In two separately launched synthetic projects Chrome displayed the expected result for an attached JS arithmetic fixture (4 updates) and the corrected add function (14 updates). The initial harness matched the previous completion before submitting the intended follow-up. Fixed the wait to require the correct turn number. Only the first and the independent correction reached turn/start. Follow-up and interruption have offline coverage only. No personal data, API key or production credentials used. The Windows package lookup resolves the same executable as the tested CLI.
+
+Release candidate checks passed on 14 December. npm run verify exited 0 with lint, strict types, 28 unit tests, 125-file secret and sink scan, all builds and 36 Chrome tests. Both Wrangler dry runs passed (357.91 KiB and 354.14 KiB gzip). npm audit reported zero advisories. The local workerd test emitted its usual disposable certificate warnings and passed all private route checks. The local owner Worker showed the setup link and returned 404 for the runtime POST even signed in. No change to public assets, deployed owner code, Wrangler bindings or the Me-Myself project.
+
+Next action is the approved main merge and Cloudflare handoff release. Confirm the build commit, public content, signed-out redirects, protected assets and absence of a hosted runtime. Save results on docs/public-release without a second production build. No further real Codex tests.
+
 ## Production · 14 December 2026 · main 2500270
 
 The owner approved pushing main and deploying V2 to production on Cloudflare. GitHub main fast-forwarded from 2213947 to 2500270eac42f1bb05523734c203b07b894e19aa. This is the exact tested V2.8 commit. No separate hosted preview was created. The merge passed git diff --check and npm run security (114 files). Cloudflare Workers Builds reported success for that commit.

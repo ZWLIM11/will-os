@@ -16,6 +16,7 @@ type Device = {
   active: boolean;
 };
 type Session = {
+  codexLocal?: boolean;
   provider: "access" | "local" | "owner";
   now: number;
   expires: number;
@@ -62,6 +63,14 @@ export function useFresh() {
   return (title: string) =>
     session ? session.verify(title) : Promise.resolve(!privateBuild);
 }
+export function useCodexLocal() {
+  const current = useContext(Context)?.current;
+  return (
+    current?.provider === "local" &&
+    current.codexLocal === true &&
+    location.hostname === "codex.localhost"
+  );
+}
 function ChallengeForm({
   challenge,
   close,
@@ -69,6 +78,7 @@ function ChallengeForm({
   challenge: Challenge;
   close: (ok: boolean) => void;
 }) {
+  const paired = useCodexLocal();
   const dialog = useRef<HTMLDialogElement>(null);
   const [error, report] = useState(""),
     [busy, wait] = useState(false);
@@ -121,12 +131,12 @@ function ChallengeForm({
       >
         <h2 id="confirm-title">{challenge.title}</h2>
         <label>
-          Current owner password
+          {paired ? "Local pairing code" : "Current owner password"}
           <input
             required
             type="password"
             name="phrase"
-            autoComplete="current-password"
+            autoComplete={paired ? "one-time-code" : "current-password"}
             maxLength={256}
           />
         </label>

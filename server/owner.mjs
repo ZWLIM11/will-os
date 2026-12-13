@@ -107,16 +107,53 @@ const redirect = (path, cookie) =>
       headers: { Location: path, ...(cookie ? { "Set-Cookie": cookie } : {}) },
     }),
   );
-export function ownerServer({ salt, check }, port = 4175, now = Date.now) {
-  const origin = "http://sanctuary.localhost:" + port;
+/**
+ * @param {{salt:string,check:string}} credentials
+ * @param {number} [port]
+ * @param {()=>number} [now]
+ * @param {import("./codex-room.mjs").CodexRoom} [room]
+ */
+export function ownerServer(
+  { salt, check },
+  port = 4175,
+  now = Date.now,
+  room = undefined,
+) {
+  const origin =
+    (room ? "http://codex.localhost:" : "http://sanctuary.localhost:") + port;
+  const home = room ? "/app/lab/codex" : "/app";
   const book = new Sessions([], undefined, now);
+  const fresh = new Map();
+  const sweep = () => {
+    const valid = (id) =>
+      book.records.some(
+        (s) =>
+          s.id === id &&
+          s.hash &&
+          s.absolute > now() &&
+          s.last + 7200000 > now(),
+      );
+    room?.tick(valid);
+    for (const id of fresh.keys()) if (!valid(id)) fresh.delete(id);
+  };
   let attempts = [],
     pending = false;
   async function login(error = "", status = 200) {
-    const html = await readFile(
-      new URL("./login.html", import.meta.url),
-      "utf8",
-    );
+    let html = await readFile(new URL("./login.html", import.meta.url), "utf8");
+    if (room)
+      html = html
+        .replace("The Sanctuary</h1>", "Codex Command Center</h1>")
+        .replace(
+          "Sign in to your private workspace on this computer.",
+          "Enter the temporary code in your local WILL OS terminal. Never enter your Cloudflare or ChatGPT password here.",
+        )
+        .replace("Owner passphrase", "Local pairing code")
+        .replace(
+          'autocomplete="current-password"',
+          'autocomplete="one-time-code"',
+        )
+        .replace(/<label>Device name[\s\S]*?<p role="alert"/, '<p role="alert"')
+        .replace("24 hours · 2h idle lock", "Closes with your terminal");
     return secure(
       new Response(html.replace("<!--notice-->", error), {
         status,
@@ -147,12 +184,40 @@ export function ownerServer({ salt, check }, port = 4175, now = Date.now) {
         return blocked();
       if (path === "/auth/logout") {
         book.logout(id);
+        sweep();
         return secure(
           new Response(null, {
             status: 204,
             headers: { "Set-Cookie": cookie("") },
           }),
         );
+      }
+      if (room && path === "/api/codex") {
+        if (!active) return blocked(401);
+        if (
+          url.search ||
+          req.headers["content-type"] !== "application/json" ||
+          req.headers["x-will-intent"] !== "codex"
+        )
+          return blocked();
+        const parts = [];
+        let size = 0;
+        for await (const chunk of req) {
+          if ((size += chunk.length) > 80000) return blocked(413);
+          parts.push(chunk);
+        }
+        let payload;
+        try {
+          payload = JSON.parse(Buffer.concat(parts).toString());
+        } catch {
+          return blocked(400);
+        }
+        if (!book.find(id)) return blocked(401);
+        if (payload?.action === "start" && (fresh.get(active.id) ?? 0) <= now())
+          return blocked(428);
+        const result = room.handle(active.id, payload);
+        if (result.error) return blocked(result.error);
+        return secure(Response.json(result));
       }
       if (
         url.search ||
@@ -193,22 +258,29 @@ export function ownerServer({ salt, check }, port = 4175, now = Date.now) {
         if (path !== "/login") {
           const target = fields.get("target");
           if (path === "/auth/revoke" && !target) return blocked(400);
-          return sessionReply(
-            book.confirm(id, path === "/auth/revoke" ? target : ""),
+          const result = book.confirm(
+            id,
+            path === "/auth/revoke" ? target : "",
           );
+          if (room && !result.error && path === "/auth/confirm")
+            fresh.set(active.id, now() + 300000);
+          sweep();
+          return sessionReply(result);
         }
         const result = book.login(
           id,
-          fields.get("remember") === "on",
+          !room && fields.get("remember") === "on",
           fields.get("label") || "",
         );
-        return redirect("/app", cookie(result.token, result.seconds));
+        if (room) fresh.set(book.find(result.token).id, now() + 300000);
+        sweep();
+        return redirect(home, cookie(result.token, result.seconds));
       } finally {
         pending = false;
       }
     }
     if (!["HEAD", "GET"].includes(req.method)) return blocked();
-    if (path === "/login") return active ? redirect("/app") : login();
+    if (path === "/login") return active ? redirect(home) : login();
     if (!active)
       return path === "/" || path === "/app" || path.startsWith("/app/")
         ? redirect("/login")
@@ -216,11 +288,11 @@ export function ownerServer({ salt, check }, port = 4175, now = Date.now) {
     return servePrivate(
       new Request(url, { method: req.method }),
       assets,
-      book.info(id),
+      { ...book.info(id), ...(room ? { codexLocal: true } : {}) },
       "local",
     );
   }
-  return createServer(async (req, res) => {
+  const server = createServer(async (req, res) => {
     try {
       const result = await handle(req);
       // Retain the origin on local form submissions. Never send a referrer cross-origin.
@@ -235,8 +307,16 @@ export function ownerServer({ salt, check }, port = 4175, now = Date.now) {
       if (!res.headersSent) res.writeHead(500, { "Cache-Control": "no-store" });
       res.end();
     }
-  }).listen(port, "127.0.0.1", () =>
-    console.log("The Sanctuary · " + origin + "/app"),
+  });
+  if (room) {
+    const timer = setInterval(sweep, 1000).unref();
+    server.once("close", () => {
+      clearInterval(timer);
+      room.reset();
+    });
+  }
+  return server.listen(port, "127.0.0.1", () =>
+    console.log("The Sanctuary · " + origin + home),
   );
 }
 if (import.meta.main) {

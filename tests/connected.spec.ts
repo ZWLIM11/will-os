@@ -128,6 +128,20 @@ test("combined site protects setup, private files and owner sessions in local wo
       await expect(page.locator("main")).not.toContainText("Unable to load");
     }
     expect(errors).toEqual([]);
+    await page.goto(origin + "/app/lab/codex");
+    await page.getByRole("button", { name: "Run Codex" }).click();
+    await expect(
+      page.getByRole("link", { name: "Open local Command Center" }),
+    ).toHaveAttribute("href", "http://codex.localhost:4178/login");
+    await expect(page.getByLabel("Coding prompt")).toHaveCount(0);
+    expect(
+      (
+        await request.post(origin + "/api/codex", {
+          headers: { Origin: origin, "X-Will-Intent": "codex" },
+          data: { action: "status" },
+        })
+      ).status(),
+    ).toBe(404);
     const src = (await page
       .locator('script[type="module"]')
       .first()

@@ -4,11 +4,12 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "codex:local": "npm run build:private && node server/companion.mjs",
     "preview:v2": "npm run build && node server/local.mjs --preview-v2",
     "dev": "npm run build && node server/local.mjs",
     "lint": "eslint src tests server scripts *.ts",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run tests/unit.test.ts",
+    "test": "vitest run tests/unit.test.ts tests/codex.test.mjs",
     "build": "vite build && npm run build:public && node scripts/offline.mjs",
     "build:private": "vite build --mode sanctuary && node scripts/worker.mjs",
     "sanctuary": "npm run build:private && node server/owner.mjs",

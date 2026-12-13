@@ -14,6 +14,8 @@ import {
 } from "../database/store";
 import { day, usePref, set } from "../app/prefs";
 import { Toggle } from "../components/UI";
+import { useCodexLocal } from "../app/Session";
+import CodexRun, { Setup } from "./CodexRun";
 import {
   sources,
   statuses,
@@ -39,6 +41,7 @@ const builtins: { id: string; v: Values }[] = [
   },
 ];
 const pages = [
+  "Run Codex",
   "Tasks",
   "Prompts",
   "Progress",
@@ -328,6 +331,7 @@ function Library({ project, rows }: { project: Values; rows: Row[] }) {
   );
 }
 function Connection({ history }: { history: Row[] }) {
+  const local = useCodexLocal();
   const provider = usePref("codingProvider", "Local manual"),
     enabled = usePref("codingAudit") === "true";
   return (
@@ -351,21 +355,23 @@ function Connection({ history }: { history: Row[] }) {
           ? "Available · Level A. Tasks, prompts, file import and reviews stay local."
           : provider === "Hosted agent"
             ? "Disabled · Level C requires a separate security and billing decision."
-            : "Setup required · Level B needs an approved local runtime and an authorized repository. Only the synthetic terminal test is supported."}
+            : local
+              ? "Local pairing active. Use Run Codex to submit a reviewed request."
+              : "Start the local companion using Start-Codex.cmd, then open Run Codex."}
       </p>
       <p>
-        Execution disconnected. Check usage in Codex. A WILL OS login does not
-        extend a ChatGPT session. No API billing, GitHub permissions, agent
-        actions or usage telemetry are enabled.
+        Check usage in Codex. A WILL OS login does not extend a ChatGPT session.
+        The companion verifies the CLI before each run and accepts ChatGPT
+        sign-in only.
       </p>
       <External
         url="https://developers.openai.com/codex/app-server"
         label="Runtime documentation"
       />
       <p>
-        Open Codex separately to use eligible ChatGPT access. Review any pasted
-        text. Never paste tokens or passwords here. No account linking is
-        available in this build.
+        Sign in through the official Codex client on your computer. Never paste
+        account tokens or passwords into a task. Provider preferences cannot
+        start a run.
       </p>
       <Toggle
         name="codingAudit"
@@ -414,7 +420,8 @@ export default function Codex() {
     "codexRelease",
     "codexAudit",
   ]);
-  const [page, select] = useState("Tasks"),
+  const local = useCodexLocal();
+  const [page, select] = useState(local ? "Run Codex" : "Tasks"),
     [id, switchTo] = useState("will");
   const saved = rows.filter((r) => r.kind === "codexProject");
   const all = [
@@ -435,9 +442,11 @@ export default function Codex() {
       <section className="command">
         <div className="between">
           <small>
-            <Terminal /> Level A · Local manual
+            <Terminal /> {local ? "Local companion" : "Task board · Manual"}
           </small>
-          <small>Agent disconnected</small>
+          <small>
+            {local ? "Paired on this PC" : "Execution on your PC only"}
+          </small>
         </div>
         <div className="grid">
           <label>
@@ -542,6 +551,12 @@ export default function Codex() {
           <Connection history={rows.filter((r) => r.kind === "codexAudit")} />
         ) : !active ? (
           <p>Archived project. Restore it under Projects to work here.</p>
+        ) : page === "Run Codex" ? (
+          local ? (
+            <CodexRun project={project} tasks={tasks} />
+          ) : (
+            <Setup />
+          )
         ) : page === "Tasks" ? (
           <>
             <p>

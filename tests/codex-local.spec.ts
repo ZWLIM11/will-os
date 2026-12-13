@@ -1,0 +1,152 @@
+import { test, expect } from "@playwright/test";
+import { randomBytes } from "node:crypto";
+import { ownerServer, verifier } from "../server/owner.mjs";
+import { CodexRoom } from "../server/codex-room.mjs";
+import AxeBuilder from "@axe-core/playwright";
+
+test("paired local execution with an offline adapter, review, follow-up, interruption and logout", async ({
+  page,
+  context,
+}) => {
+  test.setTimeout(50000);
+  const code = randomBytes(18).toString("hex");
+  let clock = Date.now(),
+    starts = 0,
+    exits = 0;
+  let dispatch: (type: string, body?: string) => void = () => {};
+  const room = new CodexRoom(
+    async (
+      emit: (type: string, body?: string) => void,
+      signal: AbortSignal,
+    ) => {
+      dispatch = emit;
+      signal.addEventListener("abort", () => exits++);
+      return {
+        model: "offline-test",
+        start: async () => {
+          starts++;
+          emit("ready", "offline-test");
+          emit("delta", "A synthetic result\n");
+        },
+        interrupt: async () => emit("interrupted"),
+        close: () => {},
+      };
+    },
+    () => clock,
+  );
+  const origin = "http://codex.localhost:4288";
+  const server = ownerServer(await verifier(code), 4288, () => clock, room);
+  try {
+    const sent: string[] = [];
+    page.on("request", (r) => {
+      if (!r.url().startsWith(origin + "/")) sent.push(r.resourceType());
+    });
+    await page.goto(origin + "/app/lab/codex");
+    const perform = () =>
+      page.evaluate(
+        async () =>
+          (
+            await fetch("/api/codex", {
+              method: "POST",
+              headers: {
+                "X-Will-Intent": "codex",
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({ action: "status" }),
+            })
+          ).status,
+      );
+    expect(await perform()).toBe(401);
+    await page.getByLabel("Local pairing code").fill(code);
+    await page.getByRole("button", { name: "Enter workspace" }).click();
+    await expect(page.getByText("Ready for review")).toBeVisible();
+    await expect(page).toHaveURL(origin + "/app/lab/codex");
+    expect(await perform()).toBe(200);
+    expect(
+      await page.evaluate(
+        async () =>
+          (await fetch("/api/codex", { method: "POST", body: "{}" })).status,
+      ),
+    ).toBe(403);
+    const res = await context.request.post("http://127.0.0.1:4288/api/codex", {
+      headers: {
+        Host: "codex.localhost:4288",
+        Origin: "https://other.invalid",
+        "X-Will-Intent": "codex",
+      },
+      data: { action: "status" },
+    });
+    expect(res.status()).toBe(403);
+    await page.getByLabel("Coding prompt").fill("Review fixture");
+    await page.getByLabel("Attach source text").setInputFiles({
+      name: "add.ts",
+      mimeType: "text/plain",
+      buffer: Buffer.from("const add = 2 + 3;"),
+    });
+    await page.getByText("Review request").click();
+    await expect(page.getByText("const add = 2 + 3;")).toBeVisible();
+    expect(starts).toBe(0);
+    for (const width of [360, 1280]) {
+      await page.setViewportSize({ width, height: 900 });
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth),
+      ).toBeLessThanOrEqual(width);
+    }
+    expect(
+      (await new AxeBuilder({ page }).analyze()).violations.map((v) => v.id),
+    ).toEqual([]);
+    const approve = page.getByRole("button", { name: "Approve & run once" });
+    await approve.click();
+    await expect(page.locator(".codex-reply")).toContainText(
+      "A synthetic result",
+    );
+    dispatch("delta", "<img src='x'>");
+    dispatch("completed");
+    await expect(page.locator(".codex-reply")).toContainText("<img");
+    await expect(page.locator(".codex-reply img")).toHaveCount(0);
+    await page.reload();
+    await expect(
+      page.getByText("Continue conversation", { exact: false }),
+    ).toBeVisible();
+    clock += 301000;
+    await page.getByLabel("Coding prompt").fill("Follow up");
+    await page.getByText("Review request").click();
+    await approve.click();
+    await page.getByLabel("Local pairing code").fill(code);
+    await page.getByText("Verify and continue").click();
+    await page.getByText("Stop turn").click();
+    await expect(page.getByText("Codex confirmed interruption.")).toBeVisible();
+    expect(starts).toBe(2);
+    await page.getByText("End conversation", { exact: true }).click();
+    await expect(page.getByText("Ready for review")).toBeVisible();
+    await page.getByLabel("Coding prompt").fill("Disconnect test");
+    await page.getByText("Review request").click();
+    await approve.click();
+    await expect(page.getByText("Stop turn")).toBeVisible();
+    page.once("dialog", (d) => d.accept());
+    await page.getByRole("button", { name: "Sign out", exact: true }).click();
+    await expect(page).toHaveURL(origin + "/login");
+    await expect.poll(() => exits).toBe(2);
+    expect(room.current).toBeUndefined();
+    expect(sent).toEqual([]);
+  } finally {
+    server.closeAllConnections();
+    server.close();
+  }
+});
+test("the demo offers a local handoff without calling a runtime", async ({
+  page,
+}) => {
+  const activity: string[] = [];
+  page.on("request", (r) => {
+    if (r.url().includes("codex.localhost") || r.url().includes("/api/codex"))
+      activity.push(r.url());
+  });
+  await page.goto("/app/lab/codex");
+  await page.getByRole("button", { name: "Run Codex" }).click();
+  await expect(
+    page.getByRole("link", { name: "Open local Command Center" }),
+  ).toHaveAttribute("href", "http://codex.localhost:4178/login");
+  await expect(page.getByLabel("Coding prompt")).toHaveCount(0);
+  expect(activity).toEqual([]);
+});
