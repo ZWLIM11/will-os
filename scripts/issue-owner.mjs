@@ -11,11 +11,15 @@ if (existsSync(out))
 mkdirSync(".will-local", { recursive: true, mode: 0o700 });
 const { privateKey, publicKey } = generateKeyPairSync("ed25519");
 const publicPart = publicKey.export({ format: "jwk" }).x;
-const proof = sign(
-  null,
-  Buffer.from("WILL OS / owner activation / v1"),
-  privateKey,
-).toString("base64url");
+const issued = Date.now().toString();
+const proof =
+  issued +
+  "." +
+  sign(
+    null,
+    Buffer.from("WILL OS / owner activation / v2 / " + issued),
+    privateKey,
+  ).toString("base64url");
 const sealed = execFileSync(
   "powershell.exe",
   [

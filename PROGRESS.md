@@ -2,7 +2,9 @@
 
 ## V2 · 13 December 2026 · feature/will-os-v2
 
-**Exact next action** — V2.1 replace both owner session timers and validate with synthetic credentials. V2.2–8 pending in docs/ROADMAP.md. Base 39d1a33 includes main 2213947. Use git log -1 for the latest checkpoint.
+**Exact next action** — V2.2 implement the public app registry and accessible public collections. V2.3 adds opt-in draft recovery. V2.4–8 pending.
+
+V2.1 · Shared server/sessions.mjs for hosted and loopback sign-in, expiring signed activation, password and device controls, cross-tab locking and backup reauthentication in Session.tsx. Existing credentials preserved. New setup codes expire in 15 minutes. Old sessions and unused legacy setup codes cannot be reused on V2. Checks npm run verify, npm run check:cloudflare and npm audit exited 0 with 17 unit, 27 browser tests and no advisories. Expanded connected test passed password revocation. Additional phone warning test initially failed due to hidden aside, then both private tests passed after correction. Local TLS handshake warnings from workerd did not prevent HTTPS assertions.
 
 Audit complete. Signed-out public pages and Me-Myself returned HTTP 200. Private routing reached password sign-in, with no setup field. No owner data accessed. Both owner implementations used a fixed 30-minute cookie and server record. Standalone Access uses upstream JWT expiration. Baseline npm run verify, npm run check:cloudflare and npm audit exited 0 with 15 unit and 27 browser tests, zero reported advisories. Connected upload 329.82 KiB gzip. Master mirrors, V2 source, AGENTS, ROADMAP and CHANGELOG updated. No production permission for this branch. Earlier operational notes below are historical.
 

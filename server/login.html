@@ -149,10 +149,13 @@
             autofocus
         /></label>
         <!--repeat-->
+<label>Device name (optional)<input name="label" autocomplete="off" maxlength="40" placeholder="My device" /></label>
+<label><input type="checkbox" name="remember" style="width:auto;margin-right:8px" />Remember this trusted device for 30 days</label>
+<p style="font-size:13px">Locks after two hours of inactivity, even on a remembered device.</p>
         <p role="alert"><!--notice--></p>
         <button type="submit">Enter workspace</button>
       </form>
-      <footer><span>Local only</span><span>30-minute session</span></footer>
+      <footer><span>Local only</span><span>24 hours · 2h idle lock</span></footer>
     </main>
   </body>
 </html>

@@ -33,7 +33,12 @@ export async function servePrivate(request, assets, expires, provider) {
       new Response(
         request.method === "HEAD"
           ? null
-          : JSON.stringify({ provider, expires }),
+          : JSON.stringify({
+              provider,
+              ...(typeof expires === "number"
+                ? { expires, now: Date.now() }
+                : expires),
+            }),
         { headers: { "Content-Type": "application/json" } },
       ),
     );

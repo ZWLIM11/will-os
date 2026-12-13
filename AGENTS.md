@@ -31,3 +31,5 @@ Sign-in fix 2213947 is live. Keep tests separate from owner activation. See docs
 ## V2 · feature/will-os-v2
 
 Read the V2 extension at repository root in full. Use docs/ROADMAP.md stages V2.1–V2.8 and PROGRESS.md for resumption. Never push V2 to main or change production without new approval. Permission for a single real subscription test is confined to an empty disposable synthetic repository in read-only mode. Never submit work files, reuse account tokens, change auth configuration or activate API billing. Preserve the local owner profile. Run npm run verify, npm run check:cloudflare and npm audit. The latter Wrangler script only dry-runs both Workers.
+
+V2.1 — Keep server/sessions.mjs synchronous in the Durable Object. Session polls never extend idle time. Preserve existing enrollment. See docs/SANCTUARY.md for V2 migration and recovery limits.

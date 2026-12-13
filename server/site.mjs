@@ -1,7 +1,6 @@
 import { DurableObject } from "cloudflare:workers";
 import { Buffer } from "node:buffer";
 import {
-  createHash,
   createPublicKey,
   randomBytes,
   timingSafeEqual,
@@ -11,9 +10,12 @@ import { files, login } from "../dist/connected/files.mjs";
 import { secure, blocked, servePrivate } from "./private.mjs";
 import { derive, verifyPasswordRuntime } from "./password.mjs";
 
-const lifetime = 30 * 60 * 1000;
-const cookie = "__Host-will-owner";
-const digest = (value) => createHash("sha256").update(value).digest("hex");
+import {
+  Sessions,
+  sessionCookie,
+  sessionReply,
+  cookieName as cookie,
+} from "./sessions.mjs";
 const matches = (a, b) =>
   timingSafeEqual(Buffer.from(a, "hex"), Buffer.from(b, "hex"));
 
@@ -31,26 +33,38 @@ export class OwnerAccount extends DurableObject {
     }
     return false;
   }
-  stateFor(id) {
+  sessions() {
     const store = this.ctx.storage.kv;
-    const session = store.get("session");
+    return new Sessions(store.get("devices"), (records) =>
+      store.put("devices", records),
+    );
+  }
+  stateFor(id) {
     return {
-      enrolled: !!store.get("credential"),
-      expires:
-        id &&
-        session &&
-        session.expires > Date.now() &&
-        matches(session.hash, digest(id))
-          ? session.expires
-          : 0,
+      enrolled: !!this.ctx.storage.kv.get("credential"),
+      ...this.sessions().info(id),
     };
   }
   signOut(id) {
-    if (this.stateFor(id).expires) this.ctx.storage.kv.delete("session");
+    this.sessions().logout(id);
   }
-  signIn(phrase, proof, repeat) {
+  activity(id) {
+    return this.sessions().activity(id);
+  }
+  authenticate(id, path, fields) {
+    const {
+      passphrase: phrase = "",
+      proof = "",
+      repeat = "",
+      remember,
+      label,
+      next = "",
+      target = "",
+    } = fields;
     const store = this.ctx.storage.kv,
       now = Date.now();
+    const book = this.sessions();
+    if (path !== "/login" && !book.find(id)) return { error: 401 };
     const previous = (store.get("attempts") ?? []).filter(
       (t) => now - t < 60000,
     );
@@ -61,14 +75,16 @@ export class OwnerAccount extends DurableObject {
       return { error: 400 };
     if (!credential) {
       if (phrase !== repeat) return { error: 400 };
-      if (!/^[A-Za-z0-9_-]{86}$/.test(proof)) return { error: 401 };
-      const publicKey = activationKey(this.env.ACTIVATION_PUBLIC_KEY);
+      const [issued, signature] = proof.split(".");
       if (
+        !/^\d{13}\.[A-Za-z0-9_-]{86}$/.test(proof) ||
+        Number(issued) > now ||
+        now - Number(issued) >= 15 * 60000 ||
         !verify(
           null,
-          Buffer.from("WILL OS / owner activation / v1"),
-          publicKey,
-          Buffer.from(proof, "base64url"),
+          Buffer.from("WILL OS / owner activation / v2 / " + issued),
+          activationKey(this.env.ACTIVATION_PUBLIC_KEY),
+          Buffer.from(signature, "base64url"),
         )
       )
         return { error: 401 };
@@ -81,11 +97,24 @@ export class OwnerAccount extends DurableObject {
     ) {
       return { error: 401 };
     }
-    const token = randomBytes(32).toString("base64url");
-    const session = { hash: digest(token), expires: now + lifetime };
-    store.put("session", session);
     store.delete("attempts");
-    return { token };
+    if (path === "/login") return book.login(id, remember === "on", label);
+    if (path === "/auth/password") {
+      if (
+        next === phrase ||
+        next.length < 15 ||
+        next.length > 256 ||
+        !next.trim()
+      )
+        return { error: 400 };
+      const salt = randomBytes(24).toString("hex"),
+        check = derive(next, salt);
+      const result = book.confirm(id, "others");
+      if (!result.error) store.put("credential", { salt, check });
+      return result;
+    }
+    if (path === "/auth/revoke" && !target) return { error: 400 };
+    return book.confirm(id, path === "/auth/revoke" ? target : "");
   }
 }
 
@@ -111,19 +140,10 @@ function unavailable() {
   );
 }
 
-function redirect(path, token) {
+function redirect(path, token, seconds) {
   const headers = new Headers({ Location: path });
-  if (token) headers.set("Set-Cookie", sessionCookie(token));
+  if (token) headers.set("Set-Cookie", sessionCookie(token, seconds));
   return secure(new Response(null, { status: 303, headers }));
-}
-function sessionCookie(token) {
-  return (
-    cookie +
-    "=" +
-    token +
-    "; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=" +
-    (token ? lifetime / 1000 : 0)
-  );
 }
 function page(enrolled, status = 200) {
   const error =
@@ -154,7 +174,7 @@ function page(enrolled, status = 200) {
       "<!--activation-->",
       enrolled
         ? ""
-        : '<label>One-time setup code<input name="proof" type="password" autofocus required autocomplete="off" minlength="86" maxlength="86" spellcheck="false" /></label>',
+        : '<label>One-time setup code<input name="proof" type="password" autofocus required autocomplete="off" minlength="100" maxlength="100" spellcheck="false" /></label>',
     )
     .replace(
       "<!--repeat-->",
@@ -189,7 +209,18 @@ async function route(request, env) {
   const path = url.pathname;
   const app = path === "/app" || path.startsWith("/app/");
   const file = path.startsWith("/app/assets/");
-  if (!app && !["/login", "/auth/logout", "/api/session"].includes(path))
+  if (
+    !app &&
+    ![
+      "/login",
+      "/auth/logout",
+      "/auth/activity",
+      "/auth/confirm",
+      "/auth/revoke",
+      "/auth/password",
+      "/api/session",
+    ].includes(path)
+  )
     return blocked(404);
   if (url.origin !== env.SITE_ORIGIN || url.protocol !== "https:")
     return blocked();
@@ -217,7 +248,13 @@ async function route(request, env) {
       );
     }
     if (
-      path !== "/login" ||
+      ![
+        "/login",
+        "/auth/activity",
+        "/auth/confirm",
+        "/auth/revoke",
+        "/auth/password",
+      ].includes(path) ||
       url.search ||
       request.headers.get("Content-Type")?.split(";")[0] !==
         "application/x-www-form-urlencoded"
@@ -226,14 +263,17 @@ async function route(request, env) {
     const size = Number(request.headers.get("Content-Length"));
     if (!size || size > 8192) return blocked(413);
     const fields = new URLSearchParams(await request.text());
-    const result = await account.signIn(
-      fields.get("passphrase") || "",
-      fields.get("proof") || "",
-      fields.get("repeat") || "",
+    if (path === "/auth/activity")
+      return sessionReply(await account.activity(token));
+    const result = await account.authenticate(
+      token,
+      path,
+      Object.fromEntries(fields),
     );
+    if (path !== "/login") return sessionReply(result);
     if (result.error)
       return page((await account.stateFor("")).enrolled, result.error);
-    return redirect("/app", result.token);
+    return redirect("/app", result.token, result.seconds);
   }
   if (!["GET", "HEAD"].includes(request.method)) return blocked();
   if (path === "/login" && !token)
@@ -247,7 +287,7 @@ async function route(request, env) {
   return servePrivate(
     new Request(url, { method: request.method }),
     assets,
-    state.expires,
+    state,
     "owner",
   );
 }

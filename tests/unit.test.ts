@@ -217,3 +217,50 @@ it("matches the previous 600,000-round verifier for non-ASCII phrases and hex sa
   expect(derive(phrase, salt)).toBe(expected);
   expect(verifyPasswordRuntime).not.toThrow();
 }, 15000);
+
+import { Sessions } from "../server/sessions.mjs";
+it("rotates credentials, never extends absolute sign-in and ignores passive checks", () => {
+  const hour = 3600000;
+  for (const days of [1, 30]) {
+    let clock = 100000000;
+    const book = new Sessions([], undefined, () => clock);
+    let { token } = book.login("", days === 30, "Test device");
+    const end = clock + days * 24 * hour;
+    expect(book.info(token).absolute).toBe(end);
+    expect(JSON.stringify(book.records)).not.toContain(token);
+    for (let i = 1; i < days * 24; i++) {
+      clock += hour;
+      const next = book.activity(token);
+      expect(next.seconds).toBeLessThanOrEqual((end - clock) / 1000);
+      expect(book.find(token)).toBeUndefined();
+      expect(book.activity(token).error).toBe(401);
+      token = next.token!;
+      expect(book.info(token).absolute).toBe(end);
+    }
+    clock = end;
+    expect(book.info(token).expires).toBe(0);
+    const login = book.login("", true);
+    clock += hour;
+    expect(book.info(login.token).expires).toBe(clock + hour);
+    clock += hour;
+    expect(book.activity(login.token).error).toBe(401);
+  }
+});
+it("invalidates prior tokens on sign-in, privilege change, device revocation and logout", () => {
+  const book = new Sessions();
+  const first = book.login(""),
+    second = book.login(first.token);
+  expect(book.find(first.token)).toBeUndefined();
+  const other = book.login(""),
+    third = book.login("");
+  const renewed = book.confirm(second.token, book.info(other.token).id);
+  expect(book.find(other.token)).toBeUndefined();
+  expect(book.find(second.token)).toBeUndefined();
+  if ("error" in renewed) throw Error("Rotation failed");
+  const latest = book.confirm(renewed.token, "others");
+  if ("error" in latest) throw Error("Revoke all failed");
+  expect(book.find(third.token)).toBeUndefined();
+  expect(book.find(latest.token)).toBeTruthy();
+  book.logout(latest.token);
+  expect(book.find(latest.token)).toBeUndefined();
+});

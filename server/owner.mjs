@@ -7,8 +7,12 @@ import { Writable } from "node:stream";
 import { secure, blocked, servePrivate } from "./private.mjs";
 
 const derive = promisify(scrypt);
-const lifetime = 30 * 60 * 1000;
-const cookieName = "__Host-will-owner";
+import {
+  Sessions,
+  sessionCookie as cookie,
+  sessionReply,
+  cookieName,
+} from "./sessions.mjs";
 const keyFile = new URL("../.will-local/owner.json", import.meta.url);
 async function hash(passphrase, salt) {
   return derive(passphrase, salt, 64, {
@@ -103,19 +107,10 @@ const redirect = (path, cookie) =>
       headers: { Location: path, ...(cookie ? { "Set-Cookie": cookie } : {}) },
     }),
   );
-function cookie(value) {
-  return (
-    cookieName +
-    "=" +
-    value +
-    "; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=" +
-    (value ? lifetime / 1000 : 0)
-  );
-}
 export function ownerServer({ salt, check }, port = 4175, now = Date.now) {
   const origin = "http://sanctuary.localhost:" + port;
-  let session = null,
-    attempts = [],
+  const book = new Sessions([], undefined, now);
+  let attempts = [],
     pending = false;
   async function login(error = "", status = 200) {
     const html = await readFile(
@@ -143,15 +138,15 @@ export function ownerServer({ salt, check }, port = 4175, now = Date.now) {
       ?.split(/;\s*/)
       .find((k) => k.startsWith(cookieName + "="))
       ?.slice(cookieName.length + 1);
-    const active = session && session.expires > now() && session.id === id;
+    const active = book.find(id);
     if (req.method === "POST") {
       if (
         req.headers.origin !== origin ||
-        req.headers["sec-fetch-site"] === "cross-site"
+        ![undefined, "same-origin"].includes(req.headers["sec-fetch-site"])
       )
         return blocked();
       if (path === "/auth/logout") {
-        if (active) session = null;
+        book.logout(id);
         return secure(
           new Response(null, {
             status: 204,
@@ -160,15 +155,18 @@ export function ownerServer({ salt, check }, port = 4175, now = Date.now) {
         );
       }
       if (
-        path !== "/login" ||
+        url.search ||
+        !["/login", "/auth/activity", "/auth/confirm", "/auth/revoke"].includes(
+          path,
+        ) ||
         !req.headers["content-type"]?.startsWith(
           "application/x-www-form-urlencoded",
         )
       )
         return blocked();
+      if (path !== "/login" && !active) return blocked(401);
+      if (path === "/auth/activity") return sessionReply(book.activity(id));
       attempts = attempts.filter((t) => t > now() - 60000);
-      if (pending || attempts.length >= 5)
-        return login("Please wait a minute before trying again.", 429);
       const parts = [];
       let length = 0;
       for await (const chunk of req) {
@@ -176,10 +174,8 @@ export function ownerServer({ salt, check }, port = 4175, now = Date.now) {
         if (length > 4096) return blocked(413);
         parts.push(chunk);
       }
-      const password =
-        new URLSearchParams(Buffer.concat(parts).toString()).get(
-          "passphrase",
-        ) || "";
+      const fields = new URLSearchParams(Buffer.concat(parts).toString());
+      const password = fields.get("passphrase") || "";
       if (pending || attempts.length >= 5)
         return login("Please wait a minute before trying again.", 429);
       pending = true;
@@ -194,11 +190,19 @@ export function ownerServer({ salt, check }, port = 4175, now = Date.now) {
         )
           return login("Passphrase did not match. Try again.", 401);
         attempts = [];
-        session = {
-          id: randomBytes(32).toString("hex"),
-          expires: now() + lifetime,
-        };
-        return redirect("/app", cookie(session.id));
+        if (path !== "/login") {
+          const target = fields.get("target");
+          if (path === "/auth/revoke" && !target) return blocked(400);
+          return sessionReply(
+            book.confirm(id, path === "/auth/revoke" ? target : ""),
+          );
+        }
+        const result = book.login(
+          id,
+          fields.get("remember") === "on",
+          fields.get("label") || "",
+        );
+        return redirect("/app", cookie(result.token, result.seconds));
       } finally {
         pending = false;
       }
@@ -212,7 +216,7 @@ export function ownerServer({ salt, check }, port = 4175, now = Date.now) {
     return servePrivate(
       new Request(url, { method: req.method }),
       assets,
-      session.expires,
+      book.info(id),
       "local",
     );
   }

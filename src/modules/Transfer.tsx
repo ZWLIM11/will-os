@@ -1,3 +1,4 @@
+import { useFresh } from "../app/Session";
 import { useState } from "react";
 import {
   useRows,
@@ -9,6 +10,7 @@ import {
 } from "../database/store";
 import { unseal } from "../database/crypto";
 export function Transfer() {
+  const verify = useFresh();
   const rows = useRows(),
     [chosen, select] = useState<Kind[]>([]),
     [password, edit] = useState(""),
@@ -51,7 +53,7 @@ export function Transfer() {
           onChange={async (e) => {
             const file = e.target.files?.[0];
             e.target.value = "";
-            if (!file) return;
+            if (!file || !(await verify("Open encrypted transfer"))) return;
             try {
               const decoded = await unseal(file, password);
               reconcile(rows, decoded.rows);
@@ -125,6 +127,7 @@ export function Transfer() {
                 )
                   return;
                 try {
+                  if (!(await verify("Merge records"))) return;
                   await mergeRecords(original, incoming, approved);
                   report("Merged successfully");
                   reset();

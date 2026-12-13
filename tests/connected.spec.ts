@@ -11,11 +11,15 @@ test("combined site protects setup, private files and owner sessions in local wo
   test.setTimeout(105000);
   const origin = "https://127.0.0.1:4286";
   const { privateKey, publicKey } = generateKeyPairSync("ed25519");
-  const proof = sign(
-    null,
-    Buffer.from("WILL OS / owner activation / v1"),
-    privateKey,
-  ).toString("base64url");
+  const issued = Date.now().toString();
+  const proof =
+    issued +
+    "." +
+    sign(
+      null,
+      Buffer.from("WILL OS / owner activation / v2 / " + issued),
+      privateKey,
+    ).toString("base64url");
   const phrase = randomBytes(25).toString("hex");
   const worker = await unstable_dev("server/site.mjs", {
     config: "wrangler.jsonc",
@@ -87,6 +91,8 @@ test("combined site protects setup, private files and owner sessions in local wo
     expect((await request.get(origin + "/api/session")).status()).toBe(401);
     await page.reload();
     await expect(page.getByLabel("One-time setup code")).toBeVisible();
+    await expect(page.getByLabel(/Remember this trusted/)).not.toBeChecked();
+    await page.getByLabel(/Remember this trusted/).check();
     await page.getByLabel("One-time setup code").fill(proof);
     await page.getByLabel("Choose a password").fill(phrase);
     await page.getByLabel("Repeat password").fill(phrase);
@@ -115,6 +121,19 @@ test("combined site protects setup, private files and owner sessions in local wo
       (await request.get(origin + src)).headers()["cache-control"],
     ).toContain("no-store");
     expect((await request.get(origin + src.slice(4))).status()).toBe(404);
+    const session = await (
+      await ctx.request.get(origin + "/api/session")
+    ).json();
+    expect(session.absolute - session.now).toBeGreaterThan(29 * 86400000);
+    expect(session.expires - session.now).toBeLessThanOrEqual(7200000);
+    expect(
+      (
+        await ctx.request.post(origin + "/auth/activity", {
+          form: { submit: "1" },
+          headers: { Origin: "https://example.invalid" },
+        })
+      ).status(),
+    ).toBe(403);
     const prior = (await ctx.cookies()).find(
       (x) => x.name === "__Host-will-owner",
     )!;
@@ -145,6 +164,34 @@ test("combined site protects setup, private files and owner sessions in local wo
     await page.getByLabel("Password").fill(phrase);
     await page.getByRole("button").click();
     await expect(page.getByText("Welcome, Will.")).toBeVisible();
+    const secondary = await browser.newContext({ ignoreHTTPSErrors: true });
+    try {
+      const next = randomBytes(23).toString("hex");
+      expect(
+        (
+          await secondary.request.post(origin + "/login", {
+            form: { passphrase: phrase, label: "Other" },
+            headers: { Origin: origin },
+            maxRedirects: 0,
+          })
+        ).status(),
+      ).toBe(303);
+      await page.goto(origin + "/app/settings");
+      await expect(page.getByText("Other", { exact: true })).toBeVisible();
+      await page.getByRole("button", { name: "Change password" }).click();
+      await page.getByLabel("Current owner password").fill(phrase);
+      await page.getByLabel("New password", { exact: true }).fill(next);
+      await page.getByLabel("Repeat new password").fill(next);
+      await page.getByRole("button", { name: "Verify and continue" }).click();
+      await expect(page.getByText(/Password changed/)).toBeVisible();
+      expect(
+        (await secondary.request.get(origin + "/api/session")).status(),
+      ).toBe(401);
+      expect((await post({ passphrase: phrase })).status()).toBe(401);
+      expect((await post({ passphrase: next })).status()).toBe(303);
+    } finally {
+      await secondary.close();
+    }
     for (let i = 0; i < 5; i++)
       expect((await post({ passphrase: phrase + "wrong" })).status()).toBe(401);
     expect((await post({ passphrase: phrase })).status()).toBe(429);

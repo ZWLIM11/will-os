@@ -85,6 +85,14 @@ test("owner login, file isolation, sign-out, expiry and cross-tab lock", async (
     await signIn();
     clock += 31 * 60000;
     await page.goto(origin + "/app");
+    await expect(page.getByText("Welcome, Will.")).toBeVisible();
+    clock += 85 * 60000;
+    await page.goto(origin + "/app");
+    await expect(page.getByRole("alert")).toContainText("Workspace locks in");
+    await page.getByRole("button", { name: "Continue working" }).click();
+    await expect(page.getByText(/Workspace locks in/)).toHaveCount(0);
+    clock += 2 * 3600000;
+    await page.goto(origin + "/app");
     await expect(page).toHaveURL(origin + "/login");
     expect((await request.get("http://127.0.0.1:4275/app")).status()).toBe(403);
   } finally {

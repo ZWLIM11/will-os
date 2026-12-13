@@ -70,3 +70,7 @@ Cloudflare deployed 2213947. Live setup self-check and signed-out route protecti
 ## 2.0.0-dev · 13 December 2026
 
 Integrated the V2 specification and eight-stage roadmap. Preserved phase history and the connected release.
+
+### 2.0.0-dev.1 · 13 December 2026
+
+Shared server/sessions.mjs for hosted and loopback sign-in, expiring signed activation, password and device controls, cross-tab locking and backup reauthentication in Session.tsx. Existing credentials preserved. New setup codes expire in 15 minutes. Old sessions and unused legacy setup codes cannot be reused on V2.

@@ -510,3 +510,18 @@ summary {
   transition: none !important;
   animation: none !important;
 }
+
+.timeout {
+  position: fixed;
+  bottom: 1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(92%, 520px);
+  padding: 1rem;
+  background: var(--raised);
+  color: var(--ink);
+  border: 1px solid var(--muted);
+  border-radius: 14px;
+  z-index: 99;
+  box-shadow: 0 12px 60px #0006;
+}

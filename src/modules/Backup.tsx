@@ -1,9 +1,11 @@
+import { useFresh } from "../app/Session";
 import { useState, useEffect } from "react";
 import { useRows, download, replace, kinds } from "../database/store";
 import { seal, unseal } from "../database/crypto";
 import { usePref, set } from "../app/prefs";
 import { Transfer } from "./Transfer";
 export function Backup() {
+  const verify = useFresh();
   const rows = useRows(),
     [chosen, choose] = useState([...kinds]),
     [pwd, change] = useState(""),
@@ -71,6 +73,7 @@ export function Backup() {
         disabled={pwd.length < 12 || !rows.some((r) => chosen.includes(r.kind))}
         onClick={async () => {
           try {
+            if (!(await verify("Export encrypted backup"))) return;
             download(
               "backup.will",
               await seal(
@@ -97,7 +100,7 @@ export function Backup() {
           onChange={async (e) => {
             const f = e.target.files?.[0];
             e.target.value = "";
-            if (!f) return;
+            if (!f || !(await verify("Open encrypted backup"))) return;
             try {
               const data = await unseal(f, pwd);
               if (
@@ -125,6 +128,7 @@ export function Backup() {
       <button
         onClick={async () => {
           if (
+            (await verify("Erase local records")) &&
             confirm(
               "Permanently delete all records on this origin? Settings remain.",
             )
