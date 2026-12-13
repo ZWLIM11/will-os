@@ -49,3 +49,7 @@ Limitations — No external AI or cloud sync. File-based merge only. No credenti
 - Added local owner enrollment with a salted scrypt verifier, a Windows launcher, throttled sign-in, expiring sessions, sign-out and cross-tab locking. The separate demonstration stays available for synthetic work.
 - Built an independent owner-only Worker with signed Access checks on pages, assets and session requests. Removed offline caching and demo API access from protected builds. Added local and synthetic identity tests.
 - Fixed the Wrangler Vite configuration error by declaring the public assets directory and 404 handling explicitly. Pinned Wrangler 4.173.1, added separate public and private dry runs and guarded the public build against a broader deployment directory. No live Access policy was enabled.
+
+## Public release · 2026-12-13
+- Merged be5bae4 into main with owner approval. Cloudflare published [WILL OS](https://will-os.limziwei2004.workers.dev/) from dist/public. Verified the five public routes, security headers, both asset contents and nine 404 responses on the live site.
+- Me-Myself remains on its original host. The private workspace remains local.

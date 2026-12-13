@@ -109,3 +109,6 @@ Counts are cumulative at each tag. The owner authorized development for phases 1
 
 ### Owner access follow-up · 2026-12-13
 Local owner enrollment, protected files, expiry, alternate-host denial and logout have browser coverage. The separately compiled Worker has signed identity tests. Both Cloudflare configurations have local dry runs. Keep the hosted preview and real authentication checks open until isolated staging verifies the live identity provider, Access policies, alternate addresses and logout. See [The Sanctuary](SANCTUARY.md).
+
+### Public release · 2026-12-13
+The public Worker for be5bae4 passed live route and isolation checks recorded in PROGRESS.md. Private hosted preview and Access acceptance remain open.
