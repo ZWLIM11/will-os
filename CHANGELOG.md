@@ -98,3 +98,7 @@ Codex.tsx and codexModel.ts add private Level A project profiles, manual task an
 ### 2.0.0-dev.7 · 13 December 2026
 
 Collections.tsx adds manual movies, series, books and games, inventory linked to private PDFs and archive photos, warranty reminders, travel and food visits with offline coordinate plot, month and annual summaries. Creative.tsx adds crop alignment, zoom, neutral backgrounds and square highlight covers. Existing local Companion, timeline and separate publication copies preserved.
+
+### 2.0.0-dev.8 · 14 December 2026
+
+Added separate loopback V2 preview, paid renewal recording, concurrency checks before restore and erase, a monotonic session countdown, and deferred workspace loading after session verification. Added expiry, reauthentication, damaged backup, workflow and private route regression checks. V2 remains a development branch.

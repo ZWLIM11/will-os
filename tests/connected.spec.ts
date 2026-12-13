@@ -55,7 +55,9 @@ test("combined site protects setup, private files and owner sessions in local wo
       });
     await page.goto(origin);
     await expect(page.locator("script")).toHaveCount(0);
-    await page.getByRole("link", { name: "The Sanctuary", exact: true }).click();
+    await page
+      .getByRole("link", { name: "The Sanctuary", exact: true })
+      .click();
     await expect(page).toHaveURL(origin + "/login");
     await expect(page.getByLabel("One-time setup code")).toBeVisible();
     expect(
@@ -80,6 +82,20 @@ test("combined site protects setup, private files and owner sessions in local wo
           passphrase: phrase,
           repeat: phrase,
         })
+      ).status(),
+    ).toBe(401);
+    const past = String(Date.now() - 16 * 60000);
+    const expired =
+      past +
+      "." +
+      sign(
+        null,
+        Buffer.from("WILL OS / owner activation / v2 / " + past),
+        privateKey,
+      ).toString("base64url");
+    expect(
+      (
+        await post({ proof: expired, passphrase: phrase, repeat: phrase })
       ).status(),
     ).toBe(401);
     const mismatch = await post({
@@ -178,6 +194,22 @@ test("combined site protects setup, private files and owner sessions in local wo
       ).toBe(303);
       await page.goto(origin + "/app/settings");
       await expect(page.getByText("Other", { exact: true })).toBeVisible();
+      await page.getByRole("button", { name: "Revoke", exact: true }).click();
+      await page.getByLabel("Current owner password").fill(phrase);
+      await page.getByRole("button", { name: "Verify and continue" }).click();
+      await expect(page.getByRole("dialog")).toHaveCount(0);
+      expect(
+        (await secondary.request.get(origin + "/api/session")).status(),
+      ).toBe(401);
+      expect(
+        (
+          await secondary.request.post(origin + "/login", {
+            form: { passphrase: phrase, label: "Other" },
+            headers: { Origin: origin },
+            maxRedirects: 0,
+          })
+        ).status(),
+      ).toBe(303);
       await page.getByRole("button", { name: "Change password" }).click();
       await page.getByLabel("Current owner password").fill(phrase);
       await page.getByLabel("New password", { exact: true }).fill(next);

@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "preview:v2": "npm run build && node server/local.mjs --preview-v2",
     "dev": "npm run build && node server/local.mjs",
     "lint": "eslint src tests server scripts *.ts",
     "typecheck": "tsc --noEmit",

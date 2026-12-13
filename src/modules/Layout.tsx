@@ -2,29 +2,8 @@ import { useState, useEffect } from "react";
 import { WidgetSettings } from "./Daily";
 import { privateBuild } from "../app/Session";
 import { apps } from "../app/registry";
-import { usePref, set } from "../app/prefs";
+import { useLayout, set } from "../app/prefs";
 import { Toggle, Choice } from "../components/UI";
-export function useLayout() {
-  const profile = usePref("profile", "Personal"),
-    key = "widgets" + profile;
-  const defaults =
-    profile === "Developer"
-      ? "codex,developer,projects,ai,vault"
-      : profile === "Professional"
-        ? "data-studio,journal,career,vault"
-        : "finance,calendar,vault,projects";
-  const ids = usePref(key, defaults).split(",").filter(Boolean);
-  const hiddenKey = profile === "Personal" ? "hidden" : "hidden." + profile;
-  const hidden = usePref(hiddenKey).split(",");
-  return {
-    ids,
-    hidden,
-    hiddenKey,
-    profile,
-    save: (v: string[]) => set(key, v.join(",")),
-    reset: () => set(key, defaults),
-  };
-}
 function Offline() {
   const [label, show] = useState("Disabled");
   useEffect(() => {

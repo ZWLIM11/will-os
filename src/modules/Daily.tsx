@@ -4,8 +4,8 @@ import { Plus, ArrowUpRight } from "lucide-react";
 import { useRows, type Row } from "../database/store";
 import { day, usePref, set } from "../app/prefs";
 import { capture, captures } from "./Capture";
-import { cash, rm, net } from "./Finance";
-import { useLayout } from "./Layout";
+import { cash, rm, net } from "./money";
+import { useLayout } from "../app/prefs";
 import { complete } from "../database/store";
 const widgets = [
   "Agenda",

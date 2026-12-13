@@ -10,7 +10,7 @@ import {
 } from "../components/Records";
 import { useRows, sheet, type Row } from "../database/store";
 import { day, usePref } from "../app/prefs";
-import { cash, rm, sen } from "./Finance";
+import { cash, rm, sen } from "./money";
 import { Documents } from "./Documents";
 const rating: Field = ["rating", "Rating out of five", "number"];
 const score = (s: string) => !s || (+s >= 0 && +s <= 5);

@@ -115,12 +115,14 @@ export function Backup() {
                     [...new Set(data.rows.map((r) => r.kind))].join(", "),
                 )
               ) {
-                await replace(data.rows);
+                await replace(data.rows, rows);
                 report("Restored");
                 change("");
               }
             } catch {
-              report("Restore failed. Check file and passphrase.");
+              report(
+                "Restore failed. Check for concurrent changes, file damage or incorrect passphrase.",
+              );
             }
           }}
         />
@@ -133,8 +135,12 @@ export function Backup() {
               "Permanently delete all records on this origin? Settings remain.",
             )
           ) {
-            await replace([]);
-            report("Records cleared");
+            try {
+              await replace([], rows);
+              report("Records cleared");
+            } catch {
+              report("Records changed. Review them before clearing.");
+            }
           }
         }}
       >

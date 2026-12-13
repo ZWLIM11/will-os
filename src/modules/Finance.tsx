@@ -1,33 +1,8 @@
 import { Records, title, date, notes, type Field } from "../components/Records";
 import { Toggle } from "../components/UI";
-import { sheet, type Row, type Values } from "../database/store";
+import { paidRenewal, sheet, type Row } from "../database/store";
 import { day, usePref } from "../app/prefs";
-export function sen(value: string) {
-  if (!/^\d{1,9}(\.\d{1,2})?$/.test(value || "0")) throw Error("Amount");
-  const [whole, fraction = ""] = (value || "0").split(".");
-  return Number(whole) * 100 + Number(fraction.padEnd(2, "0"));
-}
-export function net(v: Values) {
-  return (
-    sen(v.amount) +
-    (v.type === "Salary"
-      ? sen(v.fixed) + sen(v.variable) - sen(v.deductions)
-      : 0)
-  );
-}
-export function cash(rows: Row[]) {
-  const sum = (...types: string[]) =>
-    rows
-      .filter((r) => types.includes(r.v.type))
-      .reduce((n, r) => n + net(r.v), 0);
-  return {
-    income: sum("Salary", "Income"),
-    expenses: sum("Expense"),
-    budget: sum("Budget"),
-    worth: sum("Asset") - sum("Liability"),
-  };
-}
-export const rm = (n: number) => "RM " + (n / 100).toFixed(2);
+import { rm, sen, cash, net } from "./money";
 const fields: Field[] = [
   title,
   date,
@@ -54,7 +29,7 @@ const fields: Field[] = [
   ["variable", "Variable allowance", "number"],
   ["deductions", "Manual deductions", "number"],
   ["saved", "Already saved", "number"],
-  ["cycle", "Renewal cycle"],
+  ["cycle", "Renewal cycle (Daily, Weekly, Monthly or Yearly)"],
   notes,
 ];
 export default function Finance() {
@@ -63,9 +38,9 @@ export default function Finance() {
     <>
       <Toggle name="privacy" initial label="Privacy mode" />
       <p>
-        Use renewal dates for subscriptions. Log paid renewals separately as
-        expenses. Salary uses manual deductions only, including any EPF, SOCSO,
-        EIS and PCB. No statutory estimates.
+        Use renewal dates for subscriptions. Record a paid renewal to add an
+        expense and advance the due date. Salary uses manual deductions only,
+        including any EPF, SOCSO, EIS and PCB. No statutory estimates.
       </p>
       <Records
         kind="finance"
@@ -154,22 +129,49 @@ export default function Finance() {
           );
         }}
       >
-        {({ v }) => (
-          <>
-            <p>
-              {rm(net(v))} · {v.category} {v.cycle} {v.notes}{" "}
-              {v.type === "Subscription" && v.date <= day()
-                ? "· Renewal due"
-                : ""}
-            </p>
-            {v.saved && (
-              <label>
-                Saved {rm(sen(v.saved))}
-                <progress value={Number(v.saved)} max={Number(v.amount)} />
-              </label>
-            )}
-          </>
-        )}
+        {(r) => {
+          const { v } = r;
+          return (
+            <>
+              <p>
+                {rm(net(v))} · {v.category} {v.cycle} {v.notes}{" "}
+                {v.type === "Subscription" && v.date <= day()
+                  ? "· Renewal due"
+                  : ""}
+              </p>
+              {v.type === "Subscription" &&
+                ["Daily", "Weekly", "Monthly", "Yearly"].includes(v.cycle) && (
+                  <button
+                    onClick={async () => {
+                      if (
+                        !confirm(
+                          "Log " +
+                            rm(sen(v.amount)) +
+                            " on " +
+                            v.date +
+                            " and advance the renewal?",
+                        )
+                      )
+                        return;
+                      try {
+                        await paidRenewal(r);
+                      } catch {
+                        alert("Check the latest renewal and storage.");
+                      }
+                    }}
+                  >
+                    Record paid renewal
+                  </button>
+                )}
+              {v.saved && (
+                <label>
+                  Saved {rm(sen(v.saved))}
+                  <progress value={Number(v.saved)} max={Number(v.amount)} />
+                </label>
+              )}
+            </>
+          );
+        }}
       </Records>
     </>
   );

@@ -40,7 +40,7 @@ it("requires signed owner identity on private routes", async () => {
   expect(await check(valid)).toBe(200);
   expect(await check(valid, config.host, "/api")).toBe(404);
 });
-import { sen, net } from "../src/modules/Finance";
+import { sen, net } from "../src/modules/money";
 import { safeCell } from "../src/database/store";
 import { day } from "../src/app/prefs";
 import { seal, unseal } from "../src/database/crypto";
@@ -328,4 +328,55 @@ it("simulates permission, traversal and provider boundaries without starting Cod
   expect(outcome("interrupted", true)).toBe("Interrupted");
   expect(outcome("lost", false)).toBe("Failed");
   expect(outcome("completed", true)).toBe("Completed");
+});
+
+it("protects mixed V1 and new records from altered ciphertext", async () => {
+  const t = new Date().toISOString(),
+    record = { id: crypto.randomUUID(), updated: t };
+  const input = snapshot.parse({
+    created: t,
+    version: 1,
+    rows: [
+      {
+        ...record,
+        kind: "agenda",
+        v: { date: "2026-01-01", title: "Test", status: "Open" },
+      },
+      {
+        ...record,
+        id: crypto.randomUUID(),
+        kind: "learning",
+        v: { title: "Session", date: "2026-01-01", minutes: "45" },
+      },
+    ],
+  });
+  const phrase = crypto.randomUUID(),
+    file = await seal(input.rows, phrase);
+  expect((await unseal(file, phrase)).rows).toEqual(input.rows);
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  bytes[31] ^= 1;
+  await expect(unseal(new Blob([bytes]), phrase)).rejects.toThrow();
+});
+it("rejects malformed private coordinates, media and documents on restore", () => {
+  for (const [kind, v] of [
+    ["place", { lat: "200", lon: "1" }],
+    ["receipt", { file: "data:text/plain;base64,QQ==" }],
+    ["media", { status: "Completed", rating: "8" }],
+    ["codexDoc", { title: "unrelated.txt", project: "will", body: "unknown" }],
+  ] as const) {
+    expect(
+      snapshot.safeParse({
+        version: 1,
+        created: new Date().toISOString(),
+        rows: [
+          {
+            kind,
+            id: crypto.randomUUID(),
+            updated: new Date().toISOString(),
+            v: { date: "2026-01-02", title: "Sample", ...v },
+          },
+        ],
+      }).success,
+    ).toBe(false);
+  }
 });

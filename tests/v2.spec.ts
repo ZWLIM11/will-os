@@ -152,7 +152,9 @@ test("inventory, media progress, manual coordinates and summaries stay local", a
   await page.goto("/app/life/media");
   await page.getByText("Add media item").click();
   await page.getByLabel("Title").fill("Practice book");
-  await page.getByRole("combobox",{name:"Format",exact:true}).selectOption("Book");
+  await page
+    .getByRole("combobox", { name: "Format", exact: true })
+    .selectOption("Book");
   await page.getByLabel("Progress", { exact: true }).fill("12");
   await page.getByLabel("Total units").fill("100");
   await page.getByText("Save record").click();
@@ -177,4 +179,54 @@ test("inventory, media progress, manual coordinates and summaries stay local", a
   await page.getByText("Annual", { exact: true }).click();
   await expect(page.getByText(/Annual Wrapped/)).toBeVisible();
   expect(sent).toEqual([]);
+});
+
+test("a paid subscription advances its date and logs one expense", async ({
+  page,
+}) => {
+  await page.goto("/app/life/finance");
+  await page.getByLabel("Privacy mode").uncheck();
+  await page.getByText("Add entry").click();
+  const f = page.locator("form[data-kind=finance]");
+  await f.getByLabel("Title").fill("Fixture renewal");
+  await f.getByLabel("Date").fill("2026-01-31");
+  await f
+    .getByRole("combobox", { name: "Type", exact: true })
+    .selectOption("Subscription");
+  await f.getByLabel("Amount /").fill("8.75");
+  await f.getByLabel(/Renewal cycle/).fill("Monthly");
+  await f.getByText("Save record").click();
+  page.once("dialog", (d) => d.accept());
+  await page.getByText("Record paid renewal").click();
+  await expect(page.getByText(/2026-02-28 · Subscription/)).toBeVisible();
+  await expect(page.getByText(/2026-01-31 · Expense/)).toBeVisible();
+  await page.reload();
+  await expect(
+    page.getByRole("heading", { name: "RM -8.75", exact: true }),
+  ).toBeVisible();
+});
+
+test("custom sheet pipeline reopens without retaining any source rows", async ({
+  page,
+}) => {
+  await page.goto("/app/work/data-studio");
+  await page.getByLabel("Paste table").fill("Name,Category\nSample,Demo");
+  await page.getByText("Preview paste").click();
+  await page.getByText("Preview append").click();
+  await page.getByText("Apply preview").click();
+  await page.getByText("Cleaning workflow").click();
+  await page
+    .getByRole("combobox", { name: "Transform", exact: true })
+    .selectOption("uppercase");
+  await page.getByText("Add step", { exact: true }).click();
+  await page.getByLabel("Workflow name").fill("Practice uppercase");
+  await page.getByText("Save workflow", { exact: true }).click();
+  await page.getByText("Preview workflow").click();
+  await expect(page.getByLabel("Name row 1")).toHaveValue("Sample");
+  await page.getByText("Apply preview").click();
+  await expect(page.getByLabel("Name row 1")).toHaveValue("SAMPLE");
+  await page.reload();
+  await page.getByText("Cleaning workflow").click();
+  await page.getByText("Use Practice uppercase").click();
+  await expect(page.getByLabel("Name row 1")).toHaveCount(0);
 });

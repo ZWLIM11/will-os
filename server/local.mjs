@@ -11,7 +11,9 @@ const mime = {
   ".woff2": "font/woff2",
 };
 export const servers = [];
-const publicPort = process.env.WILL_TEST === "1" ? 4272 : 4172;
+const preview =
+  process.argv.includes("--preview-v2") && process.env.WILL_TEST !== "1";
+const publicPort = process.env.WILL_TEST === "1" ? 4272 : preview ? 4176 : 4172;
 for (const port of [publicPort, publicPort + 1]) {
   const pub = port === publicPort;
   servers.push(
@@ -55,6 +57,13 @@ for (const port of [publicPort, publicPort + 1]) {
       )
         return deny(403);
       const path = req.url.split("?")[0];
+      if (preview && pub && path === "/app") {
+        res.writeHead(302, {
+          Location: "http://127.0.0.1:4177/app",
+          "Cache-Control": "no-store",
+        });
+        return res.end();
+      }
       const file =
         !pub && ["/sw.js", "/manifest.webmanifest", "/icon.svg"].includes(path)
           ? path

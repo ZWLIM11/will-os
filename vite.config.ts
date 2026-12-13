@@ -23,7 +23,7 @@ export default defineConfig(({ mode, isSsrBuild }) => ({
                     const path = id.replaceAll("\\", "/");
                     if (
                       /\/src\/(app|database|modules)\//.test(path) ||
-                      /\/src\/index\.tsx$/.test(path)
+                      /\/src\/(index|Workspace)\.tsx$/.test(path)
                     ) {
                       this.error(
                         "Private workspace module in the public build: " + path,

@@ -169,7 +169,7 @@ export function Alerts() {
         aria-label={"Notifications · " + count + " unread"}
         onClick={() => {
           mount(true);
-          dialog.current?.showModal();
+          requestAnimationFrame(() => dialog.current?.showModal());
         }}
       >
         <Bell />

@@ -183,6 +183,7 @@ export function OwnerSession({ children }: { children: ReactNode }) {
       expiryTimer = 0,
       lastActivity = 0,
       end = 0,
+      monotonicEnd = 0,
       session: Session | undefined;
     const channel = new BroadcastChannel(signal);
     function lock(reason: string) {
@@ -190,8 +191,12 @@ export function OwnerSession({ children }: { children: ReactNode }) {
       stopped = true;
       clearTimeout(timer);
       clearTimeout(expiryTimer);
-      if (/^\/app(?:\/[a-z-]+)*$/.test(location.pathname))
-        sessionStorage.setItem(returnKey, location.pathname);
+      try {
+        if (/^\/app(?:\/[a-z-]+)*$/.test(location.pathname))
+          sessionStorage.setItem(returnKey, location.pathname);
+      } catch {
+        /* Lock even if the browser refuses storage. */
+      }
       apply(null);
       ask(undefined);
       status("Your workspace is locked. " + reason);
@@ -203,7 +208,7 @@ export function OwnerSession({ children }: { children: ReactNode }) {
     };
     function tick() {
       if (!session || stopped) return;
-      const left = end - Date.now();
+      const left = Math.min(end - Date.now(), monotonicEnd - performance.now());
       if (left <= 0) {
         lock(
           session.absolute === session.expires
@@ -217,7 +222,8 @@ export function OwnerSession({ children }: { children: ReactNode }) {
     async function check() {
       if (stopped) return;
       const seq = ++version,
-        started = Date.now();
+        started = Date.now(),
+        begin = performance.now();
       try {
         const res = await fetch("/api/session", {
           credentials: "same-origin",
@@ -251,6 +257,7 @@ export function OwnerSession({ children }: { children: ReactNode }) {
         }
         session = data;
         end = started + (data.expires - data.now);
+        monotonicEnd = begin + (data.expires - data.now);
         apply(data);
         tick();
         clearTimeout(expiryTimer);
@@ -285,7 +292,12 @@ export function OwnerSession({ children }: { children: ReactNode }) {
     }
     refresh.current = () => void renew();
     function input(e: Event) {
-      if (e.isTrusted && Date.now() - lastActivity > 30000) void renew();
+      if (
+        e.isTrusted &&
+        Date.now() - lastActivity > 30000 &&
+        !(e.target instanceof Element && e.target.closest(".timeout"))
+      )
+        void renew();
     }
     function recheck() {
       if (!document.hidden) {
@@ -355,7 +367,11 @@ export function OwnerSession({ children }: { children: ReactNode }) {
       return;
     publish("lock");
     lockNow.current("Signed out.");
-    sessionStorage.removeItem(returnKey);
+    try {
+      sessionStorage.removeItem(returnKey);
+    } catch {
+      /* Storage errors must not prevent server revocation. */
+    }
     if (current.provider === "access") {
       location.replace("/cdn-cgi/access/logout");
       return;

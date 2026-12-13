@@ -45,3 +45,5 @@ V2.5 — Global search is opt-in, respects masking and excludes Codex. Never cac
 V2.6 — The one approved synthetic test has run. Do not repeat, enable a runtime or send work to any provider without fresh explicit authorization. Level A is local manual only.
 
 V2.7 — Do not send location, media, inventory, local papers or finance context to providers. Keep receipt, inventory and photo IDs together in encrypted transfers.
+
+V2.8 — Start the dedicated synthetic preview with npm run preview:v2. Never expose these ports. The app entry loads src/Workspace.tsx after the server session check. Keep the public module boundary, the no-store policy and the private build without offline caching. Do not regenerate or overwrite the original activation or portable installation.

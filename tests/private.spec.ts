@@ -55,6 +55,21 @@ test("owner login, file isolation, sign-out, expiry and cross-tab lock", async (
       .first()
       .getAttribute("src");
     expect(asset).toMatch(/^\/assets\//);
+    const denied = await context.newPage();
+    const loaded: string[] = [];
+    denied.on("request", (r) => loaded.push(new URL(r.url()).pathname));
+    await denied.route("**/api/session", (route) =>
+      route.fulfill({ status: 401, body: "" }),
+    );
+    await denied.goto(origin + "/app/lab/codex");
+    await expect(denied.getByRole("status")).toContainText("locked");
+    expect(loaded.some((name) => /\/(Workspace|Codex)-/.test(name))).toBe(
+      false,
+    );
+    await expect(
+      denied.getByRole("button", { name: "Quick capture" }),
+    ).toHaveCount(0);
+    await denied.close();
     const other = await context.newPage();
     await other.goto(origin + "/app/settings");
     await expect(other.getByText(/Owner verified/)).toBeVisible();
@@ -91,9 +106,39 @@ test("owner login, file isolation, sign-out, expiry and cross-tab lock", async (
     await expect(page.getByRole("alert")).toContainText("Workspace locks in");
     await page.getByRole("button", { name: "Continue working" }).click();
     await expect(page.getByText(/Workspace locks in/)).toHaveCount(0);
+    await page.goto(origin + "/app/settings");
+    await page.getByLabel(/Keep the latest/).check();
+    await page.getByLabel("Quick capture").click();
+    await page.getByRole("dialog").getByLabel("Title").fill("Protected draft");
     clock += 2 * 3600000;
     await page.goto(origin + "/app");
     await expect(page).toHaveURL(origin + "/login");
+    expect((await page.goto(origin + "/api/session"))?.status()).toBe(401);
+    await page.goto(origin + "/login");
+    await expect(page.getByText("Protected draft")).toHaveCount(0);
+    await signIn();
+    await page.getByLabel("Quick capture").click();
+    await page.getByText("Recover task draft").click();
+    await expect(page.getByRole("dialog").getByLabel("Title")).toHaveValue(
+      "Protected draft",
+    );
+    await page.getByText("Save task", { exact: true }).click();
+    await expect(page.getByRole("dialog").getByRole("status")).toHaveText(
+      "Task saved.",
+    );
+    await page.keyboard.press("Escape");
+    await page.goto(origin + "/app/settings");
+    await page
+      .getByLabel("Backup passphrase")
+      .fill(randomBytes(18).toString("hex"));
+    await page.getByText("Export encrypted backup", { exact: true }).click();
+    await page.getByLabel("Current owner password").fill(phrase);
+    const ready = page.waitForEvent("download");
+    await page.getByRole("button", { name: "Verify and continue" }).click();
+    expect((await ready).suggestedFilename()).toBe("backup.will");
+    await context.setOffline(true);
+    await expect(page.getByRole("status")).toContainText("locked");
+    await context.setOffline(false);
     expect((await request.get("http://127.0.0.1:4275/app")).status()).toBe(403);
   } finally {
     server.closeAllConnections();

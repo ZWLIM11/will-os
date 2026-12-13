@@ -1,6 +1,12 @@
 # WILL OS
 My World. Redefined.
 
+## V2 development branch
+
+Use Node 24.21 or newer in the 24.x line and npm ci. Run `npm run preview:v2` for the [loopback launcher](http://127.0.0.1:4176/), [synthetic demo](http://127.0.0.1:4177/app) and [manual Command Center](http://127.0.0.1:4177/app/lab/codex). This explicit preview mode opens an unauthenticated second loopback origin for synthetic examples only. Use npm run sanctuary instead to test password sign-in on the private loopback origin. The existing online deployment remains unchanged until release approval.
+
+Read [V2 scope](WILL_OS_V2_ENHANCEMENT_PLAN.md), [progress and outstanding work](PROGRESS.md), [session migration](docs/SANCTUARY.md) and [Codex integration](docs/CODEX_INTEGRATION.md). The real synthetic Codex demonstration is separate from test automation and its single-use authorization has been consumed.
+
 ## Sign in online
 
 Open [The Sanctuary](https://will-os.limziwei2004.workers.dev/app) using the lock on the [public site](https://will-os.limziwei2004.workers.dev/). For first use, run Activate-Sanctuary.cmd from the original Windows checkout as the owner. Enter the one-time code there and set a unique password of 15–256 characters. Subsequent sign-ins only use the password. Keep the code private. [Security and recovery](docs/SANCTUARY.md) explains setup on a trusted device, offline storage and limitations.
@@ -46,3 +52,5 @@ npm run dev
 ```
 
 The restored clone points to the bundle as its Git origin. The original remote is https://github.com/ZWLIM11/will-os.git . Cloud deployment requires separate approval. The bundle contains source and commit history only. It excludes generated assets, installed dependencies, test outputs, credentials and local user data. The tests use separate loopback ports 4272, 4273 and 4275. For the newer Sanctuary handoff, clone `WILL-OS-Sanctuary.bundle` with `-b feature/sanctuary-auth` and use `npm run sanctuary` for owner sign-in.
+
+See [V2 release review](docs/V2_RELEASE.md) for implementation coverage, verification scope and remaining activation gates.

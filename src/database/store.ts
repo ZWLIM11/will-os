@@ -139,6 +139,15 @@ export async function undoCreate(record: Pick<Row, "id" | "updated">) {
 export async function remove(r: Row) {
   if (confirm("Delete this record permanently?"))
     await db.transaction("rw", db.rows, async () => {
+      if (
+        r.kind === "codexProject" &&
+        (await db.rows
+          .filter((item) => item.v.project === (r.v.seed || r.id))
+          .count())
+      ) {
+        alert("Archive the project or remove its linked records first.");
+        return;
+      }
       if (r.kind === "note")
         await db.rows
           .where({ kind: "revision" })
@@ -147,8 +156,17 @@ export async function remove(r: Row) {
       await db.rows.delete(r.id);
     });
 }
-export async function replace(rows: Row[]) {
+export async function replace(rows: Row[], expected?: Row[]) {
   await db.transaction("rw", db.rows, async () => {
+    if (expected) {
+      const latest = await db.rows.toArray(),
+        versions = new Map(expected.map((r) => [r.id, r.updated]));
+      if (
+        latest.length !== expected.length ||
+        latest.some((r) => versions.get(r.id) !== r.updated)
+      )
+        throw Error("Concurrent change");
+    }
     await db.rows.clear();
     await db.rows.bulkAdd(rows);
   });
@@ -246,5 +264,28 @@ export async function complete(task: Row) {
       v.successor = next.id;
     }
     await save("agenda", { ...v, status: "Done" }, task.id);
+  });
+}
+
+export async function paidRenewal(row: Row) {
+  await db.transaction("rw", db.rows, async () => {
+    const bill = await db.rows.get(row.id);
+    if (
+      !bill ||
+      bill.updated !== row.updated ||
+      bill.kind !== "finance" ||
+      bill.v.type !== "Subscription"
+    )
+      throw Error("Review the latest bill");
+    const v = bill.v;
+    await save("finance", {
+      title: v.title,
+      type: "Expense",
+      category: v.category || "Subscriptions",
+      date: v.date,
+      amount: v.amount,
+      subscription: row.id,
+    });
+    await save("finance", { ...v, date: nextDue(v.date, v.cycle) }, row.id);
   });
 }
