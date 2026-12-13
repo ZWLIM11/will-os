@@ -1,8 +1,11 @@
 # WILL OS · 33/39 checklist items verified locally
 
-**Exact next action** — Verify Cloudflare deployed the approved sign-in fix to will-os, check signed-out GET /login for the first-use form and confirm /app and /api/session remain protected. Only the owner should retry the original activation code and choose a password. Never enroll from automation or log a user-supplied proof.
+**Exact next action** — The owner can now retry the original one-time setup and confirm password sign-in and logout. Never enter owner credentials in automation. For subsequent issues check the signed-out login state before proposing any action. No resets, migrations or key changes are authorized.
 
 Owner authorized all six sequential development phases, the public release and the connected Cloudflare site on 13 Dec 2026. Base b846635. See docs/ROADMAP.md for every unchecked item and limitations below. Live owner enrollment, external integrations and sensitive data acceptance remain open. Do not repeat finished phases.
+
+## Live repair verification · 13 Dec 2026
+Cloudflare Workers Builds reported success on main 2213947. Two fresh GET /login requests showed enrollment with HTTP 200 after the full-cost synthetic verifier self-check. The home page returned 200, /app and /app/settings redirected to /login and both /api/session and a compiled private file returned 401. No production password or code was submitted. Both deployment dry runs, exact trigger dry run and npm audit passed. Keep this record on docs/public-release until the next authorized release.
 
 ## Owner activation repair · 13 Dec 2026
 - The owner saw a generic 503 after submitting setup on 9e3a7db. A signed-out check still showed enrollment and all required bindings were present. The original handler discarded exception details. A native password hashing limit is suspected, not confirmed.

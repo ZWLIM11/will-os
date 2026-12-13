@@ -25,3 +25,5 @@ Read docs/SANCTUARY.md before sign-in changes. Build with npm run build:public f
 Cloudflare built main 9e3a7db successfully. The public routes and signed-out boundary passed live checks. Keep owner activation manual. Carry the report on docs/public-release forward at the next approved release.
 
 The owner approved the tested sign-in repair on 13 Dec 2026. Preserve server/password.mjs compatibility with the original verifier. Keep the synthetic self-check distinct from owner credentials. Never use or print the real activation code in testing. Check the deployment and signed-out boundary before asking the owner to retry.
+
+Sign-in fix 2213947 is live. Keep tests separate from owner activation. See docs/public-release for deployment results.

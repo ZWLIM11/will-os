@@ -64,3 +64,5 @@ Cloudflare deployed main 9e3a7db to the existing will-os hostname. Verified five
 
 ## Owner sign-in repair · 2026-12-13
 Switched password verification to a portable server-side PBKDF2 implementation at the existing work factor. The setup page checks runtime support before prompting the owner. Transient failures now provide a retry link. Existing activation and password records remain valid.
+
+Cloudflare deployed 2213947. Live setup self-check and signed-out route protection passed. Owner submission pending.
