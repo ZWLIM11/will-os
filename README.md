@@ -1,7 +1,11 @@
 # WILL OS
 My World. Redefined.
 
-## Owner sign-in
+## Sign in online
+
+Open [The Sanctuary](https://will-os.limziwei2004.workers.dev/app) using the lock on the [public site](https://will-os.limziwei2004.workers.dev/). For first use, run Activate-Sanctuary.cmd from the original Windows checkout as the owner. Enter the one-time code there and set a unique password of 15–256 characters. Subsequent sign-ins only use the password. Keep the code private. [Security and recovery](docs/SANCTUARY.md) explains setup on a trusted device, offline storage and limitations.
+
+## Local owner sign-in
 
 Use Node 24.21 or later in the 24.x line. Run `npm ci --ignore-scripts` then `npm run sanctuary`. Or extract the Windows package and run `Start-Sanctuary.cmd`. On first launch set a unique 15–256 character passphrase in the terminal. Visit [The Sanctuary](http://sanctuary.localhost:4175/app) in Chrome or Edge. Keep that terminal open. This is a loopback-only sign-in. Records stay unencrypted in this browser profile after sign-out. Use synthetic data while hosted acceptance and privacy review are pending. See the [owner guide](docs/SANCTUARY.md).
 
@@ -10,15 +14,15 @@ Use Node 24.21 or later in the 24.x line. Run `npm ci --ignore-scripts` then `np
 Local **synthetic-only** development. Node 24 and npm. Install with `npm ci`. Run `npm run dev` to build and serve the public site at http://127.0.0.1:4172 and the separate Sanctuary demo at http://127.0.0.1:4173/app. Restart after source edits. No login in loopback demo. Never forward these ports.
 Run `npm run verify` (lint, strict types, unit, security, production build, Playwright with installed Chrome) and `npm audit`. See PROGRESS.md for evidence, docs/SECURITY.md for release gates. The demo is for local development only.
 
-## Cloudflare public site
+## Connected Cloudflare site
 
-[The public site](https://will-os.limziwei2004.workers.dev/) is live from `main` on the `will-os` Worker. Keep Me-Myself on its existing service. Use Node 24, build command `npm run build:public`, and publish **only** `dist/public`. The public site needs no secrets. Use the output as the [Workers Static Assets directory](https://developers.cloudflare.com/workers/static-assets/) or the [Pages build output directory](https://developers.cloudflare.com/pages/get-started/git-integration/). Leave SPA fallback off. All paths on main trigger a build. Obtain production approval before future updates.
+The public Worker serves a script-free identity site, the sign-in page and individually protected private routes. The public static directory is dist/public. The connected Worker imports protected assets from dist/connected at build time. Never serve that directory directly. The Worker requires a SQLite-backed Durable Object for owner authentication state. Personal records remain in the browser. No Me-Myself deployment changes.
 
 For the connected Worker `will-os`, use the repository root, build command `npm run build:public` and the configured deploy command `npx wrangler deploy --name will-os --assets ./dist/public --compatibility-date 2026-12-13`. The pinned Wrangler reads [wrangler.jsonc](wrangler.jsonc) directly and skips Vite project detection. Its only assets directory is `./dist/public`. Unmatched requests use [Cloudflare 404-page handling](https://developers.cloudflare.com/workers/static-assets/routing/static-site-generation/). For a local check use `npm run build:public` then `npx wrangler deploy --dry-run`. After building both targets, `npm run check:cloudflare` checks both without uploading. Pushing to the configured production branch can deploy automatically and requires approval. Rebuilding an old revision without the config will repeat the original failure.
 
-Test direct visits to `/`, `/me-myself`, `/portfolio`, `/playground` and `/gallery`. Verify `/app`, `/app/settings`, `/api/demo` and `/sw.js` all return HTTP 404. Check response headers on the deployed hostname. [Cloudflare routing](https://developers.cloudflare.com/workers/static-assets/routing/advanced/html-handling/) serves the generated HTML files on clean URLs.
+Check /, /me-myself, /portfolio, /playground and /gallery for public HTML. In a fresh profile /app and /app/settings should redirect to /login. Private assets and /api/session must return 401 while signed out. /api/demo and /sw.js must return 404.
 
-**Never publish the repository root, all of dist, or dist/production as public assets.** The Sanctuary requires a separate hostname with owner-only Access enforcement and verified login, logout and alternate-host denial. See [staging boundaries](docs/ARCHITECTURE.md) and [release gates](docs/SECURITY.md).
+**Never publish the repository root or all of dist as public assets.** See [architecture](docs/ARCHITECTURE.md) and [security](docs/SECURITY.md).
 
 ## Using the modules
 Start with Overview or Ctrl/⌘ K. Life → Finance starts masked. Toggle privacy mode to create sample amounts. Treat assets and liabilities as single balances, editing each when it changes. Use Settings to export and verify an encrypted backup. The workspace is origin-specific.

@@ -1,0 +1,172 @@
+import { test, expect } from "@playwright/test";
+import { randomBytes, sign, generateKeyPairSync } from "node:crypto";
+import { unstable_dev } from "wrangler";
+import AxeBuilder from "@axe-core/playwright";
+import { apps } from "../src/app/registry";
+import { publicPages } from "../src/identity";
+
+test("combined site protects setup, private files and owner sessions in local workerd", async ({
+  browser,
+}) => {
+  test.setTimeout(105000);
+  const origin = "https://127.0.0.1:4286";
+  const { privateKey, publicKey } = generateKeyPairSync("ed25519");
+  const proof = sign(
+    null,
+    Buffer.from("WILL OS / owner activation / v1"),
+    privateKey,
+  ).toString("base64url");
+  const phrase = randomBytes(25).toString("hex");
+  const worker = await unstable_dev("server/site.mjs", {
+    config: "wrangler.jsonc",
+    local: true,
+    ip: "127.0.0.1",
+    port: 4286,
+    inspectorPort: 9286,
+    persist: false,
+    localProtocol: "https",
+    vars: {
+      SITE_ORIGIN: origin,
+      ACTIVATION_PUBLIC_KEY: publicKey.export({ format: "jwk" }).x!,
+    },
+    logLevel: "error",
+    experimental: {
+      disableExperimentalWarning: true,
+      forceLocal: true,
+      disableDevRegistry: true,
+      watch: false,
+    },
+  });
+  try {
+    const ctx = await browser.newContext({ ignoreHTTPSErrors: true });
+    const page = await ctx.newPage();
+    const request = ctx.request;
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(error.name));
+    const post = (args: Record<string, string>, site = origin) =>
+      request.post(origin + "/login", {
+        form: args,
+        headers: { Origin: site },
+        maxRedirects: 0,
+      });
+    await page.goto(origin);
+    await expect(page.locator("script")).toHaveCount(0);
+    await page.getByRole("link", { name: "The Sanctuary" }).click();
+    await expect(page).toHaveURL(origin + "/login");
+    await expect(page.getByLabel("One-time setup code")).toBeVisible();
+    expect(
+      (await new AxeBuilder({ page }).analyze()).violations.map((v) => v.id),
+    ).toEqual([]);
+    expect((await request.get(origin + "/api/session")).status()).toBe(401);
+    expect((await request.get(origin + "/app/assets/secret.js")).status()).toBe(
+      401,
+    );
+    expect(
+      (
+        await post(
+          { proof, passphrase: phrase, repeat: phrase },
+          "https://untrusted.invalid",
+        )
+      ).status(),
+    ).toBe(403);
+    expect(
+      (
+        await post({
+          proof: randomBytes(64).toString("base64url"),
+          passphrase: phrase,
+          repeat: phrase,
+        })
+      ).status(),
+    ).toBe(401);
+    await page.getByLabel("One-time setup code").fill(proof);
+    await page.getByLabel("Choose a password").fill(phrase);
+    await page.getByLabel("Repeat password").fill(phrase);
+    const result = page.waitForResponse(
+      (r) => r.url() === origin + "/login" && r.request().method() === "POST",
+    );
+    await page.getByRole("button").click();
+    expect((await result).status()).toBe(303);
+    await expect(page.getByText("Welcome, Will.")).toBeVisible();
+    for (const entry of apps) {
+      const loaded = await page.goto(origin + entry.route);
+      expect(loaded?.status()).toBe(200);
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+        entry.id === "home" ? "Welcome, Will." : entry.label,
+      );
+      await expect(page.getByText("Loading workspace…")).toHaveCount(0);
+      await expect(page.locator("main")).not.toContainText("Unable to load");
+    }
+    expect(errors).toEqual([]);
+    const src = (await page
+      .locator('script[type="module"]')
+      .first()
+      .getAttribute("src"))!;
+    expect(src).toMatch(/^\/app\/assets\//);
+    expect(
+      (await request.get(origin + src)).headers()["cache-control"],
+    ).toContain("no-store");
+    expect((await request.get(origin + src.slice(4))).status()).toBe(404);
+    const prior = (await ctx.cookies()).find(
+      (x) => x.name === "__Host-will-owner",
+    )!;
+    expect(prior.secure && prior.httpOnly && prior.sameSite === "Strict").toBe(
+      true,
+    );
+    await page.goto(origin + "/app/work/data-studio");
+    await expect(
+      page.getByRole("heading", { name: "Data Studio", exact: true }),
+    ).toBeVisible();
+    await page.goto(origin + "/app/settings");
+    await expect(page.getByText(/Owner verified/)).toBeVisible();
+    page.once("dialog", (d) => d.accept());
+    await page.getByRole("button", { name: "Sign out", exact: true }).click();
+    await expect(page).toHaveURL(origin + "/login");
+    await expect(page.getByLabel("One-time setup code")).toHaveCount(0);
+    expect((await request.get(origin + src)).status()).toBe(401);
+    expect(
+      (
+        await request.get(origin + "/api/session", {
+          headers: { Cookie: prior.name + "=" + prior.value },
+        })
+      ).status(),
+    ).toBe(401);
+    expect(
+      (await post({ proof, passphrase: phrase, repeat: phrase })).status(),
+    ).toBe(401);
+    await page.getByLabel("Password").fill(phrase);
+    await page.getByRole("button").click();
+    await expect(page.getByText("Welcome, Will.")).toBeVisible();
+    for (let i = 0; i < 5; i++)
+      expect((await post({ passphrase: phrase + "wrong" })).status()).toBe(401);
+    expect((await post({ passphrase: phrase })).status()).toBe(429);
+    await ctx.close();
+  } finally {
+    await worker.stop();
+  }
+});
+
+test("static public identity, direct links and mobile width", async ({
+  page,
+}) => {
+  test.setTimeout(50000);
+  for (const path of Object.keys(publicPages)) {
+    await page.goto("http://127.0.0.1:4272" + path);
+    await expect(page.locator(".tile")).toHaveCount(3);
+    await expect(page.locator(".lock")).toHaveAttribute("href", "/app");
+    await expect(page.locator("script")).toHaveCount(0);
+    expect(
+      (await new AxeBuilder({ page }).analyze()).violations.map((v) => v.id),
+    ).toEqual([]);
+    for (const width of [360, 390, 768, 1024, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth),
+      ).toBeLessThanOrEqual(width);
+      if (path === "/" && (width === 390 || width === 1440))
+        await page.screenshot({
+          path: "test-results/site-" + width + ".png",
+          fullPage: true,
+        });
+    }
+  }
+});

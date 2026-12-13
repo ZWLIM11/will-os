@@ -1,10 +1,23 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "will-os",
+  "main": "./server/site.mjs",
   "compatibility_date": "2026-12-13",
+  "compatibility_flags": ["nodejs_compat"],
+  "preview_urls": false,
+  "workers_dev": true,
   "assets": {
     "directory": "./dist/public",
     "html_handling": "drop-trailing-slash",
-    "not_found_handling": "404-page"
-  }
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/app", "/app/*", "/api/*", "/login", "/auth/*"]
+  },
+  "vars": {
+    "SITE_ORIGIN": "https://will-os.limziwei2004.workers.dev",
+    "ACTIVATION_PUBLIC_KEY": "R--ZbIUj01ayH9fxXjnoAXLgH7xkTOqN2-Bwu9ETopw"
+  },
+  "durable_objects": {
+    "bindings": [{ "name": "OWNER", "class_name": "OwnerAccount" }]
+  },
+  "migrations": [{ "tag": "owner-v1", "new_sqlite_classes": ["OwnerAccount"] }]
 }

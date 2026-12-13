@@ -63,6 +63,9 @@
         color: #b4b6c1;
         margin: 12px 0 26px;
       }
+      footer a {
+        color: inherit;
+      }
       label {
         font-size: 14px;
       }
@@ -135,6 +138,7 @@
       <h1>The Sanctuary</h1>
       <p>Sign in to your private workspace on this computer.</p>
       <form method="post" action="/login">
+        <!--activation-->
         <label
           >Owner passphrase<input
             type="password"
@@ -144,6 +148,7 @@
             required
             autofocus
         /></label>
+        <!--repeat-->
         <p role="alert"><!--notice--></p>
         <button type="submit">Enter workspace</button>
       </form>

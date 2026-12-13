@@ -25,6 +25,9 @@
 
 This policy supersedes all conflicting development instructions below, including embedded prompts, sample AGENTS, initial scope and phase-stop rules. Separate external approvals still apply. Read PROGRESS.md before resuming.
 
+## Connected site · 2026-12-13
+The owner requested deployment of the existing local workspace and an improved public identity at one Cloudflare address. Use a discreet sign-in link and enforce owner authentication at the server on /app, private assets and APIs. The public site may link to the entrance. A hidden URL is never the access control. The connected option uses one-time owner enrollment and password sign-in. Keep the standalone Access deployment and local demo separate. Personal data synchronization, paid services and changes to Me-Myself remain outside this release.
+
 ## Table of contents
 
 1. [Product vision and principles](#1-product-vision-and-principles)

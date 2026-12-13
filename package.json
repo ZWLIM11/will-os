@@ -11,7 +11,7 @@
     "build": "vite build && npm run build:public && node scripts/offline.mjs",
     "build:private": "vite build --mode sanctuary && node scripts/worker.mjs",
     "sanctuary": "npm run build:private && node server/owner.mjs",
-    "build:public": "vite build --mode public && node scripts/public.mjs",
+    "build:public": "vite build --mode public && node scripts/public.mjs && vite build --mode sanctuary --base /app/ --outDir dist/connected && node scripts/connected.mjs",
     "check:cloudflare": "wrangler deploy --dry-run && wrangler deploy --config wrangler.sanctuary.jsonc --dry-run",
     "security": "node scripts/scan.mjs && node scripts/checkpoint.mjs",
     "test:e2e": "playwright test",

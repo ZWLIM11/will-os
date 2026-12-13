@@ -53,3 +53,8 @@ Limitations — No external AI or cloud sync. File-based merge only. No credenti
 ## Public release · 2026-12-13
 - Merged be5bae4 into main with owner approval. Cloudflare published [WILL OS](https://will-os.limziwei2004.workers.dev/) from dist/public. Verified the five public routes, security headers, both asset contents and nine 404 responses on the live site.
 - Me-Myself remains on its original host. The private workspace remains local.
+
+## Connected site · 2026-12-13
+- Rebuilt the public identity as five static, script-free pages with a moonlit landscape, illustrated navigation, active page cues and a Sanctuary entrance. Preserved Me-Myself and the local dashboard.
+- Added server-side owner setup, password verification, rate limiting, 30-minute revocable sessions and private file protection on the existing Worker. The one-time activation proof stays with the original Windows account. No public signup, browser record sync or private static directory.
+- Added isolated Cloudflare runtime acceptance, responsive and accessibility tests. See PROGRESS.md and docs/SANCTUARY.md for checks and setup.

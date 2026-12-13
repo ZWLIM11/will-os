@@ -7,7 +7,7 @@ import {
 } from "react";
 import { LogOut, ShieldCheck } from "lucide-react";
 export const privateBuild = import.meta.env.MODE === "sanctuary";
-type Session = { provider: "access" | "local"; expires: number };
+type Session = { provider: "access" | "local" | "owner"; expires: number };
 const Context = createContext<{
   current: Session;
   logout: () => Promise<void>;
@@ -48,7 +48,7 @@ export function OwnerSession({ children }: { children: ReactNode }) {
         if (!res.ok) throw Error();
         const data: Session = await res.json();
         if (
-          !["access", "local"].includes(data.provider) ||
+          !["access", "local", "owner"].includes(data.provider) ||
           !Number.isSafeInteger(data.expires) ||
           data.expires <= Date.now()
         )
@@ -136,7 +136,7 @@ export function OwnerSession({ children }: { children: ReactNode }) {
       location.replace("/login");
     } catch {
       alert(
-        "Could not confirm sign-out. Close this tab and stop the local server to invalidate sessions.",
+        "Could not confirm sign-out. Close all workspace tabs and clear the site cookies on this device.",
       );
     }
   }
@@ -163,7 +163,9 @@ export function Account() {
         Owner verified ·{" "}
         {session.current.provider === "local"
           ? "Local session"
-          : "Cloudflare Access"}
+          : session.current.provider === "owner"
+            ? "Password sign-in"
+            : "Cloudflare Access"}
       </div>
       <p>
         Session expires at {new Date(session.current.expires).toLocaleString()}.

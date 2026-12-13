@@ -112,3 +112,6 @@ Local owner enrollment, protected files, expiry, alternate-host denial and logou
 
 ### Public release · 2026-12-13
 The public Worker for be5bae4 passed live route and isolation checks recorded in PROGRESS.md. Private hosted preview and Access acceptance remain open.
+
+### Connected site · 2026-12-13
+Owner approved deployment of the same-site password option. All 20 protected app routes passed local Cloudflare tests. Real owner activation and live authenticated acceptance are distinct from these synthetic checks. Leave the six pending gates open.

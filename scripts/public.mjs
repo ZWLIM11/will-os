@@ -1,4 +1,5 @@
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { build } from "vite";
 import { publicPages } from "../src/identity.ts";
 
 // Reject changes that could package private files or send visitors to the demo.
@@ -9,29 +10,49 @@ if (
   config.name !== "will-os" ||
   config.assets?.directory !== "./dist/public" ||
   config.assets?.not_found_handling !== "404-page" ||
-  "main" in config ||
+  config.main !== "./server/site.mjs" ||
+  !config.assets.run_worker_first?.includes("/app/*") ||
+  config.preview_urls !== false ||
   "build" in config
 )
   throw Error("The default Cloudflare build must serve only dist/public");
 
 // Node 24 reads the same public route registry as the browser. No SPA fallback.
+await build({
+  mode: "public",
+  publicDir: false,
+  logLevel: "error",
+  build: {
+    ssr: "src/public.tsx",
+    outDir: "dist/renderer",
+    rolldownOptions: { output: { entryFileNames: "render.mjs" } },
+  },
+});
+const { render } = await import("../dist/renderer/render.mjs");
 const root = new URL("../dist/public/", import.meta.url);
 const shell = readFileSync(new URL("public.html", root), "utf8");
 const expected = new Set(["public.html", "404.html", "_headers", "assets"]);
+if (/<script/i.test(shell)) throw Error("The public site must be script-free");
 for (const [route, title] of Object.entries(publicPages)) {
   if (!/^\/(?:[a-z-]+)?$/.test(route)) throw Error("Invalid public route");
   const file = (route.slice(1) || "index") + ".html";
   if (expected.has(file)) throw Error("Duplicate public page");
   expected.add(file);
+  const body = render(route);
+  if (/<script\b|\son[a-z]+=|javascript:/i.test(body))
+    throw Error("Unexpected script in public document");
   const safe = title.replaceAll("&", "&amp;").replaceAll("<", "&lt;");
   writeFileSync(
     new URL(file, root),
-    shell.replace(
-      /<title>.*?<\/title>/,
-      () => `<title>WILL OS · ${safe}</title>`,
-    ),
+    shell
+      .replace('<div id="root"></div>', () => body)
+      .replace(/<title>.*?<\/title>/, () => `<title>WILL OS · ${safe}</title>`),
   );
 }
+writeFileSync(
+  new URL("public.html", root),
+  readFileSync(new URL("index.html", root)),
+);
 writeFileSync(
   new URL("404.html", root),
   '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Page unavailable · WILL OS</title><main><h1>Page unavailable</h1><a href="/">Return to WILL OS</a></main></html>',
@@ -39,7 +60,7 @@ writeFileSync(
 writeFileSync(
   new URL("_headers", root),
   `/*
-  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'
+  Content-Security-Policy: default-src 'none'; script-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'
   Referrer-Policy: no-referrer
   X-Content-Type-Options: nosniff
   Permissions-Policy: camera=(), microphone=(), geolocation=()
@@ -49,6 +70,6 @@ for (const entry of readdirSync(root)) {
   if (!expected.has(entry)) throw Error("Unexpected file in public build");
 }
 for (const name of readdirSync(new URL("assets/", root))) {
-  if (!shell.includes("/assets/" + name))
+  if (!name.endsWith(".css") || !shell.includes("/assets/" + name))
     throw Error("Unexpected public asset");
 }

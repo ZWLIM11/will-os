@@ -1,5 +1,5 @@
 import { defineConfig } from "vite";
-export default defineConfig(({ mode }) => ({
+export default defineConfig(({ mode, isSsrBuild }) => ({
   publicDir: false,
   plugins:
     mode === "sanctuary"
@@ -38,7 +38,11 @@ export default defineConfig(({ mode }) => ({
   build: {
     outDir: "dist/" + mode,
     rolldownOptions: {
-      input: mode === "public" ? "public.html" : "index.html",
+      input: isSsrBuild
+        ? "src/public.tsx"
+        : mode === "public"
+          ? "public.html"
+          : "index.html",
     },
   },
 }));
