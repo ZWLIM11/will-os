@@ -1,4 +1,5 @@
 # WILL OS
+Current release on 14 December 2026 is dfca904. The Cloudflare site links to a separate local Command Center. Start with npm run codex:local in interactive PowerShell. Do not capture its pairing code or send test requests to the live provider. See PROGRESS.md for acceptance evidence.
 Run Codex only through the dedicated local companion. Keep real execution out of the hosted Worker, demo, normal Sanctuary and automated test suite. The two synthetic ChatGPT turns on 14 December were used. Do not repeat either Codex test script without new authorization. Never use a real project as a fixture or fall back to API billing. See docs/CODEX_INTEGRATION.md before changing provider behavior.
 The owner explicitly authorized the V2 release at 2500270 and then the tested local Codex handoff link on main. Earlier V2 release gates below describe development history. Keep each verification report on docs/public-release until the next approved release. See PROGRESS.md for live checks and next steps. Do not redeploy for documentation or repeat the Codex probe.
 

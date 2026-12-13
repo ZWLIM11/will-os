@@ -2,6 +2,8 @@
 
 ## Local Codex · 14 December 2026
 
+Cloudflare deployed main dfca904. Verified the public files, signed-out private routes, absent production runtime and local pairing boundary.
+
 Added a Windows launcher and a paired Command Center on codex.localhost. Each approved request uses installed Codex with ChatGPT sign-in and available usage checks. Supports reviewed source attachments, streamed responses, in-session follow-ups, cancellation, local copy and export. Tools and repository writes are denied. The hosted app provides a local link and setup instructions. The Worker has no runtime endpoint.
 
 ## V2 · 14 December 2026 · Cloudflare production
