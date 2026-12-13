@@ -82,3 +82,7 @@ src/identity.ts and public.tsx register eight public launch destinations, a proj
 ### 2.0.0-dev.3 · 13 December 2026
 
 Daily.tsx, Capture.tsx and Layout.tsx add Malaysia greeting, local agenda, spending, learning, renewals, project cards, daily counts, profile-specific ordering, opt-in unencrypted task/note tab draft and undo guarded against edits.
+
+### 2.0.0-dev.4 · 13 December 2026
+
+Added Finance annual and monthly reports, manual EPF entries and balance snapshots, career progression, recurring agenda transactions, workout trends, saved Studio pipelines, keyboard cells, exports, bookmarks, learning logs, scheduled flashcard reviews and ten body revisions per note. Journal already supports editable bilingual daily, weekly and monthly text/Markdown. Local imports remain values only.

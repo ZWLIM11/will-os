@@ -37,3 +37,5 @@ V2.1 — Keep server/sessions.mjs synchronous in the Durable Object. Session pol
 V2.2 — Public build remains script-free. Only reviewed lake art and the public-release screenshot enter the public asset list.
 
 V2.3 — Avoid storing expense, payroll, journal or credential drafts. Explicit task and note recovery is scoped to this browser tab.
+
+V2.4 — Maintain the typed additive snapshot schema in database/store.ts and validation.ts. Use integer sen. Recurring completion and note revisions must remain transactional. Spreadsheets stay in memory.

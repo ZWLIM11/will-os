@@ -3,6 +3,7 @@ import {
   save,
   remove,
   useRows,
+  sheet,
   type Row,
   type Kind,
   type Values,
@@ -182,6 +183,41 @@ export function Records({
       ) : (
         <>
           {summary?.(list)}
+          {kind !== "finance" && list.length > 0 && (
+            <details>
+              <summary>Export filtered {caption.toLowerCase()} records</summary>
+              <p>
+                Plaintext files may contain private data. Only the displayed
+                form columns are included.
+              </p>
+              <div className="row">
+                {["CSV", "XLSX"].map((format) => (
+                  <button
+                    key={format}
+                    onClick={() => {
+                      if (
+                        confirm(
+                          "Download the visible columns without encryption?",
+                        )
+                      )
+                        void sheet(
+                          [
+                            fields.map((f) => f[1]),
+                            ...list.map((r) =>
+                              fields.map((f) => r.v[f[0]] || ""),
+                            ),
+                          ],
+                          format,
+                          kind,
+                        ).catch(() => alert("Export failed."));
+                    }}
+                  >
+                    Download {format}
+                  </button>
+                ))}
+              </div>
+            </details>
+          )}
           <section>
             {!list.length && (
               <p>No matching records. Add an entry or adjust the filters.</p>

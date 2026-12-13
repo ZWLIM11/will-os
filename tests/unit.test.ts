@@ -264,3 +264,26 @@ it("invalidates prior tokens on sign-in, privilege change, device revocation and
   book.logout(latest.token);
   expect(book.find(latest.token)).toBeUndefined();
 });
+
+import { nextDue } from "../src/modules/tasks";
+import { pipeline } from "../src/modules/transform";
+it("clamps monthly tasks and supports leap days", () => {
+  expect(nextDue("2024-01-31", "Monthly")).toBe("2024-02-29");
+  expect(nextDue("2024-02-29", "Yearly")).toBe("2025-02-28");
+  expect(nextDue("2026-12-31", "Weekly")).toBe("2027-01-07");
+});
+it("applies typed steps without mutating source rows", () => {
+  const rows = [[" a "]];
+  expect(
+    pipeline(
+      rows,
+      [{ name: "Item", type: "Text", fallback: "", required: false }],
+      [
+        { op: "trim", index: 0 },
+        { op: "uppercase", index: 0 },
+      ],
+    ),
+  ).toEqual([["A"]]);
+  expect(rows[0][0]).toBe(" a ");
+  expect(() => pipeline(rows, [], [{ op: "uppercase", index: 2 }])).toThrow();
+});

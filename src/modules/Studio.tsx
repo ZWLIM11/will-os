@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { column, clean, valid, compare, type Column } from "./transform";
 import { sheet, useRows, save, remove } from "../database/store";
+import { Pipeline } from "./Pipeline";
 import { day } from "../app/prefs";
 type Matrix = string[][];
 type Book = { sheet: string; data: Matrix }[];
@@ -343,6 +344,12 @@ export default function Studio() {
       </section>
       <section>
         <h2>Review & clean</h2>
+        <Pipeline
+          key={JSON.stringify(cols)}
+          cols={cols}
+          rows={rows}
+          show={show}
+        />
         <div className="grid">
           <label>
             Match / duplicate key
@@ -449,6 +456,19 @@ export default function Studio() {
                         style={{ minWidth: 120 }}
                         aria-label={cols[j].name + " row " + (i + 1)}
                         value={s}
+                        onKeyDown={(e) => {
+                          if (e.key !== "Enter") return;
+                          const tr = e.currentTarget.closest("tr");
+                          const next = e.shiftKey
+                            ? tr?.previousElementSibling
+                            : tr?.nextElementSibling;
+                          const input = next?.querySelectorAll("input")[j];
+                          if (input) {
+                            e.preventDefault();
+                            input.focus();
+                            input.select();
+                          }
+                        }}
                         onChange={(e) => {
                           show(undefined);
                           update(

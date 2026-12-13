@@ -33,3 +33,34 @@ test("daily captures persist, recover opted-in drafts and support undo", async (
   await page.reload();
   await expect(page.getByText("RM 0.00")).toBeVisible();
 });
+
+test("recurrence creates one successor and note history restores an edit", async ({
+  page,
+}) => {
+  await page.goto("/app/life/calendar");
+  await page.getByText("Add task").click();
+  const form = page.locator("form[data-kind=agenda]");
+  await form.getByLabel("Title").fill("Synthetic weekly");
+  await form.getByLabel("Repeat").selectOption("Weekly");
+  await form.getByText("Save record").click();
+  await page.getByText("Complete", { exact: true }).click();
+  await expect(
+    page.getByRole("heading", { name: "Synthetic weekly" }),
+  ).toHaveCount(2);
+  await page.goto("/app/vault");
+  await page.getByText("Add note", { exact: true }).click();
+  const note = page.locator("form[data-kind=note]");
+  await note.getByLabel("Title").fill("Practice");
+  await note.getByLabel("Markdown").fill("Original text");
+  await note.getByText("Save record").click();
+  await page.getByText("Edit", { exact: true }).click();
+  await note.getByLabel("Markdown").fill("New text");
+  await note.getByText("Save record").click();
+  await page.getByText(/Revision history/).click();
+  page.once("dialog", (d) => d.accept());
+  await page.getByText("Restore text").click();
+  await page.reload();
+  await expect(
+    page.getByText("Original text", { exact: true }).first(),
+  ).toBeVisible();
+});

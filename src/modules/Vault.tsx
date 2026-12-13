@@ -17,7 +17,8 @@ function Preview({ body }: { body: string }) {
   );
 }
 export default function Vault() {
-  const notes = useRows("note");
+  const notes = useRows("note"),
+    history = useRows("revision");
   return (
     <>
       <section>
@@ -61,6 +62,33 @@ export default function Vault() {
               {r.v.folder} · {r.v.tags}
             </p>
             <Preview body={r.v.body} />
+            <details>
+              <summary>Revision history · last 10 text edits</summary>
+              {history
+                .filter((h) => h.v.source === r.id)
+                .map((h) => (
+                  <article key={h.id}>
+                    <p>{h.v.asof}</p>
+                    <Preview body={h.v.body} />
+                    <button
+                      onClick={() => {
+                        if (
+                          confirm(
+                            "Restore this body and keep a revision of the current text?",
+                          )
+                        )
+                          void save(
+                            "note",
+                            { ...r.v, body: h.v.body },
+                            r.id,
+                          ).catch(() => alert("Restore failed."));
+                      }}
+                    >
+                      Restore text
+                    </button>
+                  </article>
+                ))}
+            </details>
             {notes.map((n) =>
               n.v.body.includes("[[" + r.v.title + "]]") ? (
                 <a key={n.id} href={"#" + n.id}>
@@ -102,6 +130,26 @@ export default function Vault() {
           <details>
             <summary>Reveal answer</summary>
             <p>{r.v.answer}</p>
+            <p>Review {r.v.review || "today"}</p>
+            {[1, 3, 7, 14, 30].map((n) => (
+              <button
+                key={n}
+                onClick={() =>
+                  save(
+                    "card",
+                    {
+                      ...r.v,
+                      review: new Date(Date.parse(day()) + n * 86400000)
+                        .toISOString()
+                        .slice(0, 10),
+                    },
+                    r.id,
+                  )
+                }
+              >
+                In {n} days
+              </button>
+            ))}
             <button
               onClick={() =>
                 save(
@@ -116,6 +164,39 @@ export default function Vault() {
           </details>
         )}
       </Records>
+      <details>
+        <summary>Learning sessions</summary>
+        <Records
+          kind="learning"
+          caption="Learning session"
+          fields={[
+            title,
+            date,
+            ["minutes", "Minutes studied", "number", true],
+            tags,
+            ["notes", "Reflection", "area"],
+          ]}
+          validate={(v) =>
+            Number.isInteger(+v.minutes) && +v.minutes > 0 && +v.minutes <= 1440
+              ? ""
+              : "Use 1 to 1440 whole minutes."
+          }
+        />
+      </details>
+      <details>
+        <summary>Bookmarks</summary>
+        <Records
+          kind="bookmark"
+          caption="Bookmark"
+          fields={[title, date, ["link", "Secure URL", "url", true], tags]}
+        >
+          {({ v }) => (
+            <a href={v.link} target="_blank" rel="noopener noreferrer">
+              {v.link} ↗
+            </a>
+          )}
+        </Records>
+      </details>
       <Documents />
     </>
   );

@@ -36,6 +36,7 @@ export function CaptureTools() {
     [form, edit] = useState(blank),
     [msg, report] = useState(""),
     [busy, wait] = useState(false),
+    [visible, mount] = useState(false),
     [undo, remember] = useState<{ id: string; updated: string }>(),
     [recovery, recover] = useState(safeDraft);
   const masked = usePref("privacy", "true") === "true",
@@ -55,11 +56,14 @@ export function CaptureTools() {
       edit(blank());
       report("");
       remember(undefined);
-      dialog.current?.showModal();
+      mount(true);
     }
     window.addEventListener("will-capture", show);
     return () => window.removeEventListener("will-capture", show);
   }, []);
+  useEffect(() => {
+    if (visible) dialog.current?.showModal();
+  }, [visible]);
   function change(next: Draft) {
     edit(next);
     remember(undefined);
@@ -99,158 +103,165 @@ export function CaptureTools() {
         ref={dialog}
         aria-labelledby="capture-title"
         onClose={() => {
+          mount(false);
           edit(blank());
           report("");
           remember(undefined);
         }}
       >
-        <div className="between">
-          <h2 id="capture-title">Quick capture</h2>
-          <button onClick={() => dialog.current?.close()}>Close</button>
-        </div>
-        {recovery && drafts && (
-          <div className="row">
-            <button
-              onClick={() => {
-                edit(recovery.form);
-                choose(recovery.type);
-                report("");
-                remember(undefined);
+        {visible && (
+          <>
+            <div className="between">
+              <h2 id="capture-title">Quick capture</h2>
+              <button onClick={() => dialog.current?.close()}>Close</button>
+            </div>
+            {recovery && drafts && (
+              <div className="row">
+                <button
+                  onClick={() => {
+                    edit(recovery.form);
+                    choose(recovery.type);
+                    report("");
+                    remember(undefined);
+                  }}
+                >
+                  Recover {recovery.type.toLowerCase()} draft
+                </button>
+                <button onClick={clear}>Discard draft</button>
+              </div>
+            )}
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                if (busy) return;
+                if (!form.title.trim()) {
+                  report("Add a title.");
+                  return;
+                }
+                const v: Values = { title: form.title.trim(), date: form.date };
+                if (type === "Task")
+                  Object.assign(v, {
+                    type: "Task",
+                    status: "Open",
+                    priority: "Normal",
+                    notes: form.body,
+                  });
+                if (type === "Expense")
+                  Object.assign(v, {
+                    type: "Expense",
+                    category: form.body,
+                    amount: form.amount,
+                  });
+                if (type === "Journal") v.insight = form.body;
+                if (type === "Note") v.body = form.body;
+                wait(true);
+                try {
+                  const record = await save(captures[type], v);
+                  if (type === recovery?.type) clear();
+                  edit(blank());
+                  remember(record);
+                  report(type + " saved.");
+                } catch {
+                  report(
+                    "Could not save. Check date, amount, and available space.",
+                  );
+                } finally {
+                  wait(false);
+                }
               }}
             >
-              Recover {recovery.type.toLowerCase()} draft
-            </button>
-            <button onClick={clear}>Discard draft</button>
-          </div>
+              <label>
+                Capture type
+                <select
+                  value={type}
+                  onChange={(e) => {
+                    choose(e.target.value as Capture);
+                    edit(blank());
+                    remember(undefined);
+                    report("");
+                  }}
+                >
+                  {Object.keys(captures).map((k) => (
+                    <option key={k}>{k}</option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                {type === "Journal" ? "Completed work" : "Title"}
+                <input
+                  value={form.title}
+                  required
+                  autoComplete="off"
+                  maxLength={300}
+                  onChange={(e) => change({ ...form, title: e.target.value })}
+                />
+              </label>
+              <label>
+                {type === "Task" ? "Due date" : "Date"}
+                <input
+                  type="date"
+                  required
+                  value={form.date}
+                  onChange={(e) => change({ ...form, date: e.target.value })}
+                />
+              </label>
+              {type === "Expense" && (
+                <label>
+                  Amount (MYR)
+                  <input
+                    type="number"
+                    step="0.01"
+                    min="0.01"
+                    max="999999999.99"
+                    required
+                    value={form.amount}
+                    onChange={(e) =>
+                      change({ ...form, amount: e.target.value })
+                    }
+                  />
+                </label>
+              )}
+              <label>
+                {type === "Expense"
+                  ? "Category"
+                  : type === "Journal"
+                    ? "Insight"
+                    : "Details"}
+                <textarea
+                  value={form.body}
+                  autoComplete="off"
+                  maxLength={5000}
+                  onChange={(e) => change({ ...form, body: e.target.value })}
+                />
+              </label>
+              <button disabled={busy} className="primary">
+                Save {type.toLowerCase()}
+              </button>
+            </form>
+            <p role="status">{msg}</p>
+            {undo && (
+              <button
+                onClick={async () => {
+                  try {
+                    await undoCreate(undo);
+                    report("Save undone.");
+                    remember(undefined);
+                  } catch {
+                    report("Record changed. Review it in the app.");
+                  }
+                }}
+              >
+                Undo save
+              </button>
+            )}
+            <p>
+              {drafts
+                ? "This tab can recover the latest task or note."
+                : "Enable task and note drafts in Settings."}{" "}
+              Never enter passwords or confidential data.
+            </p>
+          </>
         )}
-        <form
-          onSubmit={async (e) => {
-            e.preventDefault();
-            if (busy) return;
-            if (!form.title.trim()) {
-              report("Add a title.");
-              return;
-            }
-            const v: Values = { title: form.title.trim(), date: form.date };
-            if (type === "Task")
-              Object.assign(v, {
-                type: "Task",
-                status: "Open",
-                priority: "Normal",
-                notes: form.body,
-              });
-            if (type === "Expense")
-              Object.assign(v, {
-                type: "Expense",
-                category: form.body,
-                amount: form.amount,
-              });
-            if (type === "Journal") v.insight = form.body;
-            if (type === "Note") v.body = form.body;
-            wait(true);
-            try {
-              const record = await save(captures[type], v);
-              if (type === recovery?.type) clear();
-              edit(blank());
-              remember(record);
-              report(type + " saved.");
-            } catch {
-              report(
-                "Could not save. Check date, amount, and available space.",
-              );
-            } finally {
-              wait(false);
-            }
-          }}
-        >
-          <label>
-            Capture type
-            <select
-              value={type}
-              onChange={(e) => {
-                choose(e.target.value as Capture);
-                edit(blank());
-                remember(undefined);
-                report("");
-              }}
-            >
-              {Object.keys(captures).map((k) => (
-                <option key={k}>{k}</option>
-              ))}
-            </select>
-          </label>
-          <label>
-            {type === "Journal" ? "Completed work" : "Title"}
-            <input
-              value={form.title}
-              required
-              autoComplete="off"
-              maxLength={300}
-              onChange={(e) => change({ ...form, title: e.target.value })}
-            />
-          </label>
-          <label>
-            {type === "Task" ? "Due date" : "Date"}
-            <input
-              type="date"
-              required
-              value={form.date}
-              onChange={(e) => change({ ...form, date: e.target.value })}
-            />
-          </label>
-          {type === "Expense" && (
-            <label>
-              Amount (MYR)
-              <input
-                type="number"
-                step="0.01"
-                min="0.01"
-                max="999999999.99"
-                required
-                value={form.amount}
-                onChange={(e) => change({ ...form, amount: e.target.value })}
-              />
-            </label>
-          )}
-          <label>
-            {type === "Expense"
-              ? "Category"
-              : type === "Journal"
-                ? "Insight"
-                : "Details"}
-            <textarea
-              value={form.body}
-              autoComplete="off"
-              maxLength={5000}
-              onChange={(e) => change({ ...form, body: e.target.value })}
-            />
-          </label>
-          <button disabled={busy} className="primary">
-            Save {type.toLowerCase()}
-          </button>
-        </form>
-        <p role="status">{msg}</p>
-        {undo && (
-          <button
-            onClick={async () => {
-              try {
-                await undoCreate(undo);
-                report("Save undone.");
-                remember(undefined);
-              } catch {
-                report("Record changed. Review it in the app.");
-              }
-            }}
-          >
-            Undo save
-          </button>
-        )}
-        <p>
-          {drafts
-            ? "This tab can recover the latest task or note."
-            : "Enable task and note drafts in Settings."}{" "}
-          Never enter passwords or confidential data.
-        </p>
       </dialog>
     </>
   );

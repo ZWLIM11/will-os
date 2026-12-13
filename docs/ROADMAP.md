@@ -129,7 +129,7 @@ Original 33/39 measures the six historical phases. Each row below requires worki
 | V2.1 | §§1,6,10 baseline, access, sessions, security, data protection | Local checks passed |
 | V2.2 | §2 launch registry, public collections and verified external references | Local checks passed |
 | V2.3 | §3 daily workspace, widgets, capture, privacy and recovery | Local checks passed |
-| V2.4 | §4 end-to-end domain workflows and exports | Pending |
+| V2.4 | §4 end-to-end domain workflows and exports | Local workflows tested |
 | V2.5 | §§5,7 search, commands, alerts, themes, accessibility and offline | Pending |
 | V2.6 | §11 Codex Level A, controlled runtime and threat model | Pending |
 | V2.7 | §§4,8 media, possessions, travel, creative, analytics and companion | Pending |

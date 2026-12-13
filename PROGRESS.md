@@ -2,7 +2,9 @@
 
 ## V2 · 13 December 2026 · feature/will-os-v2
 
-**Exact next action** — V2.4 implement recurrence, reports, knowledge history and reusable sheet transformations.
+**Exact next action** — V2.5 add keyboard command actions, alerts, profiles, recent apps, favorites and theme refinements.
+
+V2.4 · Added Finance annual and monthly reports, manual EPF entries and balance snapshots, career progression, recurring agenda transactions, workout trends, saved Studio pipelines, keyboard cells, exports, bookmarks, learning logs, scheduled flashcard reviews and ten body revisions per note. Journal already supports editable bilingual daily, weekly and monthly text/Markdown. Local imports remain values only. Checks 19 unit tests, 11 targeted browser cases across runs, lint, types, security, builds, dry runs and audit passed. Closed capture fields initially conflicted with labels and a hidden report cell duplicated the live balance. Mounted capture only on request and asserted the visible heading. No payroll estimates or external integrations enabled.
 
 V2.3 · Daily.tsx, Capture.tsx and Layout.tsx add Malaysia greeting, local agenda, spending, learning, renewals, project cards, daily counts, profile-specific ordering, opt-in unencrypted task/note tab draft and undo guarded against edits. Checks lint, types, 17 unit, security and builds passed. Corrected an axe heading-order issue and scoped search test after adding the month field. 9 updated browser tests and 2 private cases passed, both Wrangler dry runs and npm audit exited 0.
 

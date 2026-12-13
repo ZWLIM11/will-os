@@ -2,6 +2,9 @@ import Dexie, { type Table } from "dexie";
 import { useLiveQuery } from "dexie-react-hooks";
 import { z } from "zod";
 export const kinds = [
+  "workflow",
+  "bookmark",
+  "revision",
   "learning",
   "market",
   "conversation",
@@ -81,7 +84,29 @@ export async function save(
   id = crypto.randomUUID() as string,
 ) {
   const record = row.parse({ kind, v, id, updated: new Date().toISOString() });
-  await db.rows.put(record);
+  if (kind === "note") {
+    await db.transaction("rw", db.rows, async () => {
+      const previous = await db.rows.get(id);
+      if (previous?.kind === "note" && previous.v.body !== v.body) {
+        const revisions = (
+          await db.rows
+            .where({ kind: "revision" })
+            .filter((r) => r.v.source === id)
+            .toArray()
+        ).sort((a, b) => b.updated.localeCompare(a.updated));
+        if (revisions.length >= 10)
+          await db.rows.bulkDelete(revisions.slice(9).map((x) => x.id));
+        await save("revision", {
+          title: previous.v.title,
+          date: previous.v.date,
+          source: id,
+          body: previous.v.body,
+          asof: previous.updated,
+        });
+      }
+      await db.rows.put(record);
+    });
+  } else await db.rows.put(record);
   return record;
 }
 export async function undoCreate(record: Pick<Row, "id" | "updated">) {
@@ -93,7 +118,15 @@ export async function undoCreate(record: Pick<Row, "id" | "updated">) {
   });
 }
 export async function remove(r: Row) {
-  if (confirm("Delete this record permanently?")) await db.rows.delete(r.id);
+  if (confirm("Delete this record permanently?"))
+    await db.transaction("rw", db.rows, async () => {
+      if (r.kind === "note")
+        await db.rows
+          .where({ kind: "revision" })
+          .filter((x) => x.v.source === r.id)
+          .delete();
+      await db.rows.delete(r.id);
+    });
 }
 export async function replace(rows: Row[]) {
   await db.transaction("rw", db.rows, async () => {
@@ -170,5 +203,29 @@ export async function mergeRecords(
       ...additions,
       ...conflicts.filter((r) => approved.includes(r.id)),
     ]);
+  });
+}
+
+import { nextDue } from "../modules/tasks";
+export async function complete(task: Row) {
+  return db.transaction("rw", db.rows, async () => {
+    const current = await db.rows.get(task.id);
+    if (
+      !current ||
+      current.kind !== "agenda" ||
+      current.updated !== task.updated ||
+      current.v.status === "Done"
+    )
+      throw Error("Task changed");
+    const v = current.v;
+    if (v.repeat && v.repeat !== "None" && !v.successor) {
+      const next = await save("agenda", {
+        ...v,
+        date: nextDue(v.date, v.repeat),
+        status: "Open",
+      });
+      v.successor = next.id;
+    }
+    await save("agenda", { ...v, status: "Done" }, task.id);
   });
 }

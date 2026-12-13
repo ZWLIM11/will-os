@@ -32,8 +32,15 @@ export default function Career() {
               "Certification",
               "Milestone",
               "Application",
+              "Experience",
+              "Promotion",
+              "Achievement",
+              "Training",
+              "Reflection",
             ],
           ],
+          ["role", "Role / organisation"],
+          ["impact", "Résumé contribution", "area"],
           tags,
           [
             "level",
@@ -56,6 +63,28 @@ export default function Career() {
         summary={(rows) => (
           <section>
             <h2>Selected résumé</h2>
+            <details>
+              <summary>Career timeline &amp; skill matrix</summary>
+              {["Exploring", "Practising", "Independent", "Advanced"].map(
+                (level) => (
+                  <p key={level}>
+                    {level} ·{" "}
+                    {rows
+                      .filter((r) => r.v.level === level)
+                      .map((r) => r.v.title)
+                      .join(", ") || "No skills recorded"}
+                  </p>
+                ),
+              )}
+              {!hidden &&
+                rows
+                  .filter((r) => r.v.salary)
+                  .map((r) => (
+                    <p key={r.id}>
+                      {r.v.date} · RM {r.v.salary} per month
+                    </p>
+                  ))}
+            </details>
             <button
               onClick={() =>
                 write(
@@ -64,7 +93,9 @@ export default function Career() {
                     .map(
                       ({ v }) =>
                         "• " +
-                        [v.date, v.title, v.level, v.evidence].join(" · "),
+                        [v.date, v.title, v.role, v.impact, v.level, v.evidence]
+                          .filter(Boolean)
+                          .join(" · "),
                     )
                     .join("\n"),
                 )
@@ -103,7 +134,8 @@ export default function Career() {
               Include in résumé
             </label>
             <p>
-              {v.level} · {v.tags} · {v.next} · {v.notes}
+              {v.role} · {v.impact} · {v.level} · {v.tags} · {v.next} ·{" "}
+              {v.notes}
             </p>
             {/^https:\/\//i.test(v.evidence) && (
               <a href={v.evidence} target="_blank" rel="noreferrer">

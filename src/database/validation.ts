@@ -53,13 +53,52 @@ export function validRecord({ kind, v }: { kind: Kind; v: Values }) {
         "Asset",
         "Liability",
         "Subscription",
+        "Worth snapshot",
+        "EPF contribution",
       ].includes(v.type) &&
       Number(v.amount) > 0 &&
       ["amount", "fixed", "variable", "deductions", "saved"].every((k) =>
         monetary.test(v[k] || "0"),
       )
     );
-  if (kind === "agenda") return ["Done", "Open"].includes(v.status);
+  if (kind === "agenda")
+    return (
+      ["Done", "Open"].includes(v.status) &&
+      (!v.repeat ||
+        ["None", "Daily", "Weekly", "Monthly", "Yearly"].includes(v.repeat))
+    );
+  if (kind === "bookmark") {
+    try {
+      const url = new URL(v.link);
+      return url.protocol === "https:" && !url.password && !url.username;
+    } catch {
+      return false;
+    }
+  }
+  if (kind === "revision")
+    return z.uuid().safeParse(v.source).success && typeof v.body === "string";
+  if (kind === "workflow") {
+    try {
+      const steps = JSON.parse(v.steps);
+      return (
+        Array.isArray(steps) &&
+        steps.length > 0 &&
+        steps.length <= 12 &&
+        steps.every(
+          (s) =>
+            Number.isInteger(s.index) &&
+            s.index >= 0 &&
+            s.index < 40 &&
+            ["normalize", "uppercase", "lowercase", "trim", "fill"].includes(
+              s.op,
+            ),
+        )
+      );
+    } catch {
+      return false;
+    }
+  }
+  if (kind === "skill" && v.salary && !monetary.test(v.salary)) return false;
   if (kind === "template") {
     try {
       return template.safeParse(JSON.parse(v.schema)).success;

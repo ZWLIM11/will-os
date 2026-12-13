@@ -6,7 +6,7 @@ import { day, usePref, set } from "../app/prefs";
 import { capture, captures } from "./Capture";
 import { cash, rm, net } from "./Finance";
 import { useLayout } from "./Layout";
-import { complete } from "./tasks";
+import { complete } from "../database/store";
 const widgets = [
   "Agenda",
   "Spending",
@@ -292,7 +292,9 @@ export function Daily() {
           )
           .map((i) => (
             <section key={i} className={i === 0 || i === 5 ? "wide" : ""}>
-              <h2><small>{widgets[i]}</small></h2>
+              <h2>
+                <small>{widgets[i]}</small>
+              </h2>
               {cards[i]}
             </section>
           ))}

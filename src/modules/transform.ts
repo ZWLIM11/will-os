@@ -43,3 +43,39 @@ export function compare(a: string[][], b: string[][], key: number) {
     ),
   };
 }
+
+export type Step = {
+  op: "normalize" | "uppercase" | "lowercase" | "trim" | "fill";
+  index: number;
+};
+export function pipeline(rows: string[][], cols: Column[], steps: Step[]) {
+  if (
+    !Array.isArray(steps) ||
+    !steps.length ||
+    steps.length > 12 ||
+    steps.some(
+      (s) =>
+        !Number.isInteger(s.index) ||
+        !cols[s.index] ||
+        !["normalize", "uppercase", "lowercase", "trim", "fill"].includes(s.op),
+    )
+  )
+    throw Error("Choose matching columns");
+  return rows.map((row) => {
+    const out = [...row];
+    for (const { op, index } of steps) {
+      const v = out[index] || "";
+      out[index] =
+        op === "normalize"
+          ? clean(v, cols[index])
+          : op === "uppercase"
+            ? v.toUpperCase()
+            : op === "lowercase"
+              ? v.toLowerCase()
+              : op === "fill"
+                ? v || cols[index].fallback
+                : v.trim();
+    }
+    return out;
+  });
+}

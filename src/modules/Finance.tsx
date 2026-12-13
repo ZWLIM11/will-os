@@ -44,6 +44,8 @@ const fields: Field[] = [
       "Asset",
       "Liability",
       "Subscription",
+      "Worth snapshot",
+      "EPF contribution",
     ],
   ],
   ["category", "Category"],
@@ -99,6 +101,7 @@ export default function Finance() {
           }
           return (
             <section>
+              <Reports rows={rows} />
               <small>Filtered totals · {rows.length} entries</small>
               <div className="grid">
                 {Object.entries({
@@ -169,5 +172,85 @@ export default function Finance() {
         )}
       </Records>
     </>
+  );
+}
+
+export function Reports({ rows }: { rows: Row[] }) {
+  const periods = [
+    ...new Set(
+      rows.flatMap((r) => [r.v.date.slice(0, 4), r.v.date.slice(0, 7)]),
+    ),
+  ]
+    .sort()
+    .reverse();
+  const records = periods.map((period) => {
+    const group = rows.filter((r) => r.v.date.startsWith(period)),
+      t = cash(group);
+    return [
+      period,
+      rm(t.income),
+      rm(t.expenses),
+      rm(t.income - t.expenses),
+      rm(
+        group
+          .filter((r) => r.v.type === "EPF contribution")
+          .reduce((s, r) => s + sen(r.v.amount), 0),
+      ),
+    ];
+  });
+  const headers = ["Period", "Income", "Spending", "Balance", "EPF"];
+  return (
+    <details>
+      <summary>Annual and monthly reports</summary>
+      <p>
+        Filtered entries in MYR. EPF uses recorded contributions. To track net
+        worth, enter a total balance snapshot for each date. No statutory
+        projections.
+      </p>
+      <div style={{ overflowX: "auto" }}>
+        <table>
+          <caption>Cash flow and contribution history</caption>
+          <thead>
+            <tr>
+              {headers.map((k) => (
+                <th key={k}>{k}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {records.map((row) => (
+              <tr key={row[0]}>
+                {row.map((s, i) => (
+                  <td key={i}>{s}</td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <button
+        disabled={!rows.length}
+        onClick={() =>
+          sheet([headers, ...records], "CSV", "cash-flow").catch(() =>
+            alert("Export failed"),
+          )
+        }
+      >
+        Save report CSV
+      </button>
+      <h3>Net worth snapshots</h3>
+      {rows
+        .filter((r) => r.v.type === "Worth snapshot")
+        .map((r) => (
+          <p key={r.id}>
+            {r.v.date} · {rm(sen(r.v.amount) - sen(r.v.deductions))} ·{" "}
+            {r.v.title}
+          </p>
+        ))}
+      <p>
+        For each snapshot use Amount for total assets and Manual deductions for
+        outstanding liabilities.
+      </p>
+    </details>
   );
 }
