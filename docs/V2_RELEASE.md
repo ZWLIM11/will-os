@@ -1,5 +1,7 @@
 # WILL OS V2 · local release review · 14 December 2026
 
+**Production update, 14 December 2026.** The owner approved direct release of main 2500270. Cloudflare deployed it successfully. The local review and proposed release sequence below predate that decision. See [the release record](../PROGRESS.md) for the live checks and remaining validation. Do not redeploy this release.
+
 ## What to open
 
 Run `npm ci` with Node 24 in a fresh checkout. Run `npm run preview:v2` to view the local static home at [4176](http://127.0.0.1:4176/) and the synthetic demo at [4177](http://127.0.0.1:4177/app). The dedicated preview links those two loopback ports. These do not provide private authentication. Use `npm run sanctuary` for the separate local owner server on sanctuary.localhost:4175 with a local password. Confirm which profile and origin you are using before entering anything. Keep personal records out of development.

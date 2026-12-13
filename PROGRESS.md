@@ -1,8 +1,16 @@
 # WILL OS · 33/39 checklist items verified locally
 
-## V2 · 13 December 2026 · feature/will-os-v2
+## Production · 14 December 2026 · main 2500270
 
-**Exact next action** — V2.8 local checks finished 14 December 2026. Before any Cloudflare change, obtain separate approval for the preview destination. Then follow docs/V2_RELEASE.md step 1 on a disposable hostname and owner namespace. Do not merge to main, reset enrollment, send repository data to Codex or rerun the synthetic probe. Preserve the existing production Worker and Me-Myself. The production decision and physical-device checks remain open.
+The owner approved pushing main and deploying V2 to production on Cloudflare. GitHub main fast-forwarded from 2213947 to 2500270eac42f1bb05523734c203b07b894e19aa. This is the exact tested V2.8 commit. No separate hosted preview was created. The merge passed git diff --check and npm run security (114 files). Cloudflare Workers Builds reported success for that commit.
+
+After rollout, all five public pages and three assets returned 200 and matched the tested build byte for byte. The pages had CSP headers and no scripts. The login page offered password sign-in and the remember option without enrollment. Signed-out /app and /app/lab/codex redirected to /login with 303. The session API and compiled private entry returned 401. All five protected responses had no-store. No credentials, owner sessions or personal records were used in these checks. Me-Myself and the owner namespace were unchanged.
+
+**Exact next action** — The owner can sign in at https://will-os.limziwei2004.workers.dev/app using the existing password. Confirm the chosen session duration, logout and private navigation on a trusted device. Live signed-in behavior and physical device checks are pending. No password reset or new setup is needed. Continue future changes from main with this docs/public-release report included. Obtain new approval before further production changes, paid services or Codex runtime tests.
+
+## V2 development history · 13–14 December 2026 · feature/will-os-v2
+
+The following entries describe checks before the production decision above.
 
 V2.8 · 14 December · feature/will-os-v2. Added an opt-in separate preview, transactionally recorded subscription payments and rolled renewal dates, concurrent-change checks before data replacement, an elapsed-time guard against clock shifts and deferred workspace loading. See src/index.tsx, src/Workspace.tsx, src/app/{Boundary,Session,prefs}, src/database/store.ts, src/modules/{money,Finance,Backup}, server/local.mjs, tests and docs/V2_RELEASE.md.
 

@@ -1,4 +1,8 @@
-# WILL OS releases (local)
+# WILL OS releases
+
+## V2 · 14 December 2026 · Cloudflare production
+
+Released 2500270 from main with owner approval. The extended sessions, redesigned public launcher, private workflows and manual Codex Command Center are live. Existing sessions require sign-in again. Enrolled passwords remain valid. All five public routes and the signed-out private boundary passed production checks. See PROGRESS.md for remaining owner-only checks.
 
 ## Phase 1 · 0.1 · 2026-12-13
 
