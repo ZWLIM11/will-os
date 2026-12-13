@@ -10,7 +10,7 @@ export default function Settings() {
         <Choice
           name="theme"
           label="Theme"
-          options={["Dark", "Light", "System"]}
+          options={["Dark", "Obsidian", "Light", "Ivory", "Silver", "System"]}
         />
         <Choice
           name="zone"
@@ -33,8 +33,25 @@ export default function Settings() {
       </section>
       <section>
         <h2>Account & privacy</h2>
-        <Account /> Anyone with this browser profile may see local data. Ctrl /
-        ⌘ + K opens search.
+        <Account />
+        <p>
+          Anyone with this browser profile may see local data. Ctrl / ⌘ + K
+          opens search. Arrow keys move between results, Enter opens one and
+          Escape returns to the previous control. Privacy mode masks previews
+          and financial data. Records in opened apps remain readable. Visual
+          masking does not encrypt data.
+        </p>
+        <p>
+          Version 2.0 development · {navigator.onLine ? "Online" : "Offline"} ·
+          local IndexedDB. Google and Codex are disconnected by default.{" "}
+          <a
+            href="https://github.com/ZWLIM11/will-os/releases"
+            rel="noreferrer"
+            target="_blank"
+          >
+            Releases ↗
+          </a>
+        </p>
         <details>
           <summary>Release notes</summary>
           <pre>{changes}</pre>
@@ -42,7 +59,7 @@ export default function Settings() {
       </section>
       <Toggle
         name="searchRecords"
-        label="Include local notes, projects and tasks in search"
+        label="Include local notes, projects, journals and tasks in search"
       />
       <Layout />
       <Backup />

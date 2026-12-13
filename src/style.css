@@ -23,6 +23,7 @@ fieldset > * + * {
   color: var(--ink);
   font-variant-numeric: tabular-nums;
 }
+:root[data-theme="Ivory"],
 :root[data-theme="Light"] {
   color-scheme: light;
   --bg: #f0efe9;
@@ -610,4 +611,55 @@ summary {
   }
 }
 
-.daily h2{font:inherit;line-height:1;margin:0}
+.daily h2 {
+  font: inherit;
+  line-height: 1;
+  margin: 0;
+}
+
+:root[data-theme="Silver"] {
+  color-scheme: light;
+  --bg: #e7eaf0;
+  --panel: #f7f9fc;
+  --raised: #d7dfe9;
+  --ink: #111d2e;
+  --muted: #465468;
+  --line: #b9c4d3;
+  --focus: #174989;
+}
+.chip {
+  border: 1px solid var(--line);
+  border-radius: 30px;
+  padding: 9px 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+dialog nav button {
+  width: 100%;
+  justify-content: start;
+  margin-top: 6px;
+}
+.shell header {
+  flex-wrap: wrap;
+}
+.shell header button[aria-pressed="true"] {
+  background: var(--raised);
+  color: var(--ink);
+}
+@media (max-width: 480px) {
+  .shell header button {
+    padding: 7px;
+    gap: 4px;
+    font-size: 13px;
+  }
+  .shell header > a {
+    min-width: 32px;
+  }
+  .shell header svg {
+    width: 17px;
+  }
+  .shell header kbd {
+    display: none;
+  }
+}

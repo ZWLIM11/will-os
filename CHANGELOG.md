@@ -86,3 +86,7 @@ Daily.tsx, Capture.tsx and Layout.tsx add Malaysia greeting, local agenda, spend
 ### 2.0.0-dev.4 · 13 December 2026
 
 Added Finance annual and monthly reports, manual EPF entries and balance snapshots, career progression, recurring agenda transactions, workout trends, saved Studio pipelines, keyboard cells, exports, bookmarks, learning logs, scheduled flashcard reviews and ten body revisions per note. Journal already supports editable bilingual daily, weekly and monthly text/Markdown. Local imports remain values only.
+
+### 2.0.0-dev.5 · 13 December 2026
+
+Added Controls.tsx, keyboard commands and private search by type, favorites, recent apps, profile-specific navigation, Silver, Ivory and Obsidian, in-app reminders, read and dismiss preferences.

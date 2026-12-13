@@ -39,3 +39,5 @@ V2.2 — Public build remains script-free. Only reviewed lake art and the public
 V2.3 — Avoid storing expense, payroll, journal or credential drafts. Explicit task and note recovery is scoped to this browser tab.
 
 V2.4 — Maintain the typed additive snapshot schema in database/store.ts and validation.ts. Use integer sen. Recurring completion and note revisions must remain transactional. Spreadsheets stay in memory.
+
+V2.5 — Global search is opt-in, respects masking and excludes Codex. Never cache protected pages for offline use.

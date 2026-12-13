@@ -74,6 +74,7 @@ test("selective encrypted merge and private search", async ({
   await other.getByText("Confirm merge").click();
   await expect(other.getByText("Merged successfully")).toBeVisible();
   await other.getByLabel(/Include local notes/).check();
+  await other.getByLabel("Mask private previews").click();
   await other.keyboard.press("Control+k");
   await other
     .getByRole("textbox", { name: "Search", exact: true })

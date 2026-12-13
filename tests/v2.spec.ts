@@ -64,3 +64,27 @@ test("recurrence creates one successor and note history restores an edit", async
     page.getByText("Original text", { exact: true }).first(),
   ).toBeVisible();
 });
+
+test("palette, profile pins, alerts and silver theme", async ({ page }) => {
+  await page.goto("/app");
+  await expect(page.getByText("Welcome, Will.")).toBeVisible();
+  await page.keyboard.press("Control+k");
+  await page
+    .getByRole("textbox", { name: "Search", exact: true })
+    .fill("Add journal");
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Enter");
+  await expect(page.getByLabel("Capture type")).toHaveValue("Journal");
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: /Notifications/ }).click();
+  await page.getByText("Mark read").first().click();
+  await page.getByText("Dismiss", { exact: true }).first().click();
+  await expect(page.getByText("All caught up.")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.goto("/app/settings");
+  await page.getByLabel("Theme").selectOption("Silver");
+  await page.getByLabel("Pin app", { exact: true }).click();
+  await page.goto("/app");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "Silver");
+  await expect(page.locator(".chip").first()).toContainText("Settings");
+});

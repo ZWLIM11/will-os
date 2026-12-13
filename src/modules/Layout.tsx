@@ -14,10 +14,12 @@ export function useLayout() {
         ? "data-studio,journal,career,vault"
         : "finance,calendar,vault,projects";
   const ids = usePref(key, defaults).split(",").filter(Boolean);
-  const hidden = usePref("hidden").split(",");
+  const hiddenKey = profile === "Personal" ? "hidden" : "hidden." + profile;
+  const hidden = usePref(hiddenKey).split(",");
   return {
     ids,
     hidden,
+    hiddenKey,
     profile,
     save: (v: string[]) => set(key, v.join(",")),
     reset: () => set(key, defaults),
@@ -74,7 +76,7 @@ function Offline() {
   );
 }
 export function Layout() {
-  const { ids, hidden, save, reset } = useLayout();
+  const { ids, hidden, hiddenKey, save, reset } = useLayout();
   return (
     <>
       <section>
@@ -133,7 +135,7 @@ export function Layout() {
                 checked={!hidden.includes(a.id)}
                 onChange={() =>
                   set(
-                    "hidden",
+                    hiddenKey,
                     (hidden.includes(a.id)
                       ? hidden.filter((k) => k !== a.id)
                       : [...hidden, a.id]

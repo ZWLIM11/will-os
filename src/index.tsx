@@ -21,7 +21,7 @@ import {
 import { apps, phase, type Entry } from "./app/registry";
 import { identity } from "./identity";
 import { Landscape } from "./components/Landscape";
-import { usePref } from "./app/prefs";
+import { set, usePref } from "./app/prefs";
 import "./style.css";
 import { OwnerButton, OwnerSession, privateBuild } from "./app/Session";
 import Finance from "./modules/Finance";
@@ -79,7 +79,8 @@ function Cards({ list }: { list: Entry[] }) {
   );
 }
 import { Daily } from "./modules/Daily";
-import { CaptureTools } from "./modules/Capture";
+import { Shortcuts, Pin, Alerts } from "./modules/Controls";
+import { capture, captures, CaptureTools } from "./modules/Capture";
 import { useLayout } from "./modules/Layout";
 function Overview() {
   const { ids, hidden } = useLayout();
@@ -87,6 +88,7 @@ function Overview() {
   return (
     <>
       <Daily />
+      <Shortcuts hidden={hidden} />
       {!focus && (
         <section className="hero">
           <Landscape />
@@ -190,34 +192,51 @@ function Clock() {
   );
 }
 import { usePermitted } from "./database/scope";
+
 function LocalResults({ query, hidden }: { query: string; hidden: string[] }) {
-  const rows = usePermitted(["note", "project", "agenda"]);
+  const rows = usePermitted(["note", "project", "agenda", "journal"]);
+  const [type, filter] = useState("All");
   const results = rows
-    .filter((r) =>
-      Object.values(r.v).join(" ").toLowerCase().includes(query.toLowerCase()),
-    )
+    .flatMap((r) => {
+      const key = (
+          {
+            note: "vault",
+            project: "projects",
+            agenda: "calendar",
+            journal: "journal",
+          } as Record<string, string>
+        )[r.kind],
+        app = apps.find((a) => a.id === key);
+      if (
+        !app ||
+        hidden.includes(key) ||
+        hidden.includes(app.group || "-") ||
+        (type !== "All" && r.kind !== type)
+      )
+        return [];
+      const text = Object.values(r.v).join(" "),
+        i = text.toLowerCase().indexOf(query.toLowerCase());
+      return i === -1
+        ? []
+        : [
+            <Link key={r.id} to={app.route + "#" + r.id}>
+              {app.label} · {r.v.title} ·{" "}
+              {text.slice(Math.max(0, i - 15), i + 55)}
+            </Link>,
+          ];
+    })
     .slice(0, 12);
   return (
     <>
-      {results.map((r) => {
-        const app = apps.find(
-          (a) =>
-            a.id ===
-            (
-              {
-                note: "vault",
-                project: "projects",
-                agenda: "calendar",
-              } as Record<string, string>
-            )[r.kind],
-        );
-        return app && !hidden.includes(app.id) ? (
-          <Link key={r.id} to={app.route + "#" + r.id}>
-            {app.label} · {r.v.title}
-          </Link>
-        ) : null;
-      })}
-      {!results.length && <p>No matching records</p>}
+      <label>
+        Record type
+        <select value={type} onChange={(e) => filter(e.target.value)}>
+          {["All", "note", "agenda", "journal", "project"].map((k) => (
+            <option key={k}>{k}</option>
+          ))}
+        </select>
+      </label>
+      {results.length ? results : <p>No matching records</p>}
     </>
   );
 }
@@ -242,7 +261,9 @@ function Shell() {
     drawer = useRef<HTMLDialogElement>(null);
   const [q, query] = useState(""),
     [online, connection] = useState(navigator.onLine);
+  const [searching, display] = useState(false);
   const open = () => {
+    display(true);
     query("");
     search.current?.showModal();
   };
@@ -254,6 +275,8 @@ function Shell() {
     const key = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
+        if (document.querySelector("dialog[open]") && !drawer.current?.open)
+          return;
         drawer.current?.close();
         open();
       }
@@ -284,7 +307,9 @@ function Shell() {
       <div className="logo">WILL.</div>
       <small>THE SANCTUARY</small>
       {apps
-        .filter((a) => !hidden.includes(a.id))
+        .filter(
+          (a) => !hidden.includes(a.id) && !hidden.includes(a.group || "-"),
+        )
         .map((a) =>
           a.group && ![app?.id, app?.group].includes(a.group) ? null : (
             <div key={a.id}>
@@ -303,9 +328,57 @@ function Shell() {
         )}
     </nav>
   );
+
+  const masked = usePref("privacy", "true") === "true";
+  const commands = [
+    ...(Object.keys(captures) as (keyof typeof captures)[]).map((type) => ({
+      name: "Add " + type.toLowerCase(),
+      run: () => capture(type),
+    })),
+    { name: "Toggle privacy", run: () => set("privacy", String(!masked)) },
+    {
+      name: "Launch games on Me-Myself",
+      run: () =>
+        window.open(
+          identity.url + "#playground",
+          "_blank",
+          "noopener,noreferrer",
+        ),
+    },
+  ].filter((c) => c.name.toLowerCase().includes(q.toLowerCase()));
+  function navigateResults(e: React.KeyboardEvent<HTMLDialogElement>) {
+    if (
+      !["ArrowUp", "ArrowDown", "Enter"].includes(e.key) ||
+      e.target instanceof HTMLSelectElement
+    )
+      return;
+    const items = Array.from(
+      e.currentTarget.querySelectorAll<HTMLElement>("nav a,nav button"),
+    );
+    if (!items.length) return;
+    if (e.key === "Enter") {
+      if (e.target instanceof HTMLInputElement) {
+        e.preventDefault();
+        items[0].click();
+      }
+      return;
+    }
+    e.preventDefault();
+    const index = items.indexOf(e.target as HTMLElement);
+    items[
+      index < 0
+        ? e.key === "ArrowDown"
+          ? 0
+          : items.length - 1
+        : (index + (e.key === "ArrowDown" ? 1 : -1) + items.length) %
+          items.length
+    ].focus();
+  }
   const hits = apps.filter(
     (a) =>
-      !hidden.includes(a.id) && a.label.toLowerCase().includes(q.toLowerCase()),
+      !hidden.includes(a.id) &&
+      !hidden.includes(a.group || "-") &&
+      a.label.toLowerCase().includes(q.toLowerCase()),
   );
   return (
     <>
@@ -321,8 +394,12 @@ function Shell() {
       </dialog>
       <dialog
         ref={search}
-        onClose={() => query("")}
+        onClose={() => {
+          display(false);
+          query("");
+        }}
         aria-label="Search workspace"
+        onKeyDown={navigateResults}
       >
         <div className="row">
           <input
@@ -331,10 +408,6 @@ function Shell() {
             placeholder={records ? "Find an app or record…" : "Find an app…"}
             value={q}
             onChange={(e) => query(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter")
-                search.current?.querySelector("a")?.click();
-            }}
           />
           <button
             aria-label="Close search"
@@ -353,11 +426,26 @@ function Shell() {
           {"me-myself".includes(q.toLowerCase()) ? (
             <External />
           ) : !hits.length ? (
-            records ? null : (
+            records || commands.length ? null : (
               "No results"
             )
           ) : null}
-          {records && q.trim() && (
+          {searching &&
+            commands.map((c) => (
+              <button
+                key={c.name}
+                onClick={() => {
+                  search.current?.close();
+                  c.run();
+                }}
+              >
+                {c.name}
+              </button>
+            ))}
+          {records && masked && q.trim() && (
+            <p>Private results hidden by privacy mode.</p>
+          )}
+          {records && !masked && q.trim() && (
             <LocalResults query={q.trim()} hidden={hidden} />
           )}
         </nav>
@@ -377,6 +465,7 @@ function Shell() {
           <span className="grow" />
           <Clock />
           <CaptureTools />
+          <Alerts />
           <OwnerButton />
           <Link to="/app/settings" aria-label="Preferences">
             <Gear />
@@ -384,7 +473,10 @@ function Shell() {
         </header>
         <main id="main">
           <div className="between">
-            <small>THE SANCTUARY &nbsp; / &nbsp; {app?.label}</small>
+            <div className="row">
+              <small>THE SANCTUARY &nbsp; / &nbsp; {app?.label}</small>
+              <Pin app={app} />
+            </div>
             <small>
               {online
                 ? privateBuild

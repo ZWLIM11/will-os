@@ -2,7 +2,9 @@
 
 ## V2 · 13 December 2026 · feature/will-os-v2
 
-**Exact next action** — V2.5 add keyboard command actions, alerts, profiles, recent apps, favorites and theme refinements.
+**Exact next action** — V2.6 wire Codex Level A and verify a single read-only disposable repository test under approved ChatGPT access.
+
+V2.5 · Added Controls.tsx, keyboard commands and private search by type, favorites, recent apps, profile-specific navigation, Silver, Ivory and Obsidian, in-app reminders, read and dismiss preferences. Checks types, lint, 19 unit, builds and security passed. Fixed inactive panel selectors and a startup timing assertion, then 13 browser tests passed with both dry runs and audit. Earlier routes and private tests also passed.
 
 V2.4 · Added Finance annual and monthly reports, manual EPF entries and balance snapshots, career progression, recurring agenda transactions, workout trends, saved Studio pipelines, keyboard cells, exports, bookmarks, learning logs, scheduled flashcard reviews and ten body revisions per note. Journal already supports editable bilingual daily, weekly and monthly text/Markdown. Local imports remain values only. Checks 19 unit tests, 11 targeted browser cases across runs, lint, types, security, builds, dry runs and audit passed. Closed capture fields initially conflicted with labels and a hidden report cell duplicated the live balance. Mounted capture only on request and asserted the visible heading. No payroll estimates or external integrations enabled.
 

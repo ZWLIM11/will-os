@@ -1,0 +1,231 @@
+import { useState, useEffect, useRef } from "react";
+import { Link } from "react-router-dom";
+import { Bell, Star } from "lucide-react";
+import { apps, type Entry } from "../app/registry";
+import { pref, day, set, usePref } from "../app/prefs";
+import { useRows } from "../database/store";
+import { Toggle } from "../components/UI";
+function list(key: string) {
+  return pref(key).split(",").filter(Boolean);
+}
+function toggle(key: string, value: string) {
+  const items = list(key);
+  set(
+    key,
+    (items.includes(value)
+      ? items.filter((item) => item !== value)
+      : [value, ...items]
+    )
+      .slice(0, 100)
+      .join(","),
+  );
+}
+export function Shortcuts({ hidden }: { hidden: string[] }) {
+  const profile = usePref("profile", "Personal"),
+    recent = usePref("recent." + profile),
+    pinned = usePref("pinned." + profile);
+  function links(ids: string) {
+    return ids.split(",").flatMap((id) => {
+      const app = apps.find((a) => a.id === id);
+      return !app || hidden.includes(id) || hidden.includes(app.group || "-")
+        ? []
+        : [
+            <Link className="chip" key={id} to={app.route}>
+              <app.icon />
+              {app.label}
+            </Link>,
+          ];
+    });
+  }
+  return (
+    <section>
+      <div className="between">
+        <h2>Favorites</h2>
+        <small>{profile}</small>
+      </div>
+      <div className="row">
+        {links(pinned).length
+          ? links(pinned)
+          : "Select the star in any app to pin it here."}
+      </div>
+      {recent && (
+        <>
+          <div className="between">
+            <h3>Recent apps</h3>
+            <button onClick={() => set("recent." + profile, "")}>
+              Clear history
+            </button>
+          </div>
+          <div className="row">{links(recent)}</div>
+        </>
+      )}
+    </section>
+  );
+}
+export function Pin({ app }: { app?: Entry }) {
+  const profile = usePref("profile", "Personal"),
+    key = "pinned." + profile,
+    selected = usePref(key)
+      .split(",")
+      .includes(app?.id || "-");
+  useEffect(() => {
+    if (!app || app.id === "home") return;
+    const k = "recent." + profile;
+    set(
+      k,
+      [app.id, ...list(k).filter((id) => id !== app.id)].slice(0, 6).join(","),
+    );
+  }, [app, profile]);
+  return app && app.id !== "home" ? (
+    <button
+      aria-label={selected ? "Unpin app" : "Pin app"}
+      aria-pressed={selected}
+      onClick={() => toggle(key, app.id)}
+    >
+      <Star fill={selected ? "currentColor" : "none"} />
+    </button>
+  ) : null;
+}
+export function Alerts() {
+  const [visible, mount] = useState(false);
+  const dialog = useRef<HTMLDialogElement>(null),
+    rows = useRows(["agenda", "finance", "inventory", "codexTask"]);
+  const masked = usePref("privacy", "true") === "true",
+    read = usePref("read").split(","),
+    dismissed = usePref("dismiss").split(","),
+    backup = usePref("backup");
+  const tasks = usePref("taskAlerts", "true") === "true",
+    renewals = usePref("billAlerts", "true") === "true",
+    storage = usePref("backupAlerts", "true") === "true",
+    codex = usePref("codexAlerts", "true") === "true";
+  const [now, tick] = useState(Date.now);
+  useEffect(() => {
+    const t = setInterval(() => tick(Date.now()), 60000);
+    return () => clearInterval(t);
+  }, []);
+  const until = day(new Date(now + 7 * 86400000));
+  const alerts = rows.flatMap(({ kind, id, v, updated }) => {
+    const key = id + updated;
+    if (
+      kind === "codexTask" &&
+      codex &&
+      ["Awaiting approval", "Blocked", "Failed", "Interrupted"].includes(
+        v.status,
+      )
+    )
+      return [
+        {
+          key,
+          title: "Manual Codex update · " + v.status,
+          route: "/app/lab/codex",
+        },
+      ];
+    const due = kind === "inventory" ? v.warranty : v.date;
+    if (!due || due > until) return [];
+    const type =
+      kind === "agenda" && tasks && v.status !== "Done"
+        ? v.type || "Task"
+        : kind === "finance" && renewals && v.type === "Subscription"
+          ? "Renewal"
+          : kind === "inventory" && renewals
+            ? "Warranty"
+            : "";
+    if (!type) return [];
+    return [
+      {
+        key,
+        title: type + " · " + due + (masked ? "" : " · " + v.title),
+        route:
+          (kind === "agenda"
+            ? "/app/life/calendar"
+            : kind === "finance"
+              ? "/app/life/finance"
+              : "/app/life/planner") +
+          "#" +
+          id,
+      },
+    ];
+  });
+  if (storage && (!backup || now - Date.parse(backup) > 30 * 86400000))
+    alerts.push({
+      key: "backup" + backup,
+      title: backup
+        ? "Last backup is over 30 days old"
+        : "No encrypted backup recorded",
+      route: "/app/settings",
+    });
+  if (!navigator.onLine)
+    alerts.push({
+      key: "offline" + day(),
+      title: "Network unavailable. External tools are offline.",
+      route: "/app/settings",
+    });
+  const active = alerts.filter((a) => !dismissed.includes(a.key)),
+    count = active.filter((a) => !read.includes(a.key)).length;
+  return (
+    <>
+      <button
+        title="Notifications"
+        aria-label={"Notifications · " + count + " unread"}
+        onClick={() => {
+          mount(true);
+          dialog.current?.showModal();
+        }}
+      >
+        <Bell />
+        {count || ""}
+      </button>
+      <dialog
+        aria-label="Notifications"
+        ref={dialog}
+        onClose={() => mount(false)}
+      >
+        {visible && (
+          <>
+            <div className="between">
+              <h2>Notifications</h2>
+              <button onClick={() => dialog.current?.close()}>Close</button>
+            </div>
+            <p>Overdue and next seven days · checks run while open</p>
+            {!active.length && <p>All caught up.</p>}
+            {active.map((a) => (
+              <article key={a.key}>
+                <Link
+                  to={a.route}
+                  onClick={() => {
+                    if (!read.includes(a.key)) toggle("read", a.key);
+                    dialog.current?.close();
+                  }}
+                >
+                  {a.title}
+                </Link>
+                <div className="row">
+                  <button onClick={() => toggle("read", a.key)}>
+                    {read.includes(a.key) ? "Mark unread" : "Mark read"}
+                  </button>
+                  <button onClick={() => toggle("dismiss", a.key)}>
+                    Dismiss
+                  </button>
+                </div>
+              </article>
+            ))}
+            <details>
+              <summary>Notification preferences</summary>
+              {[
+                ["taskAlerts", "Tasks and deadlines"],
+                ["billAlerts", "Renewals and warranties"],
+                ["backupAlerts", "Backup warnings"],
+                ["codexAlerts", "Manual Codex status"],
+              ].map(([key, label]) => (
+                <Toggle key={key} name={key} label={label} initial />
+              ))}
+              <button onClick={() => set("dismiss", "")}>
+                Restore dismissed
+              </button>
+            </details>
+          </>
+        )}
+      </dialog>
+    </>
+  );
+}

@@ -2,6 +2,8 @@ import Dexie, { type Table } from "dexie";
 import { useLiveQuery } from "dexie-react-hooks";
 import { z } from "zod";
 export const kinds = [
+  "codexTask",
+  "inventory",
   "workflow",
   "bookmark",
   "revision",
