@@ -1,8 +1,11 @@
 # WILL OS · 33/39 checklist items verified locally
 
-**Exact next action** — Check Workers Builds for the connected-site main revision. Verify the five public pages, /app redirect, /login setup form, signed-out asset and session denial on the real hostname without activating the account. Only the owner should run Activate-Sanctuary.cmd locally, enroll and try real sign-in and sign-out. Use synthetic records until trusted-device review.
+**Exact next action** — The connected site is live. The owner should open Activate-Sanctuary.cmd in the original local checkout and use its one-time code at https://will-os.limziwei2004.workers.dev/app to set a password. Then verify logout and password sign-in from a trusted profile. Do not enroll or consume this code from automation. Use synthetic records until remaining privacy and device checks pass.
 
 Owner authorized all six sequential development phases, the public release and the connected Cloudflare site on 13 Dec 2026. Base b846635. See docs/ROADMAP.md for every unchecked item and limitations below. Live owner enrollment, external integrations and sensitive data acceptance remain open. Do not repeat finished phases.
+
+## Cloudflare production verification · 13 Dec 2026
+Cloudflare Workers Builds succeeded for GitHub main 9e3a7db. All five script-free public pages returned HTTP 200, correct titles, navigation, headers and the expected stylesheet. Tested live at widths 360, 390, 768, 1024 and 1440. Three unauthenticated private deep links redirected to /login. The lock opened the first-use form. The private JavaScript file and session API returned 401. Public copies, demo API, service worker and unknown links returned 404. No activation request, owner password or real data used. Real sign-in remains owner-only. Store this report on docs/public-release until the next authorized main release to avoid a redundant deployment.
 
 ## Connected site · 13 Dec 2026
 - Kept the private dashboard and 20 registered routes from the local version. Added a signed, one-time owner activation and password sign-in at the same hostname. The root Worker routes /app, /app/assets, /login, /auth/logout and /api/session. Only the public verification key is committed. The local proof is protected by Windows and ignored by Git. It matched the deployment verification key offline.

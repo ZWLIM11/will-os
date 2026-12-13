@@ -115,3 +115,5 @@ The public Worker for be5bae4 passed live route and isolation checks recorded in
 
 ### Connected site · 2026-12-13
 Owner approved deployment of the same-site password option. All 20 protected app routes passed local Cloudflare tests. Real owner activation and live authenticated acceptance are distinct from these synthetic checks. Leave the six pending gates open.
+
+Connected production release 9e3a7db verified for public and unauthenticated visitors. Owner enrollment, real authenticated login/logout and device acceptance remain open.

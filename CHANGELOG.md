@@ -58,3 +58,6 @@ Limitations — No external AI or cloud sync. File-based merge only. No credenti
 - Rebuilt the public identity as five static, script-free pages with a moonlit landscape, illustrated navigation, active page cues and a Sanctuary entrance. Preserved Me-Myself and the local dashboard.
 - Added server-side owner setup, password verification, rate limiting, 30-minute revocable sessions and private file protection on the existing Worker. The one-time activation proof stays with the original Windows account. No public signup, browser record sync or private static directory.
 - Added isolated Cloudflare runtime acceptance, responsive and accessibility tests. See PROGRESS.md and docs/SANCTUARY.md for checks and setup.
+
+### Release verification
+Cloudflare deployed main 9e3a7db to the existing will-os hostname. Verified five live public pages, responsive widths, static security headers, direct login redirects and denied private files and session API. First sign-in reserved for the owner.
