@@ -1,8 +1,13 @@
 # WILL OS · 33/39 checklist items verified locally
 
-**Exact next action** — The connected site is live. The owner should open Activate-Sanctuary.cmd in the original local checkout and use its one-time code at https://will-os.limziwei2004.workers.dev/app to set a password. Then verify logout and password sign-in from a trusted profile. Do not enroll or consume this code from automation. Use synthetic records until remaining privacy and device checks pass.
+**Exact next action** — Verify Cloudflare deployed the approved sign-in fix to will-os, check signed-out GET /login for the first-use form and confirm /app and /api/session remain protected. Only the owner should retry the original activation code and choose a password. Never enroll from automation or log a user-supplied proof.
 
 Owner authorized all six sequential development phases, the public release and the connected Cloudflare site on 13 Dec 2026. Base b846635. See docs/ROADMAP.md for every unchecked item and limitations below. Live owner enrollment, external integrations and sensitive data acceptance remain open. Do not repeat finished phases.
+
+## Owner activation repair · 13 Dec 2026
+- The owner saw a generic 503 after submitting setup on 9e3a7db. A signed-out check still showed enrollment and all required bindings were present. The original handler discarded exception details. A native password hashing limit is suspected, not confirmed.
+- Replaced native PBKDF2 with pinned @noble/hashes on the server, preserving SHA-256, 600,000 iterations, salt representation and the verifier length. Added a one-time synthetic known-answer check on the first unregistered login page request. Runtime errors now return a retry message instead of claiming configuration is missing. No key rotation, account reset or migration.
+- Lint, strict types, security scans, builds, 15 unit tests and 27 browser cases passed. Includes Unicode verifier compatibility, setup retries after mismatch, synthetic owner enrollment, session denial, logout and all private routes. Actual owner login and live logout are still pending. Check the six remaining acceptance items separately.
 
 ## Cloudflare production verification · 13 Dec 2026
 Cloudflare Workers Builds succeeded for GitHub main 9e3a7db. All five script-free public pages returned HTTP 200, correct titles, navigation, headers and the expected stylesheet. Tested live at widths 360, 390, 768, 1024 and 1440. Three unauthenticated private deep links redirected to /login. The lock opened the first-use form. The private JavaScript file and session API returned 401. Public copies, demo API, service worker and unknown links returned 404. No activation request, owner password or real data used. Real sign-in remains owner-only. Store this report on docs/public-release until the next authorized main release to avoid a redundant deployment.

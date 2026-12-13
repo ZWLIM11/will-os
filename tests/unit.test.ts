@@ -205,3 +205,15 @@ it("requests a single calendar scope and verifies provider responses", async () 
   expect(await consent.authorize(scope)).toBe("mock");
   await consent.revoke("mock");
 });
+
+import { pbkdf2Sync, randomBytes } from "node:crypto";
+import { derive, verifyPasswordRuntime } from "../server/password.mjs";
+it("matches the previous 600,000-round verifier for non-ASCII phrases and hex salts", () => {
+  const phrase = "山と海-" + randomBytes(26).toString("hex");
+  const salt = randomBytes(24).toString("hex");
+  const expected = pbkdf2Sync(phrase, salt, 600_000, 32, "sha256").toString(
+    "hex",
+  );
+  expect(derive(phrase, salt)).toBe(expected);
+  expect(verifyPasswordRuntime).not.toThrow();
+}, 15000);

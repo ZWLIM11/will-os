@@ -78,6 +78,15 @@ test("combined site protects setup, private files and owner sessions in local wo
         })
       ).status(),
     ).toBe(401);
+    const mismatch = await post({
+      proof,
+      passphrase: phrase,
+      repeat: phrase + "x",
+    });
+    expect(mismatch.status()).toBe(400);
+    expect((await request.get(origin + "/api/session")).status()).toBe(401);
+    await page.reload();
+    await expect(page.getByLabel("One-time setup code")).toBeVisible();
     await page.getByLabel("One-time setup code").fill(proof);
     await page.getByLabel("Choose a password").fill(phrase);
     await page.getByLabel("Repeat password").fill(phrase);

@@ -46,3 +46,6 @@ The following configuration is for a future, separately approved private preview
 5. If any check fails, disable the new Worker route and investigate before re-enabling. Keep Access enforcement in place. Do not test with personal records.
 
 Local Node passphrases are never sent to Cloudflare. Hosted authentication uses [Access JWT validation](https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/authorization-cookie/validating-json/) and no password fallback. `tests/private.spec.ts` exercises both the local server and the compiled Worker with ephemeral keys and synthetic identities. This does not verify a real identity provider or deployed policy.
+
+## Retrying initial setup
+Open /login directly after a temporary failure. If the setup form is still present, use the same code and choose your password. If only the password field appears, the account is already enrolled. Never send the code or password to support. The first unregistered form request checks the full PBKDF2 work factor using public test data and caches only a version marker. The implementation keeps the previous verifier format and avoids reliance on the native [Workers PBKDF2 iteration limit](https://github.com/cloudflare/workerd/issues/1346).

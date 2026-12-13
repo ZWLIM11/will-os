@@ -3,25 +3,34 @@ import { Buffer } from "node:buffer";
 import {
   createHash,
   createPublicKey,
-  pbkdf2Sync,
   randomBytes,
   timingSafeEqual,
   verify,
 } from "node:crypto";
 import { files, login } from "../dist/connected/files.mjs";
 import { secure, blocked, servePrivate } from "./private.mjs";
+import { derive, verifyPasswordRuntime } from "./password.mjs";
 
 const lifetime = 30 * 60 * 1000;
 const cookie = "__Host-will-owner";
 const digest = (value) => createHash("sha256").update(value).digest("hex");
 const matches = (a, b) =>
   timingSafeEqual(Buffer.from(a, "hex"), Buffer.from(b, "hex"));
-const derive = (phrase, salt) =>
-  pbkdf2Sync(phrase, salt, 600000, 32, "sha256").toString("hex");
 
 // A single owner's login attempts, cookie revocation and enrollment are serialized.
 // Never store the password, activation proof, raw session token or workspace data.
 export class OwnerAccount extends DurableObject {
+  // Do not run the expensive test on every public login request or cold start.
+  enrollmentStatus() {
+    const store = this.ctx.storage.kv;
+    if (store.get("credential")) return true;
+    if (store.get("setupCheck") !== "pbkdf2-js-v1") {
+      activationKey(this.env.ACTIVATION_PUBLIC_KEY);
+      verifyPasswordRuntime();
+      store.put("setupCheck", "pbkdf2-js-v1");
+    }
+    return false;
+  }
   stateFor(id) {
     const store = this.ctx.storage.kv;
     const session = store.get("session");
@@ -53,10 +62,7 @@ export class OwnerAccount extends DurableObject {
     if (!credential) {
       if (phrase !== repeat) return { error: 400 };
       if (!/^[A-Za-z0-9_-]{86}$/.test(proof)) return { error: 401 };
-      const publicKey = createPublicKey({
-        format: "jwk",
-        key: { kty: "OKP", crv: "Ed25519", x: this.env.ACTIVATION_PUBLIC_KEY },
-      });
+      const publicKey = activationKey(this.env.ACTIVATION_PUBLIC_KEY);
       if (
         !verify(
           null,
@@ -81,6 +87,28 @@ export class OwnerAccount extends DurableObject {
     store.delete("attempts");
     return { token };
   }
+}
+
+function activationKey(x) {
+  return createPublicKey({
+    format: "jwk",
+    key: { kty: "OKP", crv: "Ed25519", x },
+  });
+}
+function unavailable() {
+  return secure(
+    new Response(
+      '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sign-in temporarily unavailable</title><main><h1>Sign-in temporarily unavailable</h1><p>Wait a moment, then reopen sign-in to check whether setup finished.</p><a href="/login">Reopen sign-in</a></main></html>',
+      {
+        status: 503,
+        headers: {
+          "Content-Type": "text/html;charset=utf-8",
+          "Retry-After": "15",
+          "X-Robots-Tag": "noindex, nofollow",
+        },
+      },
+    ),
+  );
 }
 
 function redirect(path, token) {
@@ -208,8 +236,9 @@ async function route(request, env) {
     return redirect("/app", result.token);
   }
   if (!["GET", "HEAD"].includes(request.method)) return blocked();
-  if (!token && path !== "/login")
-    return app && !file ? redirect("/login") : blocked(401);
+  if (path === "/login" && !token)
+    return page(await account.enrollmentStatus());
+  if (!token) return app && !file ? redirect("/login") : blocked(401);
   const state = await account.stateFor(token);
   if (path === "/login")
     return state.expires ? redirect("/app") : page(state.enrolled);
@@ -227,7 +256,7 @@ export default {
     try {
       return await route(request, env);
     } catch {
-      return blocked(503);
+      return unavailable();
     }
   },
 };
