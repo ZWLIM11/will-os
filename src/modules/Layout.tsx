@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { WidgetSettings } from "./Daily";
 import { privateBuild } from "../app/Session";
 import { apps } from "../app/registry";
 import { usePref, set } from "../app/prefs";
@@ -118,6 +119,11 @@ export function Layout() {
             <button onClick={reset}>Reset profile</button>
           </div>
         </details>
+        <WidgetSettings />
+        <Toggle
+          name="drafts"
+          label="Keep the latest task or note draft in this tab (unencrypted)"
+        />
         <details>
           <summary>Navigation visibility</summary>
           {apps.slice(1, -1).map((a) => (

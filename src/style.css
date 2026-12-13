@@ -525,3 +525,89 @@ summary {
   z-index: 99;
   box-shadow: 0 12px 60px #0006;
 }
+
+.daily {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: 22px 0;
+}
+.daily section {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  min-width: 0;
+  background: linear-gradient(125deg, var(--panel), var(--bg));
+}
+.daily h3 {
+  font:
+    normal 28px/1.15 Georgia,
+    serif;
+  letter-spacing: -0.03em;
+}
+.daily a {
+  display: inline-flex;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: var(--muted);
+}
+.week {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 4px;
+  min-height: 134px;
+}
+.week > div {
+  flex: 1;
+  text-align: center;
+  min-width: 0;
+}
+.bar {
+  height: 72px;
+  display: flex;
+  align-items: end;
+  background: var(--raised);
+  border-radius: 5px;
+  margin: 6px auto;
+  max-width: 42px;
+}
+.bar span {
+  width: 100%;
+  background: var(--ink);
+  border-radius: 5px;
+}
+.week small {
+  font-size: 10px;
+  letter-spacing: 0;
+}
+@media (max-width: 1200px) {
+  .daily {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 720px) {
+  .daily {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .shell header {
+    padding: 10px;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  .shell header time {
+    display: none;
+  }
+  .shell header button {
+    padding: 9px;
+    min-width: 36px;
+  }
+  .week small {
+    font-size: 9px;
+  }
+}
+
+.daily h2{font:inherit;line-height:1;margin:0}

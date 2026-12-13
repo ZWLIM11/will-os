@@ -35,3 +35,5 @@ Read the V2 extension at repository root in full. Use docs/ROADMAP.md stages V2.
 V2.1 — Keep server/sessions.mjs synchronous in the Durable Object. Session polls never extend idle time. Preserve existing enrollment. See docs/SANCTUARY.md for V2 migration and recovery limits.
 
 V2.2 — Public build remains script-free. Only reviewed lake art and the public-release screenshot enter the public asset list.
+
+V2.3 — Avoid storing expense, payroll, journal or credential drafts. Explicit task and note recovery is scoped to this browser tab.

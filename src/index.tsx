@@ -78,13 +78,15 @@ function Cards({ list }: { list: Entry[] }) {
     </div>
   );
 }
-import { Brief } from "./modules/Agenda";
+import { Daily } from "./modules/Daily";
+import { CaptureTools } from "./modules/Capture";
 import { useLayout } from "./modules/Layout";
 function Overview() {
   const { ids, hidden } = useLayout();
   const focus = usePref("focus") === "true";
   return (
     <>
+      <Daily />
       {!focus && (
         <section className="hero">
           <Landscape />
@@ -107,7 +109,7 @@ function Overview() {
           The Playground <ArrowUpRight />
         </a>
       </div>
-      <Brief />
+
       <Cards
         list={ids.flatMap((id) =>
           apps.filter((a) => a.id === id && !hidden.includes(id)),
@@ -374,6 +376,7 @@ function Shell() {
           </button>
           <span className="grow" />
           <Clock />
+          <CaptureTools />
           <OwnerButton />
           <Link to="/app/settings" aria-label="Preferences">
             <Gear />
@@ -403,7 +406,8 @@ function Shell() {
           </Boundary>
           <footer className="between">
             <small>
-              WILL OS &nbsp; / &nbsp; 1.0 {privateBuild ? "private" : "local"}
+              WILL OS &nbsp; / &nbsp; 2.0 dev{" "}
+              {privateBuild ? "private" : "local"}
             </small>
             <small>MY WORLD. REDEFINED. &nbsp; MMXXVI</small>
           </footer>

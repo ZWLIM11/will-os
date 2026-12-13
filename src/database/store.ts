@@ -2,6 +2,7 @@ import Dexie, { type Table } from "dexie";
 import { useLiveQuery } from "dexie-react-hooks";
 import { z } from "zod";
 export const kinds = [
+  "learning",
   "market",
   "conversation",
   "agent",
@@ -79,9 +80,17 @@ export async function save(
   v: Values,
   id = crypto.randomUUID() as string,
 ) {
-  await db.rows.put(
-    row.parse({ kind, v, id, updated: new Date().toISOString() }),
-  );
+  const record = row.parse({ kind, v, id, updated: new Date().toISOString() });
+  await db.rows.put(record);
+  return record;
+}
+export async function undoCreate(record: Pick<Row, "id" | "updated">) {
+  await db.transaction("rw", db.rows, async () => {
+    const current = await db.rows.get(record.id);
+    if (!current || current.updated !== record.updated)
+      throw Error("Record changed");
+    await db.rows.delete(record.id);
+  });
 }
 export async function remove(r: Row) {
   if (confirm("Delete this record permanently?")) await db.rows.delete(r.id);

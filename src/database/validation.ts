@@ -35,6 +35,12 @@ export function validRecord({ kind, v }: { kind: Kind; v: Values }) {
     );
   }
   if (v.file !== undefined) return false;
+  if (kind === "learning")
+    return (
+      Number.isInteger(Number(v.minutes)) &&
+      Number(v.minutes) > 0 &&
+      Number(v.minutes) <= 1440
+    );
   if (kind === "finance")
     return (
       [

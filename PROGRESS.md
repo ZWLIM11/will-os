@@ -2,7 +2,9 @@
 
 ## V2 · 13 December 2026 · feature/will-os-v2
 
-**Exact next action** — V2.3 add Daily and Capture, profile-based widgets and recovery tests.
+**Exact next action** — V2.4 implement recurrence, reports, knowledge history and reusable sheet transformations.
+
+V2.3 · Daily.tsx, Capture.tsx and Layout.tsx add Malaysia greeting, local agenda, spending, learning, renewals, project cards, daily counts, profile-specific ordering, opt-in unencrypted task/note tab draft and undo guarded against edits. Checks lint, types, 17 unit, security and builds passed. Corrected an axe heading-order issue and scoped search test after adding the month field. 9 updated browser tests and 2 private cases passed, both Wrangler dry runs and npm audit exited 0.
 
 V2.2 · src/identity.ts and public.tsx register eight public launch destinations, a project preview, a keyboard lightbox for original lake studies and public metadata. Books, Steam and photography stay on their verified Me-Myself anchors pending explicit asset permission. Checks lint, typecheck, npm test (17), security, both builds, 9 connected/shell browser tests, dry runs and audit passed after disambiguating two valid owner entry links.
 

@@ -1,45 +1,10 @@
 import { Records, title, date, notes } from "../components/Records";
 import { save, useRows } from "../database/store";
-import { day, usePref } from "../app/prefs";
-import { Link } from "react-router-dom";
-import { cash, rm } from "./Finance";
+import { day } from "../app/prefs";
+
 export function Quick() {
   return (
     <Records kind="quick" caption="Quick note" fields={[title, date, notes]} />
-  );
-}
-export function Brief() {
-  const today = day(),
-    tasks = useRows("agenda")
-      .filter((r) => r.v.status !== "Done")
-      .reverse(),
-    finance = useRows("finance"),
-    quick = useRows("quick");
-  const t = cash(finance.filter((r) => r.v.date.startsWith(today.slice(0, 7))));
-  const privateMode = usePref("privacy", "true") === "true";
-  return (
-    <section className="grid">
-      <div>
-        <small>Next up</small>
-        <Link to="/app/life/calendar">
-          {tasks[0]
-            ? tasks[0].v.date + " · " + tasks[0].v.title
-            : "Plan your day"}
-        </Link>
-      </div>
-      <div>
-        <small>Quick note</small>
-        <Link to="/app/life/calendar#quick">
-          {quick[0]?.v.title || "Capture a thought"}
-        </Link>
-      </div>
-      <div>
-        <small>Monthly balance</small>
-        <Link to="/app/life/finance">
-          {privateMode ? "Hidden · View finance" : rm(t.income - t.expenses)}
-        </Link>
-      </div>
-    </section>
   );
 }
 import Calendar from "./Calendar";
