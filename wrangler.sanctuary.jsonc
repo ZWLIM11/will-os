@@ -1,0 +1,9 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "will-os-sanctuary",
+  "compatibility_date": "2026-12-13",
+  "main": "./dist/owner/worker.mjs",
+  "workers_dev": false,
+  "preview_urls": false,
+  "keep_vars": true
+}

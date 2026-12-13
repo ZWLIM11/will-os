@@ -34,7 +34,8 @@ function Monitor() {
       const response = await fetch(path, {
         method: "HEAD",
         cache: "no-store",
-        credentials: "omit",
+        credentials: "same-origin",
+        redirect: "error",
         signal: AbortSignal.timeout(5000),
       });
       show(
@@ -54,7 +55,7 @@ function Monitor() {
     <section>
       <h2>Site monitor</h2>
       <p>
-        Local origin checks while this tab is visible. Remote status unknown. No
+        Same-origin checks while this tab is visible. Remote status unknown. No
         scheduler.
       </p>
       <label>

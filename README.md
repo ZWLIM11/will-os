@@ -1,12 +1,20 @@
 # WILL OS
 My World. Redefined.
 
+## Owner sign-in
+
+Use Node 24.21 or later in the 24.x line. Run `npm ci --ignore-scripts` then `npm run sanctuary`. Or extract the Windows package and run `Start-Sanctuary.cmd`. On first launch set a unique 15–256 character passphrase in the terminal. Visit [The Sanctuary](http://sanctuary.localhost:4175/app) in Chrome or Edge. Keep that terminal open. This is a loopback-only sign-in. Records stay unencrypted in this browser profile after sign-out. Use synthetic data while hosted acceptance and privacy review are pending. See the [owner guide](docs/SANCTUARY.md).
+
+## Unauthenticated demo
+
 Local **synthetic-only** development. Node 24 and npm. Install with `npm ci`. Run `npm run dev` to build and serve the public site at http://127.0.0.1:4172 and the separate Sanctuary demo at http://127.0.0.1:4173/app. Restart after source edits. No login in loopback demo. Never forward these ports.
-Run `npm run verify` (lint, strict types, unit, security, production build, Playwright with installed Chrome) and `npm audit`. See PROGRESS.md for evidence, docs/SECURITY.md for release gates. No deployment configured.
+Run `npm run verify` (lint, strict types, unit, security, production build, Playwright with installed Chrome) and `npm audit`. See PROGRESS.md for evidence, docs/SECURITY.md for release gates. The demo is for local development only.
 
 ## Cloudflare public site
 
 Connect the repository root on `main` to a **new** static site. Keep Me-Myself on its existing service. Use Node 24, build command `npm run build:public`, and publish **only** `dist/public`. The public site needs no secrets. Use the output as the [Workers Static Assets directory](https://developers.cloudflare.com/workers/static-assets/) or the [Pages build output directory](https://developers.cloudflare.com/pages/get-started/git-integration/). Leave SPA fallback off. Keep automatic production deployments off until approved.
+
+For the connected Worker `will-os`, use the repository root, build command `npm run build:public` and deploy command `npx wrangler deploy`. The pinned Wrangler reads [wrangler.jsonc](wrangler.jsonc) directly and skips Vite project detection. Its only assets directory is `./dist/public`. Unmatched requests use [Cloudflare 404-page handling](https://developers.cloudflare.com/workers/static-assets/routing/static-site-generation/). For a local check use `npm run build:public` then `npx wrangler deploy --dry-run`. After building both targets, `npm run check:cloudflare` checks both without uploading. Pushing to the configured production branch can deploy automatically and requires approval. Rebuilding an old revision without the config will repeat the original failure.
 
 Test direct visits to `/`, `/me-myself`, `/portfolio`, `/playground` and `/gallery`. Verify `/app`, `/app/settings`, `/api/demo` and `/sw.js` all return HTTP 404. Check response headers on the deployed hostname. [Cloudflare routing](https://developers.cloudflare.com/workers/static-assets/routing/advanced/html-handling/) serves the generated HTML files on clean URLs.
 
@@ -33,4 +41,4 @@ npm audit
 npm run dev
 ```
 
-The restored clone points to the bundle as its Git origin. The original remote is https://github.com/ZWLIM11/will-os.git . Cloud deployment requires separate approval. The bundle contains source and commit history only. It excludes generated assets, installed dependencies, test outputs, credentials and local user data. The tests use separate loopback ports 4272 and 4273.
+The restored clone points to the bundle as its Git origin. The original remote is https://github.com/ZWLIM11/will-os.git . Cloud deployment requires separate approval. The bundle contains source and commit history only. It excludes generated assets, installed dependencies, test outputs, credentials and local user data. The tests use separate loopback ports 4272, 4273 and 4275. For the newer Sanctuary handoff, clone `WILL-OS-Sanctuary.bundle` with `-b feature/sanctuary-auth` and use `npm run sanctuary` for owner sign-in.

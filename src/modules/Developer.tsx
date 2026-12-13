@@ -1,5 +1,6 @@
 import { useRef, useState, useEffect } from "react";
 import { Records, title, date, tags } from "../components/Records";
+import { privateBuild } from "../app/Session";
 function Tester() {
   const [url, target] = useState("/api/demo"),
     [method, choose] = useState("GET"),
@@ -142,7 +143,16 @@ export default function Developer() {
         </button>
         <pre role="status">{output}</pre>
       </section>
-      <Tester />
+      {privateBuild ? (
+        <section>
+          <h2>API tester</h2>
+          <p>
+            The test endpoint is available only in the separate loopback demo.
+          </p>
+        </section>
+      ) : (
+        <Tester />
+      )}
       <Records
         kind="snippet"
         caption="Snippet"

@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Owner sign-in · The Sanctuary</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        color-scheme: dark;
+        background: #0a0b0d;
+        color: #f4f4f4;
+        font:
+          15px/1.5 system-ui,
+          sans-serif;
+      }
+      body {
+        margin: 0;
+        min-height: 100svh;
+        display: grid;
+        place-items: center;
+        padding: 20px;
+      }
+      main {
+        background: #121418;
+        border: 1px solid #303138;
+        border-radius: 20px;
+        width: min(100%, 455px);
+        padding: clamp(22px, 6vw, 44px);
+        box-shadow: 0 30px 120px #0006;
+      }
+      header,
+      footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      strong {
+        font: 600 23px Georgia;
+        letter-spacing: 0.32em;
+      }
+      small,
+      footer {
+        font-size: 10px;
+        letter-spacing: 0.16em;
+        color: #b4b6c1;
+        text-transform: uppercase;
+      }
+      svg {
+        width: 100%;
+        display: block;
+        margin: 32px 0 24px;
+        border-radius: 10px;
+      }
+      h1 {
+        font: normal clamp(32px, 6vw, 44px)/1.1 Georgia;
+        letter-spacing: -0.04em;
+        margin: 0;
+      }
+      p {
+        color: #b4b6c1;
+        margin: 12px 0 26px;
+      }
+      label {
+        font-size: 14px;
+      }
+      input,
+      button {
+        width: 100%;
+        font: inherit;
+        border-radius: 8px;
+        padding: 12px 14px;
+      }
+      input {
+        margin: 7px 0 16px;
+        background: #0a0b0d;
+        border: 1px solid #90949e;
+        color: #fff;
+      }
+      button {
+        background: #f4f3ef;
+        color: #121418;
+        border: 0;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      button:hover {
+        background: #d4dceb;
+      }
+      :focus-visible {
+        outline: 3px solid #c2d4f0;
+        outline-offset: 3px;
+      }
+      footer {
+        border-top: 1px solid #363840;
+        padding-top: 20px;
+        margin-top: 28px;
+      }
+      [role="alert"]:empty {
+        display: none;
+      }
+      [role="alert"] {
+        color: #ffc4b6;
+        font-size: 14px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header><strong>WILL.</strong><small>Owner access</small></header>
+      <svg viewBox="0 0 360 100" aria-hidden="true">
+        <defs>
+          <linearGradient id="night" x2="0" y2="1">
+            <stop stop-color="#191b22" />
+            <stop offset="1" stop-color="#868991" />
+          </linearGradient>
+        </defs>
+        <path fill="url(#night)" d="M0 0H360V100H0Z" />
+        <circle cx="251" cy="45" r="24" fill="#eeede5" />
+        <path
+          fill="#43464d"
+          d="M0 41L42 59 72 40 82 46 118 30 154 50 165 44 215 70 241 60 272 70 314 45 360 58V100H0Z"
+        />
+        <path
+          fill="#262930"
+          d="M0 54L61 72 96 62 115 71 145 65 197 80 238 73 286 63 323 70 360 47V100H0Z"
+        />
+        <path
+          fill="#101216"
+          d="M0 60L64 80 110 74 160 90 230 83 290 79 360 59V100H0Z"
+        />
+      </svg>
+      <h1>The Sanctuary</h1>
+      <p>Sign in to your private workspace on this computer.</p>
+      <form method="post" action="/login">
+        <label
+          >Owner passphrase<input
+            type="password"
+            maxlength="256"
+            autocomplete="current-password"
+            name="passphrase"
+            required
+            autofocus
+        /></label>
+        <p role="alert"><!--notice--></p>
+        <button type="submit">Enter workspace</button>
+      </form>
+      <footer><span>Local only</span><span>30-minute session</span></footer>
+    </main>
+  </body>
+</html>

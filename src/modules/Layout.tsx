@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { privateBuild } from "../app/Session";
 import { apps } from "../app/registry";
 import { usePref, set } from "../app/prefs";
 import { Toggle, Choice } from "../components/UI";
@@ -139,7 +140,7 @@ export function Layout() {
           ))}
         </details>
       </section>
-      <Offline />
+      {!privateBuild && <Offline />}
     </>
   );
 }

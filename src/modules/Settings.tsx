@@ -1,6 +1,7 @@
 import { Choice, Toggle } from "../components/UI";
 import changes from "../../CHANGELOG.md?raw";
 import { Backup } from "./Backup";
+import { Account } from "../app/Session";
 import { Layout } from "./Layout";
 export default function Settings() {
   return (
@@ -31,9 +32,9 @@ export default function Settings() {
         <Toggle name="motion" label="Reduce motion" />
       </section>
       <section>
-        <h2>Account & privacy</h2>Local demo · No signed-in account. Use
-        synthetic records only. Anyone with this browser profile may see local
-        data. Ctrl / ⌘ + K opens search.
+        <h2>Account & privacy</h2>
+        <Account /> Anyone with this browser profile may see local data. Ctrl /
+        ⌘ + K opens search.
         <details>
           <summary>Release notes</summary>
           <pre>{changes}</pre>

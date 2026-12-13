@@ -23,6 +23,7 @@ import { identity } from "./identity";
 import { Landscape } from "./components/Landscape";
 import { usePref } from "./app/prefs";
 import "./style.css";
+import { OwnerButton, OwnerSession, privateBuild } from "./app/Session";
 import Finance from "./modules/Finance";
 import Agenda from "./modules/Agenda";
 const Fitness = lazy(() => import("./modules/Fitness"));
@@ -373,6 +374,7 @@ function Shell() {
           </button>
           <span className="grow" />
           <Clock />
+          <OwnerButton />
           <Link to="/app/settings" aria-label="Preferences">
             <Gear />
           </Link>
@@ -380,7 +382,14 @@ function Shell() {
         <main id="main">
           <div className="between">
             <small>THE SANCTUARY &nbsp; / &nbsp; {app?.label}</small>
-            <small>{online ? "LOCAL DEMO" : "OFFLINE"} · SYNTHETIC ONLY</small>
+            <small>
+              {online
+                ? privateBuild
+                  ? "OWNER ONLY"
+                  : "LOCAL DEMO"
+                : "OFFLINE"}{" "}
+              · SYNTHETIC ONLY
+            </small>
           </div>
           <h1 tabIndex={-1}>
             {app?.id === "home"
@@ -393,7 +402,9 @@ function Shell() {
             </Suspense>
           </Boundary>
           <footer className="between">
-            <small>WILL OS &nbsp; / &nbsp; 1.0 local</small>
+            <small>
+              WILL OS &nbsp; / &nbsp; 1.0 {privateBuild ? "private" : "local"}
+            </small>
             <small>MY WORLD. REDEFINED. &nbsp; MMXXVI</small>
           </footer>
         </main>
@@ -403,8 +414,10 @@ function Shell() {
 }
 createRoot(document.getElementById("root")!).render(
   <Boundary>
-    <BrowserRouter>
-      <Shell />
-    </BrowserRouter>
+    <OwnerSession>
+      <BrowserRouter>
+        <Shell />
+      </BrowserRouter>
+    </OwnerSession>
   </Boundary>,
 );

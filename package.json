@@ -9,10 +9,13 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run tests/unit.test.ts",
     "build": "vite build && npm run build:public && node scripts/offline.mjs",
+    "build:private": "vite build --mode sanctuary && node scripts/worker.mjs",
+    "sanctuary": "npm run build:private && node server/owner.mjs",
     "build:public": "vite build --mode public && node scripts/public.mjs",
+    "check:cloudflare": "wrangler deploy --dry-run && wrangler deploy --config wrangler.sanctuary.jsonc --dry-run",
     "security": "node scripts/scan.mjs && node scripts/checkpoint.mjs",
     "test:e2e": "playwright test",
-    "verify": "npm run lint && npm run typecheck && npm test && npm run security && npm run build && npm run test:e2e"
+    "verify": "npm run lint && npm run typecheck && npm test && npm run security && npm run build && npm run build:private && npm run test:e2e"
   },
   "dependencies": {
     "@types/papaparse": "5.5.2",
@@ -41,6 +44,7 @@
     "typescript": "6",
     "typescript-eslint": "8.75.0",
     "vite": "8.4.2",
-    "vitest": "5.1.2"
+    "vitest": "5.1.2",
+    "wrangler": "4.173.1"
   }
 }

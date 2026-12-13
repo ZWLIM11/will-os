@@ -1,42 +1,51 @@
 import { createRemoteJWKSet, jwtVerify } from "jose";
-// Hosted private origin only. No unauthenticated mode or API fallback.
-export function protect(config, assets, keys) {
-  const { host, issuer, audience, owner } = config;
+import { blocked, servePrivate } from "./private.mjs";
+export function protect({ host, issuer, audience, owner }, assets, keys) {
   if (
-    !host ||
-    !/^https:\/\/[a-z0-9-]+\.cloudflareaccess\.com$/.test(issuer) ||
-    !audience ||
-    !owner
+    !/^[a-z0-9.-]+\.[a-z]{2,}$/.test(host || "") ||
+    !/^https:\/\/[a-z0-9-]+\.cloudflareaccess\.com$/.test(issuer || "") ||
+    typeof audience !== "string" ||
+    !audience.trim() ||
+    !/^\S+@[^@\s]+$/.test(owner || "") ||
+    !assets?.fetch
   )
     throw Error("Missing Access configuration");
   const jwks =
-    keys ?? createRemoteJWKSet(new URL(issuer + "/cdn-cgi/access/certs"));
+    keys ??
+    createRemoteJWKSet(new URL(issuer + "/cdn-cgi/access/certs"), {
+      timeoutDuration: 5000,
+    });
   return async (request) => {
     const url = new URL(request.url);
-    const forbidden = () => new Response("Forbidden", { status: 403 });
+    const token = request.headers.get("Cf-Access-Jwt-Assertion");
     if (
       url.protocol !== "https:" ||
       url.host !== host ||
-      !["GET", "HEAD"].includes(request.method)
+      !["GET", "HEAD"].includes(request.method) ||
+      !token ||
+      token.length > 16384
     )
-      return forbidden();
+      return blocked();
+    let expires;
     try {
-      const { payload } = await jwtVerify(
-        request.headers.get("Cf-Access-Jwt-Assertion") || "",
-        jwks,
-        {
-          issuer,
-          audience,
-          algorithms: ["RS256"],
-          requiredClaims: ["exp", "sub", "email"],
-        },
-      );
-      if (payload.email !== owner) return forbidden();
+      const { payload } = await jwtVerify(token, jwks, {
+        issuer,
+        audience,
+        algorithms: ["RS256"],
+        requiredClaims: ["exp", "sub", "email"],
+      });
+      if (
+        typeof payload.email !== "string" ||
+        payload.email.toLowerCase() !== owner.toLowerCase() ||
+        typeof payload.sub !== "string" ||
+        !payload.sub ||
+        !Number.isSafeInteger(payload.exp)
+      )
+        return blocked();
+      expires = payload.exp * 1000;
     } catch {
-      return forbidden();
+      return blocked();
     }
-    if (!/^\/(app(?:\/|$)|assets\/|$)/.test(url.pathname))
-      return new Response(null, { status: 404 });
-    return assets.fetch(request);
+    return servePrivate(request, assets, expires, "access");
   };
 }

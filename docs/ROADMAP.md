@@ -106,3 +106,6 @@ Additional backlog: AI question generation, model comparison, token/API cost das
 | 5 | fa31c6e | 8 / 16 | Live OAuth, physical device testing |
 | 6 | 2529e7e | 10 / 19 | Live model and remote synchronization |
 Counts are cumulative at each tag. The owner authorized development for phases 1–6. No production approval, paid resources or PR. See PROGRESS.md for subsequent review and remaining work.
+
+### Owner access follow-up · 2026-12-13
+Local owner enrollment, protected files, expiry, alternate-host denial and logout have browser coverage. The separately compiled Worker has signed identity tests. Both Cloudflare configurations have local dry runs. Keep the hosted preview and real authentication checks open until isolated staging verifies the live identity provider, Access policies, alternate addresses and logout. See [The Sanctuary](SANCTUARY.md).

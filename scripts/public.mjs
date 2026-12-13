@@ -1,6 +1,19 @@
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { publicPages } from "../src/identity.ts";
 
+// Reject changes that could package private files or send visitors to the demo.
+const config = JSON.parse(
+  readFileSync(new URL("../wrangler.jsonc", import.meta.url), "utf8"),
+);
+if (
+  config.name !== "will-os" ||
+  config.assets?.directory !== "./dist/public" ||
+  config.assets?.not_found_handling !== "404-page" ||
+  "main" in config ||
+  "build" in config
+)
+  throw Error("The default Cloudflare build must serve only dist/public");
+
 // Node 24 reads the same public route registry as the browser. No SPA fallback.
 const root = new URL("../dist/public/", import.meta.url);
 const shell = readFileSync(new URL("public.html", root), "utf8");
