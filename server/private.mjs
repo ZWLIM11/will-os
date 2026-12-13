@@ -49,7 +49,20 @@ export async function servePrivate(request, assets, expires, provider) {
     return blocked(404);
   url.search = "";
   // No cookies, tokens or query parameters are forwarded to the asset reader.
-  return secure(
+  const response = secure(
     await assets.fetch(new Request(url, { method: request.method })),
   );
+  // The private SPA can navigate to Codex from any authenticated entry point.
+  if (provider === "owner" && url.pathname === "/index.html") {
+    response.headers.set(
+      "Content-Security-Policy",
+      headers["Content-Security-Policy"].replace(
+        "connect-src 'self'",
+        "connect-src 'self' http://127.0.0.1:" +
+          (url.hostname === "127.0.0.1" ? 4287 : 4179) +
+          "/v1/codex",
+      ),
+    );
+  }
+  return response;
 }

@@ -96,6 +96,7 @@ export class Sessions {
           .trim()
           .slice(0, 40) || "My device",
       remember,
+      verified: this.now(),
       absolute: this.now() + (remember ? 30 : 1) * 24 * hour,
     };
     this.records.unshift(s);
@@ -123,6 +124,7 @@ export class Sessions {
         if (row !== s && (target === "others" || target === row.id))
           row.absolute = Math.min(row.absolute, this.now());
     }
+    s.verified = this.now();
     return this.issue(s);
   }
 }

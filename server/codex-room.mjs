@@ -212,6 +212,19 @@ export class CodexRoom {
         id: p.id,
         project: p.project,
         branch: p.branch,
+        prompt: p.prompt,
+        history: last
+          ? [
+              ...last.history,
+              {
+                id: last.id,
+                prompt: last.prompt,
+                text: redact(last.text),
+                status: last.status,
+                updated: last.updated,
+              },
+            ]
+          : [],
         count: (last?.count ?? 0) + 1,
         status: "Checking",
         started: now,
@@ -272,6 +285,8 @@ export class CodexRoom {
         updated,
         count,
         deltas,
+        prompt: job.prompt,
+        history: job.history,
         text: redact(safe),
         followUp: !!this.client && !busy(status) && count < 8,
       },

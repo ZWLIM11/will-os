@@ -482,7 +482,9 @@ function Shell() {
                   ? "OWNER ONLY"
                   : "LOCAL DEMO"
                 : "OFFLINE"}{" "}
-              · SYNTHETIC ONLY
+              {app?.id === "codex" && privateBuild
+                ? "· REVIEWED SOURCE ONLY"
+                : "· SYNTHETIC ONLY"}
             </small>
           </div>
           <h1 tabIndex={-1}>

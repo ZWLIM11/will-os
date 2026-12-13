@@ -9,6 +9,7 @@ import {
 import { files, login } from "../dist/connected/files.mjs";
 import { secure, blocked, servePrivate } from "./private.mjs";
 import { derive, verifyPasswordRuntime } from "./password.mjs";
+import { PcGrants } from "./pc-grants.mjs";
 
 import {
   Sessions,
@@ -22,6 +23,13 @@ const matches = (a, b) =>
 // A single owner's login attempts, cookie revocation and enrollment are serialized.
 // Never store the password, activation proof, raw session token or workspace data.
 export class OwnerAccount extends DurableObject {
+  grants = new PcGrants();
+  issuePc(token, purpose, binding) {
+    return this.grants.issue(this.sessions(), token, purpose, binding);
+  }
+  redeemPc(ticket, purpose, binding) {
+    return this.grants.redeem(this.sessions(), ticket, purpose, binding);
+  }
   // Do not run the expensive test on every public login request or cold start.
   enrollmentStatus() {
     const store = this.ctx.storage.kv;
@@ -218,6 +226,8 @@ async function route(request, env) {
       "/auth/confirm",
       "/auth/revoke",
       "/auth/password",
+      "/auth/pc",
+      "/auth/pc-claim",
       "/api/session",
     ].includes(path)
   )
@@ -232,6 +242,47 @@ async function route(request, env) {
     ?.slice(cookie.length + 1);
   const account = env.OWNER.getByName("owner");
   const token = /^[\w-]{43}$/.test(id || "") ? id : "";
+  if (path === "/auth/pc" || path === "/auth/pc-claim") {
+    const claim = path === "/auth/pc-claim";
+    const size = Number(request.headers.get("Content-Length"));
+    if (
+      request.method !== "POST" ||
+      url.search ||
+      !size ||
+      size > 512 ||
+      request.headers.get("Content-Type")?.split(";")[0] !==
+        "application/x-www-form-urlencoded"
+    )
+      return blocked();
+    if (claim) {
+      if (
+        request.headers.has("Origin") ||
+        request.headers.has("Cookie") ||
+        request.headers.get("X-Will-Intent") !== "claim"
+      )
+        return blocked();
+    } else {
+      if (
+        request.headers.get("Origin") !== url.origin ||
+        ![null, "same-origin"].includes(request.headers.get("Sec-Fetch-Site"))
+      )
+        return blocked();
+      if (!token) return blocked(401);
+    }
+    const fields = new URLSearchParams(await request.text());
+    const purpose = fields.get("purpose"),
+      binding = fields.get("binding"),
+      ticket = fields.get("ticket");
+    if (
+      !/^[a-f0-9]{64}$/.test(binding || "") ||
+      (claim && !/^[\w-]{43}$/.test(ticket || ""))
+    )
+      return blocked(400);
+    const result = claim
+      ? await account.redeemPc(ticket, purpose, binding)
+      : await account.issuePc(token, purpose, binding);
+    return result.error ? blocked(result.error) : secure(Response.json(result));
+  }
   if (request.method === "POST") {
     if (
       request.headers.get("Origin") !== url.origin ||

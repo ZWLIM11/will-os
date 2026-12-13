@@ -4,9 +4,12 @@ import { unstable_dev } from "wrangler";
 import AxeBuilder from "@axe-core/playwright";
 import { apps } from "../src/app/registry";
 import { publicPages } from "../src/identity";
+import { bridge } from "../server/pc-bridge.mjs";
+import { CodexRoom } from "../server/codex-room.mjs";
 
 test("combined site protects setup, private files and owner sessions in local workerd", async ({
   browser,
+  playwright,
 }) => {
   test.setTimeout(105000);
   const origin = "https://127.0.0.1:4286";
@@ -39,6 +42,37 @@ test("combined site protects setup, private files and owner sessions in local wo
       forceLocal: true,
       disableDevRegistry: true,
       watch: false,
+    },
+  });
+  const remote = await playwright.request.newContext({
+    ignoreHTTPSErrors: true,
+  });
+  const calls: string[] = [];
+  const room = new CodexRoom(
+    async (emit: (kind: string, value?: string) => void) => ({
+      model: "mock",
+      async start(text: string) {
+        calls.push(text);
+        emit("ready", "mock");
+        emit("delta", "Fixture reply\n+test only");
+        emit("completed");
+      },
+      async interrupt() {
+        emit("interrupted");
+      },
+      close() {},
+    }),
+  );
+  const local = bridge({
+    origin,
+    port: 4287,
+    room,
+    redeem: async (fields: Record<string, string>) => {
+      const res = await remote.post(origin + "/auth/pc-claim", {
+        form: fields,
+        headers: { "X-Will-Intent": "claim" },
+      });
+      return res.ok() ? res.json() : null;
     },
   });
   try {
@@ -130,10 +164,48 @@ test("combined site protects setup, private files and owner sessions in local wo
     expect(errors).toEqual([]);
     await page.goto(origin + "/app/lab/codex");
     await page.getByRole("button", { name: "Run Codex" }).click();
-    await expect(
-      page.getByRole("link", { name: "Open local Command Center" }),
-    ).toHaveAttribute("href", "http://codex.localhost:4178/login");
-    await expect(page.getByLabel("Coding prompt")).toHaveCount(0);
+    await expect(page.getByText("Ready for review")).toBeVisible();
+    const toWorker: string[] = [];
+    page.on("request", (r) => {
+      if (r.url() === origin + "/auth/pc") toWorker.push(r.postData() || "");
+    });
+    await page.getByLabel("Coding prompt").fill("Inspect synthetic source");
+    await page.getByLabel("Attach source text").setInputFiles({
+      name: "test.ts",
+      mimeType: "text/plain",
+      buffer: Buffer.from("const before = 7;"),
+    });
+    await page.getByLabel("Edit a copy of test.ts").fill("const after = 42;");
+    await page.getByText("View changes").click();
+    await expect(page.locator(".code-patch .add").last()).toContainText(
+      "+const after",
+    );
+    await page.getByText("Review request").click();
+    expect(calls.length).toBe(0);
+    await page.getByText("Approve & run once").click();
+    await expect(page.locator(".codex-reply")).toContainText("Fixture reply");
+    expect(calls).toHaveLength(1);
+    expect(calls[0]).toContain("const after");
+    expect(calls[0]).not.toContain("const before");
+    expect(toWorker.length).toBeGreaterThan(0);
+    expect(toWorker.join("")).not.toMatch(/Inspect|source|const|test.ts/);
+    await page.getByLabel("Coding prompt").fill("Next step");
+    await page.getByText("Review request").click();
+    await page.getByText("Approve & run once").click();
+    await expect(page.getByText("Turn 2 / 8", { exact: false })).toBeVisible();
+    await expect(page.locator(".code-chat details")).toHaveCount(1);
+    expect(calls).toHaveLength(2);
+    await page.getByText("End conversation", { exact: true }).click();
+    await expect(page.getByText("Ready for review")).toBeVisible();
+    await page.screenshot({
+      path: "test-results/integrated.png",
+      fullPage: true,
+    });
+    await page.setViewportSize({ width: 375, height: 810 });
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(375);
+    await page.setViewportSize({ width: 1280, height: 800 });
     expect(
       (
         await request.post(origin + "/api/codex", {
@@ -243,6 +315,9 @@ test("combined site protects setup, private files and owner sessions in local wo
     expect((await post({ passphrase: phrase })).status()).toBe(429);
     await ctx.close();
   } finally {
+    local.closeAllConnections();
+    local.close();
+    await remote.dispose();
     await worker.stop();
   }
 });

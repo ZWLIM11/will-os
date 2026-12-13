@@ -71,6 +71,12 @@ export function useCodexLocal() {
     location.hostname === "codex.localhost"
   );
 }
+export function useCodexDesktop() {
+  return (
+    useContext(Context)?.current.provider === "owner" &&
+    location.protocol === "https:"
+  );
+}
 function ChallengeForm({
   challenge,
   close,

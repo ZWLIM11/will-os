@@ -1,5 +1,9 @@
 # WILL OS releases
 
+## In-page Codex · 14 December 2026
+
+The signed-in Command Center opens directly into chat. Added conversation navigation, prompt shortcuts, editable source copies, a change preview and transcript export. Windows starts a per-user tray companion that validates a one-use owner grant before each run. The installed Codex CLI remains responsible for ChatGPT sign-in. No automatic tasks or API-key mode.
+
 ## Local Codex · 14 December 2026
 
 Cloudflare deployed main dfca904. Verified the public files, signed-out private routes, absent production runtime and local pairing boundary.

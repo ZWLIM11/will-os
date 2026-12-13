@@ -1,5 +1,15 @@
 # WILL OS · 33/39 checklist items verified locally
 
+## Integrated Codex · 14 December 2026 · feature/codex-workspace
+
+The owner requested a native in-page workspace with Windows sign-in startup and authorized merging the tested integration to Cloudflare. No real turns, billing, direct repository writes by Codex or remote shell access are authorized. Base is 1d7ece7 including the dfca904 release record. No previous desktop shortcut, install folder or port 4179 listener.
+
+Browser chat, source editor, change preview, per-run approval, Worker ticket handling and the Windows tray package are implemented. The Chrome check exercised two simulated turns on port 4287 through a local Worker. Corrected an ambiguous diff selector. One subsequent login assertion received 503 and passed on isolated rerun and full verification. The existing manual and demo cases passed. Windows PowerShell 5 disallowed script files, so the packaging command uses the installed PowerShell 7 with no change to machine policy.
+
+Checks passed. npm run verify covered lint, strict types, 30 unit cases, security scan, tracker, builds and 36 Chrome tests. The local Worker still logged disposable TLS certificate warnings. Both Cloudflare dry runs passed at 363.21 and 359.14 KiB gzip. npm audit found zero advisories. PowerShell 7 built and installed the verified bundle in the per-user app folder. Launched the actual Startup shortcut, confirmed its target matches Start menu and live tray, verified installed service hash and listener only on 127.0.0.1. Production origin preflight returned 204, missing authorization 401 and a different origin 403. CLI 0.177.4 and ChatGPT login status verified without running a task.
+
+Exact next action is to merge the tested build into main, verify Cloudflare and the signed-out boundary, then carry forward the report on docs/public-release. A Windows sign-out or restart and an authenticated live owner run have not been tested. Never perform either test without specific authorization.
+
 ## Codex companion · feature/codex-local · 14 December 2026
 
 The owner requested live ChatGPT-backed Codex inside the Command Center and approved deploying the tested handoff link on main. Installed Codex 0.177.4 reported ChatGPT login. Reviewed protocol schemas and the official account, rate limit and turn APIs. The new two-turn authorization is exhausted. No other real tests or repository access authorized.

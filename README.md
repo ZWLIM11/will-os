@@ -3,7 +3,9 @@ My World. Redefined.
 
 ## Run Codex on your Windows PC
 
-Double-click [Start-Codex.cmd](Start-Codex.cmd) in the checkout. The first build needs Node 24 and `npm ci`. Use the installed Codex desktop CLI signed in with ChatGPT. Enter the temporary code from the terminal at [local pairing](http://codex.localhost:4178/login). Keep the window open. In **Run Codex**, choose a project, enter a request, review any selected source files and approve one turn. Review the [limits and privacy notes](docs/CODEX_INTEGRATION.md). No API keys or cloud runner.
+Open [Codex Command Center](https://will-os.limziwei2004.workers.dev/app/lab/codex) in the signed-in workspace on the PC with **WILL OS Codex** in the tray. Windows starts the companion when you sign in. Allow local network access for this site if prompted. Select a project, review any files and approve a turn. ChatGPT sign-in and available plan usage are required. No PowerShell window or separate code is needed for the installed companion.
+
+For a new PC or a reinstall see [Windows setup and privacy](docs/CODEX_INTEGRATION.md). The older manual launcher remains available independently.
 
 ## V2 local previews
 

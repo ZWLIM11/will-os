@@ -14,7 +14,7 @@ import {
 } from "../database/store";
 import { day, usePref, set } from "../app/prefs";
 import { Toggle } from "../components/UI";
-import { useCodexLocal } from "../app/Session";
+import { useCodexLocal, useCodexDesktop } from "../app/Session";
 import CodexRun, { Setup } from "./CodexRun";
 import {
   sources,
@@ -332,6 +332,7 @@ function Library({ project, rows }: { project: Values; rows: Row[] }) {
 }
 function Connection({ history }: { history: Row[] }) {
   const local = useCodexLocal();
+  const desktop = useCodexDesktop();
   const provider = usePref("codingProvider", "Local manual"),
     enabled = usePref("codingAudit") === "true";
   return (
@@ -357,7 +358,9 @@ function Connection({ history }: { history: Row[] }) {
             ? "Disabled · Level C requires a separate security and billing decision."
             : local
               ? "Local pairing active. Use Run Codex to submit a reviewed request."
-              : "Start the local companion using Start-Codex.cmd, then open Run Codex."}
+              : desktop
+                ? "Run Codex connects to WILL OS Codex in the Windows tray. Sign in on this PC to use it."
+                : "Start the manual companion with Start-Codex.cmd, then open Run Codex."}
       </p>
       <p>
         Check usage in Codex. A WILL OS login does not extend a ChatGPT session.
@@ -421,7 +424,8 @@ export default function Codex() {
     "codexAudit",
   ]);
   const local = useCodexLocal();
-  const [page, select] = useState(local ? "Run Codex" : "Tasks"),
+  const desktop = useCodexDesktop();
+  const [page, select] = useState(local || desktop ? "Run Codex" : "Tasks"),
     [id, switchTo] = useState("will");
   const saved = rows.filter((r) => r.kind === "codexProject");
   const all = [
@@ -437,18 +441,11 @@ export default function Codex() {
     .sort((a, b) => b.updated.localeCompare(a.updated));
   const tasks = related.filter((r) => r.kind === "codexTask");
   const active = project.state !== "Archived";
+  const live = (desktop || local) && page === "Run Codex";
   return (
     <>
-      <section className="command">
-        <div className="between">
-          <small>
-            <Terminal /> {local ? "Local companion" : "Task board · Manual"}
-          </small>
-          <small>
-            {local ? "Paired on this PC" : "Execution on your PC only"}
-          </small>
-        </div>
-        <div className="grid">
+      {live ? (
+        <div className="code-project">
           <label>
             Selected project
             <select value={key} onChange={(e) => switchTo(e.target.value)}>
@@ -460,37 +457,70 @@ export default function Codex() {
               ))}
             </select>
           </label>
-          <div>
-            <small>Default branch</small>
-            <p>
-              <strong>{project.branch || "Unspecified"}</strong>
-            </p>
-          </div>
-          <div>
-            <small>Last local activity</small>
-            <p>{related[0] ? stamp(related[0]) : "No local changes"}</p>
-          </div>
-        </div>
-        <div className="row">
+          <span className="chip">{project.branch || "No branch"}</span>
+          <External url={project.repo} label="GitHub" />
           <a
-            className="primary"
             href="https://chatgpt.com/codex/"
             target="_blank"
             rel="noopener noreferrer"
           >
             Open Codex <ArrowUpRight />
           </a>
-          <External url={project.repo} label="GitHub" />
-          {project.repo && project.branch && (
-            <External
-              url={project.repo + "/tree/" + project.branch}
-              label="Branch"
-            />
-          )}
-          <External url={project.deployment} label="Deployment" />
-          <Link to="/app/lab/projects">Site checks</Link>
         </div>
-      </section>
+      ) : (
+        <section className="command">
+          <div className="between">
+            <small>
+              <Terminal /> {local ? "Local companion" : "Task board · Manual"}
+            </small>
+            <small>
+              {local ? "Paired on this PC" : "Execution on your PC only"}
+            </small>
+          </div>
+          <div className="grid">
+            <label>
+              Selected project
+              <select value={key} onChange={(e) => switchTo(e.target.value)}>
+                {all.map((p) => (
+                  <option key={p.id} value={p.v.seed || p.id}>
+                    {p.v.title}
+                    {p.v.state === "Archived" ? " · Archived" : ""}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <div>
+              <small>Default branch</small>
+              <p>
+                <strong>{project.branch || "Unspecified"}</strong>
+              </p>
+            </div>
+            <div>
+              <small>Last local activity</small>
+              <p>{related[0] ? stamp(related[0]) : "No local changes"}</p>
+            </div>
+          </div>
+          <div className="row">
+            <a
+              className="primary"
+              href="https://chatgpt.com/codex/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Open Codex <ArrowUpRight />
+            </a>
+            <External url={project.repo} label="GitHub" />
+            {project.repo && project.branch && (
+              <External
+                url={project.repo + "/tree/" + project.branch}
+                label="Branch"
+              />
+            )}
+            <External url={project.deployment} label="Deployment" />
+            <Link to="/app/lab/projects">Site checks</Link>
+          </div>
+        </section>
+      )}
       <div className="row command-tabs">
         {pages.map((name) => (
           <button
@@ -552,7 +582,7 @@ export default function Codex() {
         ) : !active ? (
           <p>Archived project. Restore it under Projects to work here.</p>
         ) : page === "Run Codex" ? (
-          local ? (
+          local || desktop ? (
             <CodexRun project={project} tasks={tasks} />
           ) : (
             <Setup />
