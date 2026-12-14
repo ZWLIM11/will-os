@@ -1,5 +1,7 @@
 # WILL OS
 
+Current release on 14 December 2026 is WILL OS f97280a and Me-Myself 3bc3868. The owner approved both merges and production deployments after preview testing. Earlier preview-only gates below are historical. See PROGRESS.md for live checks. Keep future production changes subject to approval.
+
 ## Design branch · 14 December 2026
 
 The owner authorized both public designs on feature/will-ecosystem, including edits to Me-Myself and isolated public Cloudflare previews. Production and merges remain gated. WILL OS owns design/v1.css and design/v1.mjs. See docs/DESIGN_SYSTEM.md and PROGRESS.md. Keep public pages script-free and share only the theme name. No private files or bindings on preview Workers. Keep the installed companion unchanged.

@@ -2,7 +2,7 @@ Verified tasks: 33/39 (task count only). Owner authorized all six local phases. 
 
 ### WILL ecosystem v1
 
-Shared contract, Me-Myself adoption, automated checks and isolated previews complete on feature branches. Owner review and production approval are outstanding. See PROGRESS.md.
+Shared contract, Me-Myself adoption, automated checks and isolated previews complete on feature branches. Both main branches were deployed with owner approval on 14 December 2026 and live checks passed. See PROGRESS.md.
 
 ### Phase 1 — Foundation (v0.1, suggested Week 1)
 

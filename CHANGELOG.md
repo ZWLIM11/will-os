@@ -1,5 +1,9 @@
 # WILL OS releases
 
+## Released · 14 December 2026
+
+WILL ecosystem v1 is live on Me-Myself 3bc3868 and WILL OS f97280a. Both Cloudflare builds and cross-site production checks passed.
+
 ## Preview · WILL ecosystem v1 · 14 December 2026
 
 Added framework-independent tokens and navigation, four static variants per public route and accessible switchers. Identity links stay in the same tab and carry only a palette. Private preferences and session checks remain local to Sanctuary. Cross-site preview checks passed.

@@ -8,7 +8,11 @@ npm run verify passed lint, TypeScript, 30 unit tests, security checks, builds a
 
 Public previews are [WILL OS](https://will-os-design-v1.limziwei2004.workers.dev/) and [Me-Myself](https://me-myself-design-v1.limziwei2004.workers.dev/). Wrangler was signed out. The Cloudflare connector created separate Workers serving public files with no bindings. Production modification times remained unchanged. All 30 platform and 110 portfolio responses matched staged SHA-256 hashes. /app, /login, /api/session, /auth/pc and private asset probes returned 404 on both previews. Explicit owner links go to the protected production route. Chrome verified four-theme round trips, Reading Room, Gaming Room and the return wordmark at 390, 820 and 1440 px. Local visual review covered 18 pairs at those widths. Physical devices and non-Chromium engines remain unverified.
 
-**Next action** Review the preview pair with the owner. Obtain explicit production approval before merging or deploying either project. If approved, publish Me-Myself first so its theme parser and room links are ready, then WILL OS. Recheck route isolation and appearance on both sites.
+**Released on 14 December 2026.** The owner approved merging and deploying both projects. Both main branches fast-forwarded and GitHub and Cloudflare Workers Builds confirmed [Me-Myself 3bc3868](https://github.com/ZWLIM11/me_myself/commit/3bc386834c09619df9c48766b8be62d16750a447) followed by [WILL OS f97280a](https://github.com/ZWLIM11/will-os/commit/f97280a585e54e290535af5b20c1a2f919b1f095). Verified 13 portfolio and 28 platform responses against local files with text line endings normalized. Public platform pages retained the script restriction. Signed-out /app and /app/lab/codex redirected to /login. The session and private asset requests returned 401 and /api/codex returned 404. No owner credentials used.
+
+Chrome on production passed all four theme round trips through the Reading Room, the home link, the Gaming Room and the return wordmark at 390, 820 and 1440 px. Both preview Workers remain separate.
+
+**Next action** No release step remains. At the next device review, test touch navigation in mobile Safari and check the JobStreet link in a normal browser. Carry this documentation branch forward with the next approved change.
 
 
 ## Integrated Codex · 14 December 2026 · live on main at 833fb13
