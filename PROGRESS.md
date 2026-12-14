@@ -1,5 +1,10 @@
 # WILL OS · V3 continuity (legacy checklist 33/39)
 
+## V3.1-A · isolated trust research
+
+Local branch feature/v3-continuity after V3.0 1e22cea. Reviewed the shared origin and kept the public script policy unchanged. Added simulations for recent verification, one-use recovery, throttling and session revocation plus a Web Crypto prototype for sealed records and preferences, second reader, interruptions, key rotation, stale unlock and tamper. Fixed the synthetic note fixture to include a body. Lint, type check, 39 tests, security and six Chrome recovery and private access tests passed. No identity, schema or deployment changes. Real device testing and approved mechanisms remain pending. Next action — add Weekly Review, annual coverage and reminders.
+
+
 ## V3.0-C · locally tested · 14 December 2026
 
 Branch feature/v3-continuity. Baseline 1f0484b, A 68d891b, B 1f7b348. C checkpoint is the commit introducing this entry. See docs/ROADMAP_V3.md for scope and docs/RECOVERY.md for recovery and rollback.

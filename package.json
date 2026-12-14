@@ -11,7 +11,7 @@
     "dev": "npm run build && node server/local.mjs",
     "lint": "eslint src tests server scripts *.ts",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run tests/unit.test.ts tests/codex.test.mjs tests/desktop.test.mjs",
+    "test": "vitest run tests/unit.test.ts tests/codex.test.mjs tests/desktop.test.mjs tests/trust.test.ts tests/vault.test.ts",
     "build": "vite build && npm run build:public && node scripts/offline.mjs",
     "build:private": "vite build --mode sanctuary && node scripts/worker.mjs",
     "sanctuary": "npm run build:private && node server/owner.mjs",

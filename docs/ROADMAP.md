@@ -147,3 +147,5 @@ Original 33/39 measures the six historical phases. Each row below requires worki
 | V2.8 | §§8,9,12,13 integration, performance, release and handoff | 2500270 live · public and signed-out checks passed · owner sign-in and physical device checks pending |
 
 See [V2 release review](V2_RELEASE.md) for the test boundaries, deployment sequence, manual configurations and outstanding live checks.
+
+V3.1 trust research is tracked in [the V3 task register](ROADMAP_V3.md). The legacy count is unchanged.

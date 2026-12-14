@@ -1,5 +1,10 @@
 # WILL OS — Master Product & Engineering Plan
 
+## V3.1 decisions · 15 December 2026
+
+Windows laptop and phone first. Design for whole private workspace encryption and plan for later automatic sync. Use docs/V31_TRUST.md and disposable tests before considering a real change. Keep manual encrypted transfer and existing login until separate approval.
+
+
 ## V3 Continuity · 14 December 2026
 
 [Continuity plan](WILL_OS_V3_CONTINUITY_PLAN.md) extends V2. Follow docs/V3_ROADMAP.md in order. Retain the newer Me-Myself release 2ef0ea2, including its simplified motion and local Ivory palette. Keep approval gates for production, private data, real providers, model turns and cost. The original six-phase fraction is historical.

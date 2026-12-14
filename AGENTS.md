@@ -1,5 +1,10 @@
 # WILL OS
 
+## V3.1-A · isolated trust research
+
+Read docs/V31_TRUST.md. Windows and phone first. Plan whole private workspace protection, then future automatic sync. tests/trust.test.ts and tests/vault.test.ts are disposable models only. Never import them from a Worker or client.
+
+
 ## V3.0-C · locally tested · 14 December 2026
 
 Use docs/ROADMAP_V3.md and docs/V3_ACCEPTANCE.md. Keep .willphotos separate from the workspace reader. Omit the AES-GCM additionalData property entirely on legacy workspace paths. Never expose gallery receipts to visitors or auto-publish recovered drafts. Keep per-turn Codex approval, privacy filtering and unknown usage states. Use synthetic Workerd and companion fixtures only until new owner approval. No live release, Windows install or V3.1 configuration under previous approvals.

@@ -14,3 +14,7 @@ Use the [sequence and dependencies](V3_ROADMAP.md) and [evidence log](../PROGRES
 ## Conditional work
 
 V3.1 requires device, protection and budget choices before planning account recovery, stronger authentication, encryption at rest, private-origin changes or Calendar OAuth. Reuse existing summaries for Weekly Review, Personal Wrapped and reminders. V3.2 sync requires an explicit model for ownership, conflict handling, recoverability, cost and revocation. Retain local-first operation and manual encrypted transfer meanwhile.
+
+## V3.1-A · isolated prototypes
+
+The owner selected Windows and phone, whole workspace encryption and future automatic sync. See [trust research](V31_TRUST.md). Prototype checks passed. No real enrollment, origin split, data rewrite or sync.
