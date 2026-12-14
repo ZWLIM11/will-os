@@ -1,6 +1,7 @@
+import { identityHome } from "../design/v1.mjs";
 export const identity = {
   label: "Me-Myself",
-  url: "https://me-myself.limziwei2004.workers.dev/",
+  url: identityHome,
 };
 export const publicPages = {
   "/": "My World. Redefined.",

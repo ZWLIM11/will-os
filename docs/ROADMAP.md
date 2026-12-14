@@ -1,4 +1,9 @@
 Verified tasks: 33/39 (task count only). Owner authorized all six local phases. See PROGRESS.md for scope, acceptance evidence and open release gates. Commit references use local tags phase-N.
+
+### WILL ecosystem v1
+
+Shared contract, Me-Myself adoption, automated checks and isolated previews complete on feature branches. Owner review and production approval are outstanding. See PROGRESS.md.
+
 ### Phase 1 — Foundation (v0.1, suggested Week 1)
 
 **Goal:** A deployable, responsive shell with the existing app launcher and a secure private workspace boundary.

@@ -1,5 +1,10 @@
 # WILL OS releases
 
+## Preview · WILL ecosystem v1 · 14 December 2026
+
+Added framework-independent tokens and navigation, four static variants per public route and accessible switchers. Identity links stay in the same tab and carry only a palette. Private preferences and session checks remain local to Sanctuary. Cross-site preview checks passed.
+
+
 ## In-page Codex · 14 December 2026
 
 Released 833fb13 on GitHub main and Cloudflare. Verified public files and signed-out access controls after deployment. Installed and launched the per-user Windows Startup shortcut and updated the GitHub About instructions. Authenticated browser testing used a local Worker with simulated Codex turns.

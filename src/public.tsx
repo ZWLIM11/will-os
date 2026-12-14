@@ -1,3 +1,5 @@
+import { destinations, themes, osPath, identityPath } from "../design/v1.mjs";
+import { LayoutGrid, Contrast } from "lucide-react";
 import { renderToStaticMarkup } from "react-dom/server";
 import {
   ArrowUpRight,
@@ -88,7 +90,7 @@ function AppCard({
     <a
       className="tile"
       href={route}
-      target={external ? "_blank" : undefined}
+
       rel={external ? "noopener noreferrer" : undefined}
     >
       <Etching kind={icon} />
@@ -199,7 +201,6 @@ function Portfolio() {
           Deciding where to eat? Open the food discovery project on Me-Myself.
         </p>
         <a
-          target="_blank"
           rel="noopener noreferrer"
           href={identity.url + "projects/makan-mana/"}
         >
@@ -209,7 +210,7 @@ function Portfolio() {
     </section>
   );
 }
-export function render(path: keyof typeof publicPages) {
+export function render(path: keyof typeof publicPages, theme = "") {
   const cards =
     path === "/"
       ? launcher.filter((entry) => entry.enabled)
@@ -220,13 +221,13 @@ export function render(path: keyof typeof publicPages) {
           route: identity.url + anchor,
         }));
   const [eyebrow, blurb, action, anchor, section] = pages[path];
-  return renderToStaticMarkup(
+  const markup = renderToStaticMarkup(
     <div className="hub">
       <a href="#main" className="skip">
         Skip to content
       </a>
       <header className="mast">
-        <a className="logo" aria-label="WILL OS home" href="/">
+        <a className="logo will-mark" aria-label="WILL OS home" href="/">
           WILL.
         </a>
         <nav aria-label="Public pages">
@@ -244,10 +245,51 @@ export function render(path: keyof typeof publicPages) {
             </a>
           ))}
         </nav>
-        <a className="lock" href="/app">
-          <LockKeyhole /> The Sanctuary
-        </a>
+        <div className="will-tools">
+          <button
+            className="will-toggle"
+            aria-label="Switch application · WILL OS"
+            popoverTarget="will-apps"
+          >
+            <LayoutGrid />
+            <span className="will-name">WILL OS</span>
+          </button>
+          <button
+            className="will-toggle"
+            aria-label="Choose theme"
+            popoverTarget="will-themes"
+          >
+            <Contrast />
+          </button>
+          <a className="lock" href="/app">
+            <LockKeyhole /> The Sanctuary
+          </a>
+        </div>
       </header>
+      <div popover="auto" className="will-panel" id="will-apps">
+        <span className="will-label">Applications</span>
+        {destinations.map(([label, href]) => (
+          <a
+            key={label}
+            href={href.startsWith("#") ? identity.url + href : href}
+          >
+            {label}
+          </a>
+        ))}
+      </div>
+      <div popover="auto" className="will-panel" id="will-themes">
+        <span className="will-label">Appearance</span>
+        {themes.map((name) => (
+          <a
+            key={name}
+            href={osPath(path, name)}
+            aria-current={name === (theme || "Obsidian") ? "true" : undefined}
+          >
+            <span className="will-swatch" data-choice={name} />
+            {name}
+          </a>
+        ))}
+      </div>
       <main id="main">
         <section className="vista">
           <Panorama />
@@ -270,7 +312,6 @@ export function render(path: keyof typeof publicPages) {
               className="primary"
               href={identity.url + anchor}
               rel="noopener noreferrer"
-              target="_blank"
             >
               {action}
               <ArrowUpRight />
@@ -304,4 +345,11 @@ export function render(path: keyof typeof publicPages) {
       </footer>
     </div>,
   );
+  return markup.replace(/href="([^"]+)"/g, (attr, href: string) => {
+    if (Object.hasOwn(publicPages, href))
+      return 'href="' + osPath(href, theme) + '"';
+    if (href.startsWith(identity.url))
+      return 'href="' + identityPath(href, theme) + '"';
+    return attr;
+  });
 }

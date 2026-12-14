@@ -1,5 +1,16 @@
 # WILL OS · 33/39 checklist items verified locally
 
+## Ecosystem design v1 · 14 December 2026 · feature/will-ecosystem
+
+Based on 7c2bed7 and Me-Myself bb57667. Reviewed both navigation models, palettes, assets, animation and room routing, project generation and Cloudflare boundaries. Delivered shared styles and link contracts, accessible app and theme switchers, static themed pages, same-tab links and outbound theme handoff. No changes to authentication or production configuration.
+
+npm run verify passed lint, TypeScript, 30 unit tests, security checks, builds and 37 Chrome tests. Both Cloudflare dry runs passed at 364.34 and 360.12 KiB gzip. npm audit found zero vulnerabilities. Fixed the switcher's accessible name after axe flagged a visible label mismatch. The disposable local Worker logged its known TLS warnings. Design mirrors matched. The Me-Myself tracker records gallery and external-link limits.
+
+Public previews are [WILL OS](https://will-os-design-v1.limziwei2004.workers.dev/) and [Me-Myself](https://me-myself-design-v1.limziwei2004.workers.dev/). Wrangler was signed out. The Cloudflare connector created separate Workers serving public files with no bindings. Production modification times remained unchanged. All 30 platform and 110 portfolio responses matched staged SHA-256 hashes. /app, /login, /api/session, /auth/pc and private asset probes returned 404 on both previews. Explicit owner links go to the protected production route. Chrome verified four-theme round trips, Reading Room, Gaming Room and the return wordmark at 390, 820 and 1440 px. Local visual review covered 18 pairs at those widths. Physical devices and non-Chromium engines remain unverified.
+
+**Next action** Review the preview pair with the owner. Obtain explicit production approval before merging or deploying either project. If approved, publish Me-Myself first so its theme parser and room links are ready, then WILL OS. Recheck route isolation and appearance on both sites.
+
+
 ## Integrated Codex · 14 December 2026 · live on main at 833fb13
 
 The owner requested a native in-page workspace with Windows sign-in startup and authorized merging the tested integration to Cloudflare. No real turns, billing, direct repository writes by Codex or remote shell access are authorized. Base is 1d7ece7 including the dfca904 release record. No previous desktop shortcut, install folder or port 4179 listener.

@@ -354,3 +354,51 @@ test("static public identity, direct links and mobile width", async ({
     }
   }
 });
+
+test("public appearance stays script-free and passes only the palette", async ({
+  page,
+}) => {
+  test.setTimeout(65000);
+  const origin = "http://127.0.0.1:4272";
+  for (const [i, theme] of [
+    "Ivory",
+    "Silver",
+    "System",
+    "Obsidian",
+  ].entries()) {
+    await page.setViewportSize({
+      width: [1440, 820, 390, 320][i],
+      height: 840,
+    });
+    await page.goto(origin + "/gallery");
+    await page.getByRole("button", { name: "Choose theme" }).press("Enter");
+    await page.locator("#will-themes").getByText(theme).click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+    await expect(page.locator("script")).toHaveCount(0);
+    await expect(page.locator(".mast nav a").first()).toHaveAttribute(
+      "href",
+      "/" + theme.toLowerCase(),
+    );
+    await page.getByRole("button", { name: "Switch application" }).click();
+    await expect(page.locator("#will-apps a")).toHaveCount(8);
+    await expect(page.locator("#will-apps a").last()).toHaveAttribute(
+      "href",
+      "/app",
+    );
+    await expect(page.locator("#will-apps a").nth(4)).toHaveAttribute(
+      "href",
+      "https://me-myself.limziwei2004.workers.dev/?will-theme=" +
+        theme +
+        "#books",
+    );
+    await page.keyboard.press("Escape");
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBeTruthy();
+    expect(
+      (await new AxeBuilder({ page }).analyze()).violations.map((v) => v.id),
+    ).toEqual([]);
+  }
+});

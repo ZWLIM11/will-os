@@ -1,3 +1,4 @@
+import { canonical, identityPath } from "../design/v1.mjs";
 import { Suspense, lazy, useEffect, useRef, useState } from "react";
 import { Boundary } from "./app/Boundary";
 import { BrowserRouter, Link, useLocation } from "react-router-dom";
@@ -11,7 +12,7 @@ import {
   Settings as Gear,
 } from "lucide-react";
 import { apps, phase, type Entry } from "./app/registry";
-import { identity } from "./identity";
+
 import { Landscape } from "./components/Landscape";
 import { set, usePref } from "./app/prefs";
 
@@ -46,8 +47,9 @@ const Companion = lazy(() => import("./modules/Companion"));
 const Market = lazy(() => import("./modules/Market"));
 const Settings = lazy(() => import("./modules/Settings"));
 function External() {
+  const theme = canonical(usePref("theme", "Dark"));
   return (
-    <a href={identity.url} target="_blank" rel="noopener noreferrer">
+    <a href={identityPath("", theme)} rel="noopener noreferrer">
       <Globe />
       Me-Myself
       <ArrowUpRight />
@@ -72,6 +74,7 @@ import { Shortcuts, Pin, Alerts } from "./modules/Controls";
 import { capture, captures, CaptureTools } from "./modules/Capture";
 import { useLayout } from "./app/prefs";
 function Overview() {
+  const theme = canonical(usePref("theme", "Dark"));
   const { ids, hidden } = useLayout();
   const focus = usePref("focus") === "true";
   return (
@@ -86,8 +89,7 @@ function Overview() {
           <p>My world. My rules. My creations.</p>
           <a
             className="primary"
-            href={identity.url}
-            target="_blank"
+            href={identityPath("", theme)}
             rel="noopener noreferrer"
           >
             Explore my universe <ArrowUpRight />
@@ -96,7 +98,7 @@ function Overview() {
       )}
       <div className="between">
         <h2>Quick access</h2>
-        <a href={identity.url + "#playground"} target="_blank" rel="noreferrer">
+        <a href={identityPath("#playground", theme)} rel="noreferrer">
           The Playground <ArrowUpRight />
         </a>
       </div>
@@ -338,11 +340,7 @@ function Shell() {
     {
       name: "Launch games on Me-Myself",
       run: () =>
-        window.open(
-          identity.url + "#playground",
-          "_blank",
-          "noopener,noreferrer",
-        ),
+        window.location.assign(identityPath("#playground", canonical(theme))),
     },
   ].filter((c) => c.name.toLowerCase().includes(q.toLowerCase()));
   function navigateResults(e: React.KeyboardEvent<HTMLDialogElement>) {

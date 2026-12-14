@@ -1,4 +1,9 @@
 # WILL OS
+
+## Design branch · 14 December 2026
+
+The owner authorized both public designs on feature/will-ecosystem, including edits to Me-Myself and isolated public Cloudflare previews. Production and merges remain gated. WILL OS owns design/v1.css and design/v1.mjs. See docs/DESIGN_SYSTEM.md and PROGRESS.md. Keep public pages script-free and share only the theme name. No private files or bindings on preview Workers. Keep the installed companion unchanged.
+
 The owner authorized the integrated Codex workspace, current-user Windows startup and deploying the tested integration. Installed the tray from npm run install:companion. It is separate from the checkout. Quit and reinstall for future tested desktop updates. Do not start model turns in tests. Keep port 4179 loopback-only and require a scoped owner grant. Keep the 4178 fallback and 4287 mock separate. Review docs/CODEX_INTEGRATION.md and PROGRESS.md.
 Current release on 14 December 2026 is 833fb13. GitHub main and Cloudflare confirmed the integrated Command Center. The Windows tray starts at user sign-in and opens from the Start menu as WILL OS Codex. PowerShell and a pairing code are only for the optional manual 4178 launcher. Never capture the code. See PROGRESS.md for live checks and pending owner acceptance. Carry this report on docs/public-release until the next approved release.
 Run Codex only through the dedicated local companion. Keep real execution out of the hosted Worker, demo, normal Sanctuary and automated test suite. The two synthetic ChatGPT turns on 14 December were used. Do not repeat either Codex test script without new authorization. Never use a real project as a fixture or fall back to API billing. See docs/CODEX_INTEGRATION.md before changing provider behavior.

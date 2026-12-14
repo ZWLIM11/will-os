@@ -39,23 +39,23 @@
 }
 .hub .logo {
   font-size: 27px;
-  color: #f6f3ec;
+  color: var(--ink);
 }
 .hub a:hover {
   text-decoration: none;
 }
 .lock {
   justify-self: end;
-  border: 1px solid #45464c;
-  color: #e7e6e2;
+  border: 1px solid var(--line);
+  color: var(--ink);
   padding: 10px 17px;
   font-size: 13px;
   border-radius: 24px;
 }
 .hub .lock:hover,
 .tile:hover {
-  background: #1a1c22;
-  border-color: #696c73;
+  background: var(--raised);
+  border-color: var(--muted);
 }
 .lock svg,
 .hub footer svg {
@@ -130,7 +130,7 @@
   padding: 13px 20px;
   font-size: 14px;
   gap: 22px;
-  background: #f2f0ea;
+  background: var(--will-paper);
   color: #15161b;
   border-radius: 8px;
 }
@@ -166,7 +166,7 @@
 }
 .heading small,
 .tile small {
-  color: #b3b5bf;
+  color: var(--muted);
   font-size: 11px;
 }
 .tiles {
@@ -176,8 +176,8 @@
 }
 .tile {
   border: 1px solid var(--line);
-  background: linear-gradient(116deg, #141519, #17191f);
-  border-radius: 14px;
+  background: linear-gradient(116deg, var(--panel), var(--raised));
+  border-radius: var(--will-card);
   width: 100%;
   display: flex;
   flex-direction: column;
@@ -195,12 +195,12 @@
 .tile h3 {
   font: 400 clamp(24px, 2vw, 30px)/1.15 Georgia;
   letter-spacing: -0.026em;
-  text-shadow: 0 2px 14px #101116;
+  text-shadow: 0 2px 14px var(--panel);
 }
 .tile p {
   margin: 4px 0 0;
   font-size: 13px;
-  color: #b6b8c0;
+  color: var(--muted);
 }
 .tile > svg:not(.etch) {
   position: absolute;
@@ -208,7 +208,7 @@
   top: 20px;
   width: 20px;
   height: 20px;
-  color: #c4c5cb;
+  color: var(--muted);
 }
 .tile .etch {
   position: absolute;
@@ -216,8 +216,8 @@
   height: auto;
   top: 15%;
   right: 4%;
-  color: #9298a4;
-  opacity: 0.68;
+  color: var(--muted);
+  opacity: 0.48;
   z-index: -1;
   stroke-width: 1;
   mask-image: linear-gradient(120deg, transparent 4%, black 65%);
@@ -446,4 +446,38 @@
 }
 .prints a {
   text-decoration: underline;
+}
+
+.hub .mast .will-tools {
+  justify-self: end;
+}
+.hub .mast .lock {
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
+@media (max-width: 1130px) {
+  .hub .mast .will-name {
+    display: none;
+  }
+}
+@media (max-width: 560px) {
+  .hub .mast {
+    gap: 8px;
+  }
+  .hub .mast .lock {
+    font-size: 12px;
+    gap: 6px;
+    padding: 8px;
+  }
+  .hub .mast .will-mark {
+    font-size: 19px;
+  }
+}
+@media (max-width: 365px) {
+  .hub .mast .lock svg {
+    display: none;
+  }
+  .hub .mast .lock {
+    font-size: 11px;
+  }
 }

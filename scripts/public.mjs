@@ -1,3 +1,4 @@
+import { themes, osPath } from "../design/v1.mjs";
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { build } from "vite";
 import { publicPages } from "../src/identity.ts";
@@ -35,24 +36,30 @@ const expected = new Set(["public.html", "404.html", "_headers", "assets"]);
 if (/<script/i.test(shell)) throw Error("The public site must be script-free");
 for (const [route, title] of Object.entries(publicPages)) {
   if (!/^\/(?:[a-z-]+)?$/.test(route)) throw Error("Invalid public route");
-  const file = (route.slice(1) || "index") + ".html";
-  if (expected.has(file)) throw Error("Duplicate public page");
-  expected.add(file);
-  const body = render(route);
-  if (/<script\b|\son[a-z]+=|javascript:/i.test(body))
-    throw Error("Unexpected script in public document");
-  const safe = title.replaceAll("&", "&amp;").replaceAll("<", "&lt;");
-  writeFileSync(
-    new URL(file, root),
-    shell
-      .replace(
-        "</head>",
-        () =>
-          `<meta name="description" content="${safe} · Will’s projects, games, photography and reading room."><meta property="og:title" content="WILL OS · ${safe}"><meta property="og:type" content="website"><meta property="og:image" content="${config.vars.SITE_ORIGIN}/assets/public-release.png"><link rel="canonical" href="${config.vars.SITE_ORIGIN}${route}"></head>`,
-      )
-      .replace('<div id="root"></div>', () => body)
-      .replace(/<title>.*?<\/title>/, () => `<title>WILL OS · ${safe}</title>`),
-  );
+  for (const theme of ["", ...themes]) {
+    const file = (osPath(route, theme).slice(1) || "index") + ".html";
+    if (expected.has(file)) throw Error("Duplicate public page");
+    expected.add(file);
+    const body = render(route, theme);
+    if (/<script\b|\son[a-z]+=|javascript:/i.test(body))
+      throw Error("Unexpected script in public document");
+    const safe = title.replaceAll("&", "&amp;").replaceAll("<", "&lt;");
+    writeFileSync(
+      new URL(file, root),
+      shell
+        .replace("<html ", '<html data-theme="' + (theme || "Obsidian") + '" ')
+        .replace(
+          "</head>",
+          () =>
+            `<meta name="description" content="${safe} · Will’s projects, games, photography and reading room."><meta property="og:title" content="WILL OS · ${safe}"><meta property="og:type" content="website"><meta property="og:image" content="${config.vars.SITE_ORIGIN}/assets/public-release.png"><link rel="canonical" href="${config.vars.SITE_ORIGIN}${route}"></head>`,
+        )
+        .replace('<div id="root"></div>', () => body)
+        .replace(
+          /<title>.*?<\/title>/,
+          () => `<title>WILL OS · ${safe}</title>`,
+        ),
+    );
+  }
 }
 writeFileSync(
   new URL("public.html", root),

@@ -1,0 +1,212 @@
+/* WILL OS 1.0.0 — source of truth. Compact 700px, tablet 960px. */
+:root,
+:root[data-will] {
+  color-scheme: dark;
+  --bg: #0a0b0d;
+  --panel: #131418;
+  --raised: #1c1e23;
+  --ink: #f4f4f4;
+  --muted: #acaeb7;
+  --line: #303138;
+  --focus: #c2d4f0;
+  --will-paper: #f2f0ea;
+  --will-night: #101319;
+  --will-display: Georgia, "Times New Roman", serif;
+  --will-ui: system-ui, sans-serif;
+  --will-unit: 4px;
+  --will-gap: calc(3 * var(--will-unit));
+  --will-pad: calc(6 * var(--will-unit));
+  --will-border: 1px solid var(--line);
+  --will-control: 8px;
+  --will-card: 14px;
+  --will-dialog: 18px;
+  --will-shadow: 0 18px 52px #0003, 0 4px 12px #0001;
+  --will-icon: 18px;
+  --will-hit: 44px;
+  --will-fast: 180ms;
+  --will-slow: 420ms;
+  --will-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --will-compact: 700px;
+  --will-tablet: 960px;
+  --will-field: var(--panel);
+  --will-nav: color-mix(in srgb, var(--bg) 94%, transparent);
+  --will-ring: 2px solid var(--focus);
+  --will-accent: var(--ink);
+}
+:root:is([data-theme="Ivory"], [data-theme="Light"], [data-will="Ivory"]) {
+  color-scheme: light;
+  --bg: #f0efe9;
+  --panel: white;
+  --raised: #e9e8e3;
+  --ink: #161616;
+  --muted: #575757;
+  --line: #d4d2cc;
+  --focus: #244a7a;
+}
+@media (prefers-color-scheme: light) {
+  :root:is([data-theme="System"], [data-will="System"]) {
+    color-scheme: light;
+    --bg: #f0efe9;
+    --panel: white;
+    --raised: #e9e8e3;
+    --ink: #161616;
+    --muted: #575757;
+    --line: #d4d2cc;
+    --focus: #244a7a;
+  }
+}
+:root:is([data-theme="Silver"], [data-will="Silver"]) {
+  color-scheme: light;
+  --bg: #e7eaf0;
+  --panel: #f7f9fc;
+  --raised: #d7dfe9;
+  --ink: #111d2e;
+  --muted: #465468;
+  --line: #b9c4d3;
+  --focus: #174989;
+}
+:root .will-mark {
+  font: 600 25px/1 var(--will-display);
+  letter-spacing: 0.32em;
+  text-decoration: none;
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--will-hit);
+}
+:root .will-tools {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  flex: none;
+}
+:root .will-tools .will-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 10px;
+  height: var(--will-hit);
+  min-width: var(--will-hit);
+  width: auto;
+  font: 500 13px var(--will-ui);
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--ink);
+  background: transparent;
+  border: 0;
+  border-radius: var(--will-control);
+  cursor: pointer;
+  transition: background var(--will-fast);
+}
+:root .will-tools .will-toggle:hover {
+  background: var(--raised);
+}
+:root .will-tools svg {
+  width: var(--will-icon);
+  height: var(--will-icon);
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.65;
+}
+:root .will-panel {
+  box-sizing: border-box;
+  position: fixed;
+  inset: 76px max(16px, 5vw) auto auto;
+  margin: 0;
+  background: var(--panel);
+  color: var(--ink);
+  font: 14px/1.4 var(--will-ui);
+  width: min(302px, calc(100vw - 32px));
+  max-height: calc(100dvh - 96px);
+  overflow: auto;
+  border: var(--will-border);
+  border-radius: var(--will-card);
+  padding: 12px;
+  box-shadow: var(--will-shadow);
+  overscroll-behavior: contain;
+}
+:root .will-panel .will-label {
+  display: block;
+  margin: 8px 12px 12px;
+  font: 600 10px var(--will-ui);
+  letter-spacing: 0.16em;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+:root .will-panel :is(a, button) {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: var(--will-hit);
+  padding: 8px 12px;
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: var(--will-gap);
+  font: 500 14px var(--will-ui);
+  color: var(--ink);
+  letter-spacing: 0;
+  text-decoration: none;
+  background: none;
+  border: none;
+  border-radius: var(--will-control);
+}
+:root
+  .will-panel
+  :is(a, button):is(:hover, [aria-current="true"], [aria-pressed="true"]) {
+  background: var(--raised);
+}
+:root .will-panel :is([aria-current="true"], [aria-pressed="true"])::after {
+  content: "✓";
+  margin-left: auto;
+}
+:root .will-panel .will-swatch {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--will-night);
+  border: 1px solid var(--muted);
+}
+:root .will-panel [data-choice="Ivory"] {
+  background: var(--will-paper);
+}
+:root .will-panel [data-choice="Silver"] {
+  background: #b9c4d3;
+}
+:root .will-panel [data-choice="System"] {
+  background: linear-gradient(
+    90deg,
+    var(--will-night) 50%,
+    var(--will-paper) 50%
+  );
+}
+:root :is(.will-panel, .will-tools) :focus-visible,
+:root .will-mark:focus-visible {
+  outline: var(--will-ring);
+  outline-offset: 1px;
+}
+@media (max-width: 960px) {
+  :root .will-tools .will-name {
+    display: none;
+  }
+}
+@media (max-width: 700px) {
+  :root .will-mark {
+    font-size: 20px;
+    letter-spacing: 0.24em;
+  }
+  :root .will-tools {
+    gap: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --will-fast: 0ms;
+    --will-slow: 0ms;
+  }
+}
+@media (forced-colors: active) {
+  :root .will-panel {
+    border: 1px solid CanvasText;
+  }
+}
