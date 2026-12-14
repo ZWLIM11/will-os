@@ -57,3 +57,11 @@ Before direct repository access, obtain separate permission for a named reposito
 ## Official references
 
 The [app-server protocol](https://developers.openai.com/codex/app-server) covers initialization, threads, turns and notifications. [Codex authentication](https://developers.openai.com/codex/auth) describes sign-in choices. Custom [Sign in with ChatGPT integration](https://developers.openai.com/siwc/token-sharing-open-source/codex-app-server) depends on [preview eligibility and limits](https://developers.openai.com/siwc/token-sharing-open-source/preview-limitations). No custom registration was assumed. The separate [Managed Agents API](https://developers.openai.com/api/docs/guides/agents-api/overview) is outside the authorized budget.
+
+## V3.0 local branch
+
+The PC adapter advertises protocol 1 on the existing endpoint. Older replies without a version remain labelled legacy. An explicit version mismatch stops the client. Connection and usage separates the WILL OS session, browser permission where exposed, bridge response and current turn. An approved turn uses the existing account and [app-server rate-limit check](https://developers.openai.com/codex/app-server/). Only reported percentages flow into the in-memory job. These are pre-turn windows, not live balances or a guarantee of available usage. No extra provider probe runs on panel load.
+
+Review shows the actual JSON text of this turn and its UTF-8 length. Prior context remains in the provider thread on follow-up. The source limit applies to file bytes. Recheck excerpts and branch before each approval. Draft checkpoint provides a prompt only. Attach safe excerpts yourself. Preview does not authorize running, applying changes or exporting. Treat incomplete output as partial and check status before considering any new submission. Confirmed transcript downloads are plaintext. Keep them out of the repository.
+
+The tests use simulated accounts, permissions and responses. Live acceptance and Windows package changes require separate permission. See [acceptance instructions](V3_ACCEPTANCE.md).

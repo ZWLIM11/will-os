@@ -111,6 +111,10 @@ export class CodexRoom {
       return;
     }
     if (!busy(job.status)) return;
+    if (type === "allowance") {
+      job.usage = value;
+      return;
+    }
     if (type === "ready") {
       if (job.status === "Stopping") return this.finish("lost");
       job.model = value;
@@ -285,6 +289,7 @@ export class CodexRoom {
         updated,
         count,
         deltas,
+        usage: job.usage,
         prompt: job.prompt,
         history: job.history,
         text: redact(safe),

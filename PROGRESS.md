@@ -1,4 +1,15 @@
-# WILL OS · 33/39 checklist items verified locally
+# WILL OS · V3 continuity (legacy checklist 33/39)
+
+## V3.0-C · locally tested · 14 December 2026
+
+Branch feature/v3-continuity. Baseline 1f0484b, A 68d891b, B 1f7b348. C checkpoint is the commit introducing this entry. See docs/ROADMAP_V3.md for scope and docs/RECOVERY.md for recovery and rollback.
+
+- C1 locally tested. Gallery, PhotoBatch, PhotoRecovery, photoBackup and PhotoLibrary support ten-item queues, draft-only recovery and transactional publication review. Existing SQLite schema retained. Owner-only operation receipts are capped at 200. Tested 10 and 11 inputs, mixed failures, a dropped response, checking the catalogue, rejected consent, private draft visibility, encrypted round trip, truncation, collisions and private recovery with new IDs. No live uploads. Gallery exports are processed copies only.
+- C2 locally tested. CodexRun, pcClient, CodexRoom, runtime and bridge show connection, review, usage and incomplete states. Synthetic tests cover permissions, protocol mismatch, byte limits, exact request comparison, simulated follow-up, stop and no automatic retry. No real provider requests or Windows installation. B follow-up fixed initial title focus. Two actions outside typing verified at 360 px and with keyboard.
+- C3 locally tested. Earlier runs found an ambiguous text selector and a Chrome exception when an optional Web Crypto parameter was explicitly undefined. Reproduced and fixed both. Final npm run verify passed lint, type checking, 35 unit tests, repository security checks, builds and 43 browser tests. Both Wrangler dry runs passed. Bundled companion syntax passed. Local Workerd TLS warnings did not prevent test assertions. Dependency audit found zero vulnerabilities during V3, no dependency changes. Shared design check, Me-Myself checks and cross-site navigation with simulated photos passed. No Me-Myself source change. No push or deployment.
+- Remaining. Physical phone, screen reader, non-Chromium browser, real storage exhaustion, owner workflow acceptance, real Codex and live gallery use are unverified. No live provider or deployment approval for V3. No assumptions about V3.1 devices, budget, authentication or sync.
+- Exact next action. Review docs/V3_ACCEPTANCE.md step 1 in a disposable profile, then arrange the physical device and assistive technology checks. Obtain separate owner approval before live testing, installing a companion or deploying. Roll back code to the prior verified build independently of data. Retain the V3 reader and verified backups.
+
 
 ## V3.0-B · daily workspace
 

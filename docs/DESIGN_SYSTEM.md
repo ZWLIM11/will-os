@@ -23,3 +23,7 @@ The five canonical public routes default to Obsidian. Selecting a theme opens it
 Run `node scripts/design-sync.mjs <me_myself-directory> --write` from WILL OS after updating a v1 file. Rerun without --write to detect drift. Commit both snapshots. Introduce a new major alongside v1 for breaking changes. Both builds must work without fetching code from a sibling deployment.
 
 Preview Workers serve compressed static snapshots of dist/public and Me-Myself dist with public peer destinations remapped and the protected owner link pointing to production. They support GET and HEAD, deny unknown paths and instruct robots not to index. They are independent of production build hooks. Exclude dist/connected, owner code, demo assets, bindings and activation data. Recheck file hashes after a refresh.
+
+## V3.0 local branch
+
+Retain existing palettes, routes and native controls. Capture starts on the title. Use named selection controls, textual status and visible ordering buttons. Preview publication separately from private upload. Explicitly identify offline, unknown and incomplete turns. Preserve contrast, keyboard navigation and reduced motion.

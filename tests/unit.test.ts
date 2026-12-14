@@ -1,4 +1,4 @@
-import { it, expect } from "vitest";
+import { it, expect, vi } from "vitest";
 import { apps, validate } from "../src/app/registry";
 import { identity } from "../src/identity";
 import { protect } from "../server/access.mjs";
@@ -465,4 +465,30 @@ it("uses local midnight and inclusive Monday weeks across a year without leaking
     "learning",
     "note",
   ]);
+});
+
+import { bridgeVersion, pcClient } from "../src/modules/pcClient";
+it("recognizes both v1 responses and rejects mismatched PC protocols", () => {
+  expect(bridgeVersion({ protocol: 1 })).toBe("v1");
+  expect(bridgeVersion({})).toContain("legacy");
+  expect(() => bridgeVersion({ protocol: 2 })).toThrow("protocol");
+});
+
+it("distinguishes denied browser permission from an offline companion without sending another request", async () => {
+  const fetchMock = vi
+    .fn()
+    .mockResolvedValueOnce(Response.json({ ticket: "t".repeat(43) }))
+    .mockRejectedValueOnce(new TypeError("Failed to fetch"));
+  vi.stubGlobal("navigator", {
+    permissions: { query: async () => ({ state: "denied" }) },
+  });
+  vi.stubGlobal("fetch", fetchMock);
+  try {
+    await expect(pcClient(() => {})({ action: "status" })).rejects.toThrow(
+      "permission",
+    );
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  } finally {
+    vi.unstubAllGlobals();
+  }
 });

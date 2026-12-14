@@ -1,5 +1,10 @@
 # WILL OS
 
+## V3.0-C · locally tested · 14 December 2026
+
+Use docs/ROADMAP_V3.md and docs/V3_ACCEPTANCE.md. Keep .willphotos separate from the workspace reader. Omit the AES-GCM additionalData property entirely on legacy workspace paths. Never expose gallery receipts to visitors or auto-publish recovered drafts. Keep per-turn Codex approval, privacy filtering and unknown usage states. Use synthetic Workerd and companion fixtures only until new owner approval. No live release, Windows install or V3.1 configuration under previous approvals.
+
+
 ## V3.0-B · daily workspace
 
 Keep work report sources limited to explicit task, learning and note choices. Linked snapshot text is historical. Companion must filter permissions before summary calculations. Preserve optional source IDs, dates and timestamps in edits.

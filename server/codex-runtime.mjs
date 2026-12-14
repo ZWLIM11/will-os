@@ -99,6 +99,7 @@ export function requireAllowance(response) {
   )
     throw Error("usage");
   if (windows.some((w) => w.usedPercent >= 100)) throw Error("limit");
+  return windows.map((w) => w.usedPercent);
 }
 export async function checkAccount(api) {
   const account = await api.request("account/read", { refreshToken: false });
@@ -262,12 +263,13 @@ export async function openCodex(emit, signal) {
       async start(text) {
         await checkAccount(api);
         await checkTools(api, threadId);
-        requireAllowance(
+        const usage = requireAllowance(
           await api.request("account/rateLimits/read", {}).catch(() => {
             throw Error("usage");
           }),
         );
         signal.throwIfAborted();
+        emit("allowance", usage);
         emit("ready", model);
         signal.throwIfAborted();
         const { turn } = await api.request("turn/start", {

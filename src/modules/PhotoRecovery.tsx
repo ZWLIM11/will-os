@@ -1,0 +1,162 @@
+import { useEffect, useRef, useState } from "react";
+import { useFresh } from "../app/Session";
+import type { Library } from "./Gallery";
+import { exportPhotos, openPhotos } from "./photoBackup";
+
+type Photos = Awaited<ReturnType<typeof openPhotos>>["photos"];
+export default function PhotoRecovery({
+  library,
+  locked,
+  wait,
+  empty,
+  stage,
+}: {
+  library: Library;
+  locked: boolean;
+  wait: (b: boolean) => void;
+  empty: boolean;
+  stage: (p: Photos) => void;
+}) {
+  const [pass, setPass] = useState(""),
+    [ids, choose] = useState<string[]>([]),
+    [msg, say] = useState("");
+  const verify = useFresh();
+  const active = useRef<AbortController | null>(null);
+  useEffect(() => () => active.current?.abort(), []);
+  const selected = library.photos
+    .filter((p) => ids.includes(p.id))
+    .map((p) => p.id);
+  async function run(file?: File) {
+    const controller = new AbortController();
+    active.current = controller;
+    wait(true);
+    say("");
+    try {
+      if (file) {
+        say("Checking the encrypted file…");
+        const doc = await openPhotos(file, pass);
+        if (controller.signal.aborted) return;
+        const missing = doc.photos.filter(
+          (p) =>
+            !library.photos.some((q) => q.id === p.id) &&
+            !library.receipts?.some(([key]) => key === p.id),
+        );
+        const skipped = doc.photos.length - missing.length;
+        if (missing.length) stage(missing);
+        say(
+          "Verified " +
+            doc.created.slice(0, 10) +
+            " · revision " +
+            doc.revision +
+            ". " +
+            skipped +
+            " already present or previously recovered. " +
+            missing.length +
+            " staged for local review. Nothing uploaded.",
+        );
+      } else {
+        if (
+          !(await verify("Back up selected gallery photos")) ||
+          controller.signal.aborted
+        )
+          return;
+        say("Preparing encrypted copies…");
+        const blob = await exportPhotos(
+          library,
+          selected,
+          pass,
+          controller.signal,
+        );
+        if (controller.signal.aborted) return;
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download =
+          "gallery-" +
+          new Date().toISOString().replaceAll(":", "-") +
+          ".willphotos";
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+        say(
+          "Download requested. Reopen the file here to verify it before relying on it.",
+        );
+        choose([]);
+      }
+    } catch {
+      say(
+        file
+          ? "Unable to verify this file. Check your passphrase and backup. Nothing was restored."
+          : "Backup stopped. Check the catalogue, sign-in and connection before trying again.",
+      );
+    } finally {
+      setPass("");
+      wait(false);
+      active.current = null;
+    }
+  }
+  return (
+    <details>
+      <summary>Back up or recover photos</summary>
+      <p>
+        Save up to 10 processed photos, thumbnails and details per encrypted
+        file. Keep your originals separately. Allow 17 MB per file. You’ll need
+        this passphrase to recover it.
+      </p>
+      <fieldset disabled={locked}>
+        <legend>Encrypted gallery file</legend>
+        <label>
+          Gallery file passphrase
+          <input
+            type="password"
+            autoComplete="new-password"
+            value={pass}
+            onChange={(e) => setPass(e.target.value)}
+            placeholder="At least 12 characters"
+          />
+        </label>
+        {library.photos.map((p) => (
+          <label className="row" key={p.id}>
+            <input
+              type="checkbox"
+              checked={selected.includes(p.id)}
+              disabled={!selected.includes(p.id) && selected.length >= 10}
+              onChange={(e) =>
+                choose(
+                  e.target.checked
+                    ? [...selected, p.id]
+                    : selected.filter((id) => id !== p.id),
+                )
+              }
+            />
+            Export copy · {p.title} ({p.published ? "public" : "draft"})
+          </label>
+        ))}
+        <button
+          disabled={pass.length < 12 || !selected.length}
+          onClick={() => void run()}
+        >
+          Download encrypted photos
+        </button>
+        <p>
+          Open a file to check it. Missing photos go into local review above.
+          Uploading adds private drafts with new links. Existing photos stay as
+          they are.
+        </p>
+        {!empty && <p>Finish your local queue before opening a backup.</p>}
+        <label>
+          Open photo backup
+          <input
+            type="file"
+            accept=".willphotos"
+            disabled={!empty || pass.length < 12}
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              e.target.value = "";
+              if (file) void run(file);
+            }}
+          />
+        </label>
+      </fieldset>
+      <p role="status">{msg}</p>
+    </details>
+  );
+}

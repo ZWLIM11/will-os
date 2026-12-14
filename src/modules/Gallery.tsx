@@ -1,3 +1,4 @@
+import PhotoBatch from "./PhotoBatch";
 import { useEffect, useRef, useState } from "react";
 import { ArrowUp, ArrowDown, ImagePlus, ExternalLink } from "lucide-react";
 import { useHostedOwner, useFresh } from "../app/Session";
@@ -10,7 +11,12 @@ import "./gallery.css";
 const api = "/api/gallery/owner";
 const empty = { title: "", alt: "", category: "Nature", caption: "" };
 type Photo = typeof empty & { id: string; published: boolean };
-type Library = { revision: number; photos: Photo[]; limit: number };
+export type Library = {
+  receipts?: [string, string][];
+  revision: number;
+  photos: Photo[];
+  limit: number;
+};
 type Action = "publish" | "draft" | "hide" | "delete" | "earlier" | "later";
 const failures: Record<number, string> = {
   400: "Check the photo, title and alt text.",
@@ -110,6 +116,13 @@ export default function Gallery() {
       !library ||
       busy ||
       (badFile && (action === "draft" || action === "publish"))
+    )
+      return;
+    if (
+      action === "draft" &&
+      !confirm(
+        "Upload this processed photo and its details to a private draft on Cloudflare?",
+      )
     )
       return;
     const save = action === "publish" || action === "draft";
@@ -231,6 +244,13 @@ export default function Gallery() {
           signed-in WILL OS website.
         </p>
       )}
+      <PhotoBatch
+        library={library}
+        archive={archive}
+        locked={busy || dirty}
+        wait={wait}
+        update={setLibrary}
+      />
       <section>
         <h2 ref={editor} tabIndex={-1}>
           {editing ? "Edit photo" : "Add a photo"}

@@ -31,8 +31,10 @@ test("daily captures persist, recover opted-in drafts and support undo", async (
   await expect(dialog.getByRole("status")).toHaveText("Save undone.");
   await page.keyboard.press("Escape");
   await page.reload();
-  await expect(page.getByText("RM 0.00",{exact:true})).toBeVisible();
-  await expect(page.getByText("Today · RM 0.00",{exact:true})).toBeVisible();
+  await expect(page.getByText("RM 0.00", { exact: true })).toBeVisible();
+  await expect(
+    page.getByText("Today · RM 0.00", { exact: true }),
+  ).toBeVisible();
 });
 
 test("recurrence creates one successor and note history restores an edit", async ({

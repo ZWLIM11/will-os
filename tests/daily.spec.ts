@@ -7,8 +7,9 @@ test("daily review is explicit, editable, stable after source deletion and safe 
   const task = page.getByRole("button", { name: "Task", exact: true });
   await task.press("Enter");
   const form = page.getByRole("dialog");
-  await form.getByLabel("Title").fill("Daily example");
-  await form.getByText("Save task").press("Enter");
+  await expect(form.getByLabel("Title")).toBeFocused();
+  await page.keyboard.insertText("Daily example");
+  await page.keyboard.press("Enter");
   await expect(form.getByRole("status")).toHaveText("Task saved.");
   await page.keyboard.press("Escape");
   const done = page.getByRole("button", { name: "Done", exact: true });
@@ -70,7 +71,8 @@ test("phone note capture needs two taps outside text entry", async ({
   await p.goto("/app");
   await p.getByRole("button", { name: "Note", exact: true }).tap();
   const dialog = p.getByRole("dialog");
-  await dialog.getByLabel("Title").fill("Touch fixture");
+  await expect(dialog.getByLabel("Title")).toBeFocused();
+  await p.keyboard.insertText("Touch fixture");
   await dialog.getByText("Save note").tap();
   await expect(dialog.getByRole("status")).toHaveText("Note saved.");
   await p.close();

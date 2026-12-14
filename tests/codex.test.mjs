@@ -175,3 +175,35 @@ test("disconnect, timeout, denial, revocation and early cancellation release the
     if (reason === "revoked") expect(h.send().job).toBeNull();
   }
 });
+
+test("UTF-8 limits, allowance snapshots and no automatic retry", async () => {
+  const h = harness();
+  expect(
+    h.send({
+      ...request(),
+      files: [{ name: "example.md", text: "界".repeat(8001) }],
+    }).error,
+  ).toBe(422);
+  expect(h.open).not.toHaveBeenCalled();
+  const input = {
+    ...request(),
+    files: [{ name: "example.md", text: "界".repeat(8000) }],
+  };
+  h.send(input);
+  await tick();
+  h.emit(
+    "allowance",
+    requireAllowance({
+      rateLimits: {
+        primary: { usedPercent: 27 },
+        secondary: { usedPercent: 16 },
+      },
+    }),
+  );
+  expect(h.send().job.usage).toEqual([27, 16]);
+  h.emit("limit");
+  await tick();
+  expect(h.send().job.status).toBe("Limit reached");
+  expect(h.send(input).error).toBe(409);
+  expect(h.client.start).toHaveBeenCalledTimes(1);
+});

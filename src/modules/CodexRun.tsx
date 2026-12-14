@@ -24,6 +24,7 @@ import { redact } from "./codexModel";
 import "./codex.css";
 
 type Job = {
+  usage?: number[];
   prompt: string;
   history: {
     id: string;
@@ -88,6 +89,12 @@ async function localSend(body: object) {
 }
 function errorText(e: unknown, desktop: boolean) {
   const code = e instanceof Error ? e.message : "";
+  if (code === "permission")
+    return "Local network access is blocked by your browser. Allow it for this site on the paired PC and refresh status.";
+  if (code === "protocol" || code === "bridge")
+    return "Companion response incompatible. Restart WILL OS Codex from Start, check companion updates and refresh status.";
+  if (code === "428" && desktop)
+    return "Verify your WILL OS session before approving another turn.";
   if (code === "409")
     return "The conversation changed or is busy in another window. Refresh status before continuing.";
   if (["400", "413", "422"].includes(code))
@@ -110,7 +117,8 @@ export default function CodexRun({
 }) {
   const verify = useFresh();
   const desktop = useCodexDesktop();
-  const [send] = useState(() => (desktop ? pcClient() : localSend));
+  const [protocol, version] = useState("Not checked");
+  const [send] = useState(() => (desktop ? pcClient(version) : localSend));
   const [job, setJob] = useState<Job | null>(null),
     [ready, setReady] = useState(false),
     [prompt, write] = useState(""),
@@ -124,8 +132,21 @@ export default function CodexRun({
   const branch = project.branch || "";
   const running = active(job);
   const same = !job || (job.project === project.title && job.branch === branch);
+  const requestText = JSON.stringify({
+    project: project.title,
+    branch,
+    request: prompt,
+    files: files.map(({ name, text }) => ({ name, text })),
+  });
+  const [approvedPreview, rememberPreview] = useState("");
+  const reviewKey = JSON.stringify([job?.id ?? null, requestText]);
   const canStart =
-    ready && !waiting && !running && same && (!job || job.followUp);
+    approvedPreview === reviewKey &&
+    ready &&
+    !waiting &&
+    !running &&
+    same &&
+    (!job || job.followUp);
   async function refresh() {
     const current = ++sequence.current;
     try {
@@ -153,7 +174,7 @@ export default function CodexRun({
     return () => clearTimeout(timer);
   }, [job, running, waiting, ready]);
   async function act(action: "start" | "stop" | "clear") {
-    if (waiting) return;
+    if (waiting || (action === "start" && !canStart)) return;
     wait(true);
     warn("");
     report("");
@@ -250,9 +271,12 @@ export default function CodexRun({
   function inspect() {
     if (!prompt.trim() || waiting || running || review) return;
     if (
-      [prompt, project.title, branch, ...files.map((f) => f.text)].some(
-        (t) => redact(t) !== t,
-      ) ||
+      [
+        prompt,
+        project.title,
+        branch,
+        ...files.flatMap((f) => [f.name, f.text]),
+      ].some((t) => redact(t) !== t) ||
       files.some((f) => !f.text.trim()) ||
       size > 24000
     ) {
@@ -262,6 +286,7 @@ export default function CodexRun({
       return;
     }
     report("");
+    rememberPreview(reviewKey);
     preview(true);
   }
   const heading = !ready
@@ -375,6 +400,54 @@ export default function CodexRun({
       </div>
       <div className="code-main">
         {error && <p role="alert">{error}</p>}
+        <details className="connection-check">
+          <summary>Connection and usage</summary>
+          <p>
+            Workspace ·{" "}
+            {desktop
+              ? ready
+                ? "Owner session checked"
+                : "Verify sign-in if disconnected"
+              : "Local pairing"}
+            <br />
+            Companion ·{" "}
+            {ready
+              ? desktop
+                ? protocol
+                : "Connected on this PC"
+              : "Not confirmed"}
+          </p>
+          <p>
+            ChatGPT ·{" "}
+            {job?.model
+              ? "Verified for this turn"
+              : job?.note.startsWith("Sign in")
+                ? "Sign-in required"
+                : "Unknown until a turn is approved"}
+            . Usage ·{" "}
+            {job?.status === "Limit reached"
+              ? "Limit reached"
+              : job?.usage?.length
+                ? "Before this turn, " +
+                  job.usage.map((v) => v + "% used").join(" / ") +
+                  " across reported windows"
+                : "No verified reading"}
+            .
+          </p>
+          <a
+            target="_blank"
+            rel="noreferrer"
+            href="https://chatgpt.com/codex/settings/usage"
+          >
+            Check Codex usage ↗
+          </a>
+          <p>
+            On the paired Windows PC, open WILL OS Codex from Start. Check the
+            tray and browser’s local network permission. A phone cannot run this
+            PC’s companion. Each turn requires your approval. No API key
+            fallback or automatic resend.
+          </p>
+        </details>
         {!same && (
           <p role="alert">
             An active chat belongs to {job?.project} on{" "}
@@ -424,6 +497,16 @@ export default function CodexRun({
                 <GitPullRequest />
                 Draft a patch
               </button>
+              <button
+                disabled={waiting}
+                onClick={() =>
+                  write(
+                    "Using only the excerpts I attach from AGENTS.md, PROGRESS.md, CHANGELOG.md and the relevant plan, draft a checkpoint. Separate completed work, evidence, blockers, rollback and the exact next action. Flag missing context.",
+                  )
+                }
+              >
+                Draft checkpoint
+              </button>
             </div>
           </div>
         )}
@@ -457,10 +540,21 @@ export default function CodexRun({
               </div>
             )}
             <p>{job.note}</p>
+            {!running && job.status !== "Completed" && (
+              <p role="status">
+                Incomplete turn. Review any partial text before using it. Check
+                status before preparing a new request.
+              </p>
+            )}
             <p>
               {job.project} · {job.branch} · Turn {job.count} / 8 · {job.deltas}{" "}
               text updates
             </p>
+            {!!job.text && !running && (
+              <small>
+                Response and chat downloads are unencrypted. Keep them private.
+              </small>
+            )}
             {!!job.text && !running && (
               <div className="row">
                 <button
@@ -480,6 +574,9 @@ export default function CodexRun({
                 </button>
                 <button
                   onClick={() =>
+                    confirm(
+                      "Save the prompts and replies as an unencrypted file? Keep it private.",
+                    ) &&
                     download(
                       "codex-chat.md",
                       [...history, job]
@@ -494,7 +591,7 @@ export default function CodexRun({
                     )
                   }
                 >
-                  Save chat
+                  Save chat (plaintext)
                 </button>
               </div>
             )}
@@ -509,6 +606,17 @@ export default function CodexRun({
               <strong>{project.title}</strong> · Branch{" "}
               <strong>{branch || "Unspecified"}</strong>.
             </p>
+            <p>
+              Secret checks can miss sensitive content. Exclude credentials,
+              personal information and employer data.
+            </p>
+            <details>
+              <summary>
+                Exact outgoing text ·{" "}
+                {new TextEncoder().encode(requestText).length} UTF-8 bytes
+              </summary>
+              <pre>{requestText}</pre>
+            </details>
             <pre>{prompt}</pre>
             {files.map((f) => (
               <div key={f.name}>
@@ -580,7 +688,13 @@ export default function CodexRun({
                 />
               </label>
               <small>
-                {files.length}/4 · {size}/24000 B
+                {files.length}/4 · {size}/24000 B{" "}
+                <meter
+                  aria-label="Source bytes"
+                  min={0}
+                  max={24000}
+                  value={Math.min(size, 24000)}
+                />
               </small>
               <button
                 className="primary"

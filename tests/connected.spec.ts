@@ -163,10 +163,12 @@ test("combined site protects setup, private files and owner sessions in local wo
       await expect(page.locator("main")).not.toContainText("Unable to load");
     }
     expect(errors).toEqual([]);
-    await checkGallery(page, remote, origin);
+    await checkGallery(page, remote, origin, phrase);
     await page.goto(origin + "/app/lab/codex");
     await page.getByRole("button", { name: "Run Codex" }).click();
     await expect(page.getByText("Ready for review")).toBeVisible();
+    await page.getByText("Connection and usage").click();
+    await expect(page.locator(".connection-check")).toContainText("v1");
     const toWorker: string[] = [];
     page.on("request", (r) => {
       if (r.url() === origin + "/auth/pc") toWorker.push(r.postData() || "");
@@ -183,10 +185,14 @@ test("combined site protects setup, private files and owner sessions in local wo
       "+const after",
     );
     await page.getByText("Review request").click();
+    const outgoing = await page
+      .locator(".code-review details pre")
+      .textContent();
     expect(calls.length).toBe(0);
     await page.getByText("Approve & run once").click();
     await expect(page.locator(".codex-reply")).toContainText("Fixture reply");
     expect(calls).toHaveLength(1);
+    expect(calls[0]).toBe(outgoing);
     expect(calls[0]).toContain("const after");
     expect(calls[0]).not.toContain("const before");
     expect(toWorker.length).toBeGreaterThan(0);

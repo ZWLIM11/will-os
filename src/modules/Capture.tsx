@@ -32,6 +32,7 @@ function safeDraft() {
 }
 export function CaptureTools() {
   const dialog = useRef<HTMLDialogElement>(null),
+    titleInput = useRef<HTMLInputElement>(null),
     [type, choose] = useState<Capture>("Task"),
     [form, edit] = useState(blank),
     [msg, report] = useState(""),
@@ -62,7 +63,10 @@ export function CaptureTools() {
     return () => window.removeEventListener("will-capture", show);
   }, []);
   useEffect(() => {
-    if (visible) dialog.current?.showModal();
+    if (visible) {
+      dialog.current?.showModal();
+      titleInput.current?.focus();
+    }
   }, [visible]);
   function change(next: Draft) {
     edit(next);
@@ -189,6 +193,7 @@ export function CaptureTools() {
               <label>
                 {type === "Journal" ? "Completed work" : "Title"}
                 <input
+                  ref={titleInput}
                   value={form.title}
                   required
                   autoComplete="off"

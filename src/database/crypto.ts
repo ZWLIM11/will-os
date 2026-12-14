@@ -34,8 +34,6 @@ const current = z
 export const imageSchema = z.discriminatedUnion("version", [snapshot, current]);
 export type BackupImage = z.infer<typeof imageSchema>;
 export async function seal(rows: Row[], password: string, coverage?: Kind[]) {
-  const salt = crypto.getRandomValues(new Uint8Array(16)),
-    iv = crypto.getRandomValues(new Uint8Array(12));
   const bytes = enc.encode(
     JSON.stringify(
       imageSchema.parse({
@@ -46,8 +44,17 @@ export async function seal(rows: Row[], password: string, coverage?: Kind[]) {
     ),
   );
   if (bytes.length > 50000000) throw Error("Limit");
+  return encryptBytes(bytes, password);
+}
+export async function encryptBytes(
+  bytes: Uint8Array<ArrayBuffer>,
+  password: string,
+  additionalData?: Uint8Array<ArrayBuffer>,
+) {
+  const salt = crypto.getRandomValues(new Uint8Array(16)),
+    iv = crypto.getRandomValues(new Uint8Array(12));
   const data = await crypto.subtle.encrypt(
-    { name: "AES-GCM", iv },
+    { name: "AES-GCM", iv, ...(additionalData ? { additionalData } : {}) },
     await key(password, salt),
     bytes,
   );
@@ -55,13 +62,24 @@ export async function seal(rows: Row[], password: string, coverage?: Kind[]) {
 }
 export async function unseal(file: Blob, password: string) {
   if (file.size > 50000044 || file.size < 45) throw Error("Size");
-  const data = new Uint8Array(await file.arrayBuffer());
-  const clear = await crypto.subtle.decrypt(
-    { name: "AES-GCM", iv: data.slice(16, 28) },
-    await key(password, data.slice(0, 16)),
-    data.slice(28),
-  );
+  const clear = await decryptBytes(file, password);
   return imageSchema.parse(
     JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(clear)),
+  );
+}
+export async function decryptBytes(
+  file: Blob,
+  password: string,
+  additionalData?: Uint8Array<ArrayBuffer>,
+) {
+  const data = new Uint8Array(await file.arrayBuffer());
+  return crypto.subtle.decrypt(
+    {
+      name: "AES-GCM",
+      iv: data.slice(16, 28),
+      ...(additionalData ? { additionalData } : {}),
+    },
+    await key(password, data.slice(0, 16)),
+    data.slice(28),
   );
 }

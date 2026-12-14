@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { expect, type Page, type APIRequestContext } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
@@ -5,6 +6,7 @@ export async function checkGallery(
   page: Page,
   guest: APIRequestContext,
   origin: string,
+  phrase: string,
 ) {
   const owner = page.context().request;
   const base = origin + "/api/gallery/",
@@ -100,7 +102,7 @@ export async function checkGallery(
     return click(name);
   };
   await add("First");
-  await click("Save draft");
+  await confirm("Save draft");
   await expect(page.getByText("Private draft saved.")).toBeVisible();
   const state = await (await owner.get(api)).json();
   let id = state.photos[0].id;
@@ -204,4 +206,136 @@ export async function checkGallery(
   await confirm("Delete");
   await expect(page.getByText(/No gallery photos yet/)).toBeVisible();
   expect(await publicPhotos()).toEqual([]);
+
+  await page.getByText("Prepare a batch or publish drafts").click();
+  const batchFiles = Array.from({ length: 11 }, (_, n) => ({
+    ...file,
+    name: "example-" + n + ".png",
+  }));
+  const uploadFiles = page.getByLabel("Add files to batch");
+  await uploadFiles.setInputFiles(batchFiles);
+  await expect(
+    page.getByText("Choose up to ten photos in total."),
+  ).toBeVisible();
+  await uploadFiles.setInputFiles(batchFiles.slice(0, 10));
+  await expect(page.getByLabel("Include draft 10")).toBeChecked();
+  await click("Clear local queue");
+  expect((await (await owner.get(api)).json()).photos).toEqual([]);
+
+  await page
+    .getByLabel("Add files to batch")
+    .setInputFiles([
+      file,
+      { ...file, name: "bad.png", buffer: Buffer.from("broken") },
+      { ...file, name: "also-private.png" },
+    ]);
+  await expect(page.getByText(/Review the prepared copies/)).toBeVisible();
+  await expect(page.getByText(/could not be opened/)).toBeVisible();
+  await page
+    .getByRole("article", { name: "Batch photo 2" })
+    .getByText("Remove from queue")
+    .click();
+  for (const n of [1, 2]) {
+    await page.getByLabel("Photo " + n + " title").fill("Batch " + n);
+    await page
+      .getByLabel("Photo " + n + " alt text")
+      .fill("Green rectangle " + n);
+  }
+  await page.getByLabel("Apply category").selectOption("City");
+  await page
+    .getByRole("article", { name: "Batch photo 1" })
+    .getByText("Down", { exact: true })
+    .click();
+  await page.setViewportSize({ width: 360, height: 800 });
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(360);
+  await page.setViewportSize(size);
+  page.once("dialog", (d) => d.dismiss());
+  await click("Upload private drafts");
+  expect((await (await owner.get(api)).json()).photos).toEqual([]);
+  await page.route(
+    api,
+    async (route) => {
+      if (route.request().method() === "POST") {
+        await route.fetch();
+        await route.abort();
+        return;
+      }
+      await route.continue();
+    },
+    { times: 1 },
+  );
+  await confirm("Upload private drafts");
+  await expect(page.getByText(/Outcome unknown/).first()).toBeVisible();
+  await click("Check catalogue");
+  await expect(page.getByText(/Catalogue checked/)).toBeVisible();
+  await expect(page.getByLabel("Photo 1 title")).toHaveValue("Batch 1");
+  await confirm("Upload private drafts");
+  await expect(page.getByText(/1 private draft saved/)).toBeVisible();
+  expect(await publicPhotos()).toEqual([]);
+  await page.getByLabel("Select draft · Batch 1").check();
+  await page.getByLabel("Select draft · Batch 2").check();
+  await click("Review publication");
+  page.once("dialog", (d) => d.dismiss());
+  await click("Publish reviewed drafts");
+  expect(await publicPhotos()).toEqual([]);
+  await confirm("Publish reviewed drafts");
+  await expect(page.getByText(/2 photos published/)).toBeVisible();
+  const published = await publicPhotos();
+  expect(published.map((p: { title: string }) => p.title)).toEqual([
+    "Batch 2",
+    "Batch 1",
+  ]);
+  expect(
+    published.every((p: { category: string }) => p.category === "City"),
+  ).toBe(true);
+  expect(JSON.stringify(published)).not.toMatch(
+    /receipts|private-marker|private-original/,
+  );
+
+  await page.getByText("Back up or recover photos").click();
+  const password = page.getByLabel("Gallery file passphrase");
+  const unlock = () => password.fill("synthetic photo backup");
+  await unlock();
+  await page.getByLabel("Export copy · Batch 1").check();
+  const download = page.waitForEvent("download", { timeout: 12000 });
+  await click("Download encrypted photos");
+  await page.getByLabel("Current owner password").fill(phrase);
+  await click("Verify and continue");
+  const backup = await readFile(await (await download).path());
+  expect(backup.includes("Batch 1")).toBe(false);
+  async function open(buffer: Buffer) {
+    await unlock();
+    await page.getByLabel("Open photo backup").setInputFiles({
+      name: "test.willphotos",
+      mimeType: "application/octet-stream",
+      buffer,
+    });
+  }
+  await open(backup.subarray(0, backup.length - 1));
+  await expect(page.getByText(/Unable to verify this file/)).toBeVisible();
+  await open(backup);
+  await expect(page.getByText(/1 already present/)).toBeVisible();
+  expect(await publicPhotos()).toEqual(published);
+  page.once("dialog", (d) => d.accept());
+  await page
+    .getByRole("article", { name: "Batch 1", exact: true })
+    .getByRole("button", { name: "Delete" })
+    .click();
+  await expect(page.getByText("Photo removed from the gallery.")).toBeVisible();
+  await open(backup);
+  await expect(page.getByText(/1 staged for local review/)).toBeVisible();
+  await expect(page.getByLabel("Include draft 1")).not.toBeChecked();
+  await expect(page.getByLabel("Photo 1 title")).toHaveValue("Batch 1");
+  await page.getByLabel("Include draft 1").check();
+  await confirm("Upload private drafts");
+  await expect(page.getByText(/1 private draft saved/)).toBeVisible();
+  expect(await publicPhotos()).toEqual(published.slice(0, 1));
+  const recovered = (await (await owner.get(api)).json()).photos[1];
+  expect(recovered.published).toBe(false);
+  expect(recovered.id).not.toBe(published[1].id);
+  expect((await guest.get(feed + "/" + recovered.id)).status()).toBe(404);
+  await open(backup);
+  await expect(page.getByText(/1 already present/)).toBeVisible();
 }

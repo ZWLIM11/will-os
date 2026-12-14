@@ -1,0 +1,16 @@
+# V3 task register
+
+Use the [sequence and dependencies](V3_ROADMAP.md) and [evidence log](../PROGRESS.md). Status applies only to the local feature branch. The original brief is historical. The old phase checklist is unrelated to these gates.
+
+| ID | Evidence and scope | Remaining gate |
+| --- | --- | --- |
+| 0 · 1f0484b | Reproduced partial restore loss in V2. Isolated production bindings from tests. | Keep the prior release available. |
+| A · 68d891b | Local file inspection, selective restore, legacy reader, full replacement with a verified checkpoint, quota and stale-write guards. See [runbook](RECOVERY.md). | Actual storage pressure, physical device and owner acceptance. |
+| B · 1f7b348 | Daily snapshots, report inclusion and saved copies, recurrence undo and shared summaries. Focus follow-up in C. | Physical touch, assistive technologies and owner workflow review. |
+| C1 | Draft batch, publication review, encrypted processed copies, private recovery and revision checks. See [Gallery](GALLERY.md). | Owner acceptance with approved assets only. |
+| C2 | PC protocol, connection and usage, exact request text, checkpoint and incomplete output alerts. See [Codex](CODEX_INTEGRATION.md). | Separate Windows rollout and any live turns need permission. |
+| C3 | Integrated Chrome, Worker and cross-site checks. No production change. | [Owner acceptance](V3_ACCEPTANCE.md) and release approval. |
+
+## Conditional work
+
+V3.1 requires device, protection and budget choices before planning account recovery, stronger authentication, encryption at rest, private-origin changes or Calendar OAuth. Reuse existing summaries for Weekly Review, Personal Wrapped and reminders. V3.2 sync requires an explicit model for ownership, conflict handling, recoverability, cost and revocation. Retain local-first operation and manual encrypted transfer meanwhile.

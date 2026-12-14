@@ -1,5 +1,10 @@
 # WILL OS releases
 
+## V3.0-C · locally tested · 14 December 2026
+
+Added multi-photo queues, private draft uploads, public review, interrupted upload reconciliation and encrypted gallery files for processed copies. Added PC connection diagnostics, exact Codex request review, pre-turn usage when available, checkpoint prompts and partial-output warnings. Quick capture opens on the title field. No new service or database migration. Local feature branch only.
+
+
 ## V3.0-B · daily workspace
 
 Added opt-in daily snapshots, report selection and local saved copies, today’s spending, priority labels, undo and consistent time zone handling.

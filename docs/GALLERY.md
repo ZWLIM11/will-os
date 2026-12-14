@@ -14,3 +14,11 @@ Visit [Photography](https://me-myself.limziwei2004.workers.dev/#photography) or 
 ## Validation
 
 Run npm run verify and npm run check:cloudflare. tests/gallery.ts runs inside the disposable connected Worker suite with synthetic credentials. Run Me-Myself scripts/test-ecosystem.mjs against the installed Playwright via WILL_TEST_ROOT. Deploy WILL OS first and check the public feed and signed-out 401 responses. Then deploy Me-Myself and verify the real browser fetch. Never seed the live gallery with fixtures.
+
+## V3.0 local branch
+
+Open **Prepare a batch or publish drafts**. Choose up to ten files or local archive entries. Processing is sequential. Check every preview, title, alt text and caption. Shared categories apply only to selected items. Use Up and Down to order the queue. Stop takes effect after the in-flight photo. The queue lives in memory. Clearing it does not remove hosted copies.
+
+**Upload private drafts** confirms the transfer to Cloudflare. If the result is unclear, choose **Check catalogue** before retrying. See [gallery recovery and receipt limits](RECOVERY.md). Check that other tabs have not edited the gallery. A changed revision prevents an old approval from publishing a new selection.
+
+Select drafts, open **Review publication**, inspect each full image and confirm the public audience separately. Publishing the reviewed set is atomic. Check the public feed after publication. This path does not change existing single-photo controls. Backups contain processed images only.

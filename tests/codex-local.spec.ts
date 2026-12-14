@@ -84,7 +84,9 @@ test("paired local execution with an offline adapter, review, follow-up, interru
       buffer: Buffer.from("const add = 2 + 3;"),
     });
     await page.getByText("Review request").click();
-    await expect(page.getByText("const add = 2 + 3;")).toBeVisible();
+    await expect(
+      page.getByText("const add = 2 + 3;", { exact: true }),
+    ).toBeVisible();
     expect(starts).toBe(0);
     for (const width of [360, 1280]) {
       await page.setViewportSize({ width, height: 900 });

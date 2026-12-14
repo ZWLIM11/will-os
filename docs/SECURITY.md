@@ -30,3 +30,7 @@ See SANCTUARY.md. The owner Durable Object serializes password checks, session r
 ## V3 recovery
 
 See [Recovery](RECOVERY.md) for the new format and protected replacement flow. Legacy files can merge only. No changes to session lifetime or origin.
+
+## V3.0 local branch
+
+Local data at rest stays in origin-scoped browser storage. Backup encryption protects exported files only. Verify recovery on a separate disposable profile before changing applications or origin. Read [Recovery](RECOVERY.md) before replacing any data. The gallery UI requests fresh verification for exports. Normal authenticated image reads still work without that additional step. Review public photos visually, including visible people and locations. A confirmed Codex transcript export is plaintext and can contain excerpts. No automatic approval, retry, sync or paid fallback.

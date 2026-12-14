@@ -124,6 +124,7 @@ export function bridge({
       const result = room.handle(access.owner, body);
       if (result.error) return send(result.error);
       return send(200, {
+        protocol: 1,
         job: result.job,
         ttl: Math.max(0, access.until - now()),
       });

@@ -1,3 +1,4 @@
+import { jpeg } from "../src/modules/galleryJpeg.mjs";
 import { DurableObject } from "cloudflare:workers";
 import { secure, blocked } from "./private.mjs";
 
@@ -5,57 +6,6 @@ const portfolio = "https://me-myself.limziwei2004.workers.dev";
 const limit = 100;
 const idPattern = /^[a-f0-9]{32}$/;
 
-// Only accept bounded canvas JPEGs. Reject comments, EXIF, XMP and other
-// application segments apart from the short, unextended JFIF header.
-function jpeg(buffer, maxSide) {
-  const b = new Uint8Array(buffer);
-  if (b[0] !== 255 || b[1] !== 216 || b.at(-2) !== 255 || b.at(-1) !== 217)
-    return false;
-  const word = (i) => b[i] * 256 + b[i + 1];
-  let frame = false,
-    scan = false;
-  for (let i = 2; i < b.length - 2;) {
-    if (b[i++] !== 255) return false;
-    const marker = b[i++];
-    if (scan && (marker === 0 || (marker >= 208 && marker <= 215))) {
-      i = b.indexOf(255, i);
-      if (i < 0) return false;
-      continue;
-    }
-    const size = word(i);
-    if (!Number.isInteger(size) || size < 2 || i + size > b.length - 2)
-      return false;
-    if (marker === 224) {
-      if (
-        size !== 16 ||
-        word(i + 2) !== 0x4a46 ||
-        word(i + 4) !== 0x4946 ||
-        b[i + 6] ||
-        word(i + 14)
-      )
-        return false;
-    } else if (marker === 192 || marker === 194) {
-      if (
-        frame ||
-        size < 11 ||
-        !word(i + 3) ||
-        !word(i + 5) ||
-        Math.max(word(i + 3), word(i + 5)) > maxSide
-      )
-        return false;
-      frame = true;
-    } else if (marker === 218) {
-      if (!frame || size < 8) return false;
-      scan = true;
-    } else if (![196, 219, 221].includes(marker)) return false;
-    i += size;
-    if (marker === 218) {
-      i = b.indexOf(255, i);
-      if (i < 0) return false;
-    }
-  }
-  return frame && scan;
-}
 function details(form) {
   const fields = {};
   for (const [key, max] of Object.entries({
@@ -105,7 +55,12 @@ export class PhotoLibrary extends DurableObject {
         ...(owner ? { published: !!live } : {}),
       }));
     return owner
-      ? { photos, revision: this.ctx.storage.kv.get("revision") ?? 0, limit }
+      ? {
+          photos,
+          revision: this.ctx.storage.kv.get("revision") ?? 0,
+          limit,
+          receipts: this.ctx.storage.kv.get("draftReceipts") ?? [],
+        }
       : photos;
   }
   image(id, thumb, owner) {
@@ -122,10 +77,40 @@ export class PhotoLibrary extends DurableObject {
         .toArray()[0]?.bytes ?? null
     );
   }
-  change({ revision, action, id, metadata, image, thumb, fresh }) {
+  change({
+    revision,
+    action,
+    id,
+    metadata,
+    image,
+    thumb,
+    fresh,
+    operation,
+    selection,
+  }) {
     return this.ctx.storage.transactionSync(() => {
       const state = this.list(true);
       if (revision !== String(state.revision)) return { error: 409 };
+      if (action === "publishSet") {
+        if (!fresh) return { error: 428 };
+        if (
+          id ||
+          !Array.isArray(selection) ||
+          !selection.length ||
+          selection.length > 10 ||
+          new Set(selection).size !== selection.length ||
+          selection.some(
+            (key) => !state.photos.some((p) => p.id === key && !p.published),
+          )
+        )
+          return { error: 400 };
+        for (const key of selection)
+          this.sql.exec("UPDATE photos SET live=1 WHERE id=?", key);
+        this.ctx.storage.kv.put("revision", state.revision + 1);
+        return this.list(true);
+      }
+      if (operation && state.receipts.some(([op]) => op === operation))
+        return { error: 409 };
       const index = state.photos.findIndex((p) => p.id === id);
       const current = state.photos[index];
       if (id && !current) return { error: 404 };
@@ -170,6 +155,11 @@ export class PhotoLibrary extends DurableObject {
         const json = JSON.stringify(metadata);
         if (!id) {
           const key = crypto.randomUUID().replaceAll("-", "");
+          if (operation)
+            this.ctx.storage.kv.put("draftReceipts", [
+              ...state.receipts.slice(-199),
+              [operation, key],
+            ]);
           this.sql.exec(
             "INSERT INTO photos VALUES (?,(SELECT COALESCE(MAX(position),-1)+1 FROM photos),?,?,?,?)",
             key,
@@ -267,6 +257,17 @@ export async function gallery(request, env, account, token) {
     typeof revision !== "string"
   )
     return blocked(400);
+  const operation = form.get("operation");
+  if (
+    operation !== null &&
+    (typeof operation !== "string" ||
+      !idPattern.test(operation) ||
+      action !== "draft" ||
+      id)
+  )
+    return blocked(400);
+  const selection = form.getAll("selection");
+  if (selection.length && action !== "publishSet") return blocked(400);
   const edit = ["draft", "publish"].includes(action);
   const metadata = edit ? details(form) : null;
   if (edit && !metadata) return blocked(400);
@@ -296,6 +297,8 @@ export async function gallery(request, env, account, token) {
     image,
     thumb,
     fresh: auth.fresh,
+    operation,
+    selection,
   });
   return result.error ? blocked(result.error) : secure(Response.json(result));
 }

@@ -25,3 +25,7 @@ The entry point mounts the session boundary before dynamically importing Workspa
 ## V3 local transfer
 
 The Dexie schema stays at version 1. The separate encrypted file schema moves to version 2 with category coverage inside the authenticated envelope. See [Recovery](RECOVERY.md).
+
+## V3.0 local branch
+
+The recovery transaction and journal snapshot extensions use existing local schema 1. See [Recovery](RECOVERY.md) for the two distinct encrypted formats. PhotoLibrary shares the JPEG validator with the browser, stores only a bounded recent operation list in its existing owner namespace and checks catalogue revisions inside each transaction. Owner-only receipts never enter the public feed. No account migration. The bridge adds an optional version field and can report per-turn usage percentages from the existing check. No new network destination is required.
