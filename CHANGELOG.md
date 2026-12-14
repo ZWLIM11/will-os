@@ -1,5 +1,10 @@
 # WILL OS releases
 
+## Released · 14 December 2026
+
+The homepage layout and wording updates are live on Me-Myself 2fbf21b and WILL OS fa9f9b0.
+
+
 ## Interface and wording · 14 December 2026
 
 The public site now describes each project and gallery collection more clearly. Settings shows the same four themes as Me-Myself and keeps your saved appearance. Calendar, fitness, spending and project summaries now distinguish missing information from a recorded result.

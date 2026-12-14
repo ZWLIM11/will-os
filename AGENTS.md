@@ -1,5 +1,8 @@
 # WILL OS
 
+Live on 14 December 2026 — Me-Myself 2fbf21b and WILL OS fa9f9b0. Production checks passed. See PROGRESS.md. The approval covered this release. Keep later production changes subject to approval. Carry this documentation forward with the next approved merge.
+
+
 ## Interface review · 14 December 2026
 
 The owner approved these UI and wording updates for both production sites after testing. Preserve the four shared appearance options and legacy Dark and Light migration. Check all registered workspace routes using synthetic data. Keep the Me-Myself hero tests at 13 sizes and verify the cross-site palette round trip. Older deployment notes below are historical.
