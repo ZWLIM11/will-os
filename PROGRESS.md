@@ -1,5 +1,14 @@
 # WILL OS · 33/39 checklist items verified locally
 
+## Me-Myself gallery · 14 December 2026 · feature/gallery-manager
+
+Added the hosted owner editor under Archive, isolated SQLite storage and a read-only public feed. See docs/GALLERY.md. Kept owner credentials, the private archive and hosted gallery separate. Me-Myself handles albums and viewing on its own site. The owner approved deployment of both tested changes without paid services or production test uploads.
+
+Chrome exposed a browser-added JPEG application segment on the first synthetic draft. The browser now removes application segments before upload and the Worker checks the encoded files. Verified file and archive selection, bad file handling, private previews, draft persistence, cancelled publication, publication, editing, replacement with old URL retirement, ordering, unpublish, delete, stale revision rejection, access controls, accessibility and 360 px width. Reviewed desktop and phone screenshots. The focused rerun and both full suites passed after the fix. Final npm run verify passed lint, TypeScript, 30 unit tests, security, all builds and 37 Chrome tests. Both Wrangler dry runs passed at 371.83 and 365.13 KiB gzip. Generated binding types outside the checkout. No npm vulnerabilities. Design mirrors match. Known local TLS warnings did not affect results.
+
+Next action — fast-forward main, push WILL OS, verify Cloudflare and anonymous read boundaries, then release Me-Myself and check real browser integration. No signed-in production writes, physical devices or non-Chrome engines tested. Existing unrelated gates remain open.
+
+
 ## Live interface review · 14 December 2026
 
 GitHub main and successful Cloudflare production builds confirmed Me-Myself 2fbf21b and WILL OS fa9f9b0. Verified 25 portfolio and 28 platform responses against local artifacts. All four themes survived navigation between sites at 390, 820 and 1440 px. The public platform remains script-free. Signed-out requests to the workspace and Command Center redirect to sign-in. The session endpoint and protected assets returned 401 and the direct Codex API path returned 404. No owner credentials used.

@@ -72,6 +72,9 @@ export function useCodexLocal() {
   );
 }
 export function useCodexDesktop() {
+  return useHostedOwner();
+}
+export function useHostedOwner() {
   return (
     useContext(Context)?.current.provider === "owner" &&
     location.protocol === "https:"

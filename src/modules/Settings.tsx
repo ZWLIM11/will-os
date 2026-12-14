@@ -39,8 +39,9 @@ export default function Settings() {
           masking does not encrypt data.
         </p>
         <p>
-          WILL OS 2.0 · {navigator.onLine ? "Online" : "Offline"}. Records are
-          stored in this browser. Check the Codex Command Center for your
+          WILL OS 2.0 · {navigator.onLine ? "Online" : "Offline"}. Workspace
+          records are stored in this browser. Gallery Manager saves selected
+          copies to Cloudflare. Check the Codex Command Center for your
           connection status.{" "}
           <a
             href="https://github.com/ZWLIM11/will-os/releases"

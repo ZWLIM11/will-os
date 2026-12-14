@@ -9,6 +9,8 @@ import {
 import { files, login } from "../dist/connected/files.mjs";
 import { secure, blocked, servePrivate } from "./private.mjs";
 import { derive, verifyPasswordRuntime } from "./password.mjs";
+export { PhotoLibrary } from "./gallery.mjs";
+import { gallery } from "./gallery.mjs";
 import { PcGrants } from "./pc-grants.mjs";
 
 import {
@@ -46,6 +48,10 @@ export class OwnerAccount extends DurableObject {
     return new Sessions(store.get("devices"), (records) =>
       store.put("devices", records),
     );
+  }
+  galleryAccess(token) {
+    const session = this.sessions().find(token);
+    return session ? { fresh: Date.now() - session.verified < 300000 } : null;
   }
   stateFor(id) {
     return {
@@ -219,6 +225,7 @@ async function route(request, env) {
   const file = path.startsWith("/app/assets/");
   if (
     !app &&
+    !path.startsWith("/api/gallery/") &&
     ![
       "/login",
       "/auth/logout",
@@ -242,6 +249,8 @@ async function route(request, env) {
     ?.slice(cookie.length + 1);
   const account = env.OWNER.getByName("owner");
   const token = /^[\w-]{43}$/.test(id || "") ? id : "";
+  if (path.startsWith("/api/gallery/"))
+    return gallery(request, env, account, token);
   if (path === "/auth/pc" || path === "/auth/pc-claim") {
     const claim = path === "/auth/pc-claim";
     const size = Number(request.headers.get("Content-Length"));

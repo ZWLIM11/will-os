@@ -1,5 +1,10 @@
 # WILL OS
 
+## Gallery Manager · 14 December 2026
+
+The owner approved deploying the tested gallery integration to both sites with separate Cloudflare storage on the existing plan. See docs/GALLERY.md. Keep PhotoLibrary separate from OwnerAccount. Never send private archive files, EXIF, credentials or test photos to the live gallery. Run the connected Workerd tests with synthetic data. Preserve both SQLite migration tags.
+
+
 Live on 14 December 2026 — Me-Myself 2fbf21b and WILL OS fa9f9b0. Production checks passed. See PROGRESS.md. The approval covered this release. Keep later production changes subject to approval. Carry this documentation forward with the next approved merge.
 
 

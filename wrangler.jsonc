@@ -17,7 +17,13 @@
     "ACTIVATION_PUBLIC_KEY": "R--ZbIUj01ayH9fxXjnoAXLgH7xkTOqN2-Bwu9ETopw"
   },
   "durable_objects": {
-    "bindings": [{ "name": "OWNER", "class_name": "OwnerAccount" }]
+    "bindings": [
+      { "name": "OWNER", "class_name": "OwnerAccount" },
+      { "name": "GALLERY", "class_name": "PhotoLibrary" }
+    ]
   },
-  "migrations": [{ "tag": "owner-v1", "new_sqlite_classes": ["OwnerAccount"] }]
+  "migrations": [
+    { "tag": "owner-v1", "new_sqlite_classes": ["OwnerAccount"] },
+    { "tag": "gallery-v1", "new_sqlite_classes": ["PhotoLibrary"] }
+  ]
 }

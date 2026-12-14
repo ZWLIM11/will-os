@@ -70,6 +70,7 @@ export const apps = [
   item("projects", "Project Monitor", GitBranch, 4, "lab"),
   item("ai", "AI Studio", Brain, 4, "lab"),
   item("archive", "Archive", Images, 5),
+  item("gallery", "Gallery Manager", Images, 5, "archive"),
   item("creative", "Creative Studio", Palette, 5, "archive"),
   item("companion", "Companion", Bot, 6),
   item("settings", "Settings", Settings),

@@ -25,7 +25,12 @@ export default function Archive() {
   const years = [...new Set(all.map((r) => r.v.date.slice(0, 4)))];
   return (
     <>
-      <Link to="/app/archive/creative">Open Creative Studio →</Link>
+      <div className="row">
+        <Link className="primary" to="/app/archive/gallery">
+          Manage Me-Myself gallery →
+        </Link>
+        <Link to="/app/archive/creative">Open Creative Studio →</Link>
+      </div>
       <section>
         <h2>Private photographs</h2>
         <p>

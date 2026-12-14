@@ -1,5 +1,8 @@
 Verified tasks: 33/39 (task count only). Owner authorized all six local phases. See PROGRESS.md for scope, acceptance evidence and open release gates. Commit references use local tags phase-N.
 
+Gallery Manager connects Archive to Me-Myself Photography. See docs/GALLERY.md for the administrator flow, media limits, isolated storage and test coverage. Keep local archive backups separate.
+
+
 The December 2026 interface review covers the responsive Me-Myself home, consistent public descriptions, four appearance options and clearer workspace states. Keep the cross-site checks in PROGRESS.md for future releases.
 
 

@@ -41,6 +41,7 @@ const Projects = lazy(() => import("./modules/Projects"));
 const Career = lazy(() => import("./modules/Career"));
 const Prompts = lazy(() => import("./modules/Prompts"));
 const Archive = lazy(() => import("./modules/Archive"));
+const Gallery = lazy(() => import("./modules/Gallery"));
 const Creative = lazy(() => import("./modules/Creative"));
 const Planner = lazy(() => import("./modules/Planner"));
 const Companion = lazy(() => import("./modules/Companion"));
@@ -125,6 +126,8 @@ function Screen({ app }: { app: Entry }) {
       return <Market />;
     case "archive":
       return <Archive />;
+    case "gallery":
+      return <Gallery />;
     case "creative":
       return <Creative />;
     case "media":
@@ -480,9 +483,11 @@ function Shell() {
                   ? "OWNER ONLY"
                   : "LOCAL DEMO"
                 : "OFFLINE"}{" "}
-              {app?.id === "codex" && privateBuild
-                ? "· REVIEWED SOURCE ONLY"
-                : "· SAMPLE DATA ONLY"}
+              {app?.id === "gallery" && privateBuild
+                ? "· ME-MYSELF GALLERY"
+                : app?.id === "codex" && privateBuild
+                  ? "· REVIEWED SOURCE ONLY"
+                  : "· SAMPLE DATA ONLY"}
             </small>
           </div>
           <h1 tabIndex={-1}>

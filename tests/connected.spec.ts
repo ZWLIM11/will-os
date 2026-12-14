@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { randomBytes, sign, generateKeyPairSync } from "node:crypto";
+import { checkGallery } from "./gallery";
 import { unstable_dev } from "wrangler";
 import AxeBuilder from "@axe-core/playwright";
 import { apps } from "../src/app/registry";
@@ -162,6 +163,7 @@ test("combined site protects setup, private files and owner sessions in local wo
       await expect(page.locator("main")).not.toContainText("Unable to load");
     }
     expect(errors).toEqual([]);
+    await checkGallery(page, remote, origin);
     await page.goto(origin + "/app/lab/codex");
     await page.getByRole("button", { name: "Run Codex" }).click();
     await expect(page.getByText("Ready for review")).toBeVisible();

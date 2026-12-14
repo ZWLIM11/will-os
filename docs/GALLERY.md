@@ -1,0 +1,16 @@
+# Me-Myself photography
+
+Sign in to [Gallery Manager](https://will-os.limziwei2004.workers.dev/app/archive/gallery) or select Archive → Manage Me-Myself gallery. Choose a file or a Private Archive photo. Check the preview for people, text and locations. Enter a title, category and useful alt text. The optional caption is public too. Save draft uploads a private copy to Cloudflare. To publish a draft, choose Edit and then Publish photo. Confirm the public audience.
+
+Visit [Photography](https://me-myself.limziwei2004.workers.dev/#photography) or reload it to see changes. Category determines the album. Move photos earlier or later to choose the first public photo. Edit replaces a photo or changes its details. Unpublish returns a photo to drafts. Delete removes the gallery copy from active storage. These actions cannot recall downloads or already open pages.
+
+## Data boundary
+
+- The signed-in combined Worker uses the GALLERY binding, a SQLite PhotoLibrary Durable Object named portfolio, added in gallery-v1. Preserve owner-v1. Local demos and standalone builds can only preview. The original file, name and archive tags stay in the browser. Local backups exclude the hosted gallery. Keep original copies.
+- Limit of 100 photos including drafts. Choose one JPEG, PNG or WebP at a time, up to 20 MB and 60 megapixels. The browser draws pixels on white, removes application metadata, and prepares a JPEG at up to 2400 px and 1.5 MB plus a thumbnail at up to 400 px and 90 KB. Transparency becomes white. The Worker checks JPEG markers, dimensions, size and allowed fields before storage.
+- GET and POST /api/gallery/owner require the owner session. Writes also require same-origin intent and a matching revision. Publishing and deletion require verification within five minutes. A stale tab must reload. Public GET /api/gallery/public returns only published metadata. Image and thumbnail requests check publication on every read. Replacement rotates the ID. No-store responses and scoped CORS keep gallery reads separate from authenticated responses.
+- For a new hostname update the portfolio origin in server/gallery.mjs and the public feed URL in Me-Myself dist/gallery-feed.js alongside the theme contract. No additional API keys or subscription required for this implementation. Monitor Worker and storage usage before increasing limits.
+
+## Validation
+
+Run npm run verify and npm run check:cloudflare. tests/gallery.ts runs inside the disposable connected Worker suite with synthetic credentials. Run Me-Myself scripts/test-ecosystem.mjs against the installed Playwright via WILL_TEST_ROOT. Deploy WILL OS first and check the public feed and signed-out 401 responses. Then deploy Me-Myself and verify the real browser fetch. Never seed the live gallery with fixtures.
