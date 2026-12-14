@@ -1,3 +1,5 @@
+import { interval } from "./activity";
+export { interval } from "./activity";
 import { completed } from "./activity";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
@@ -5,20 +7,7 @@ import { Choice, Toggle } from "../components/UI";
 import { day, usePref, pref } from "../app/prefs";
 import { save, type Kind, type Row } from "../database/store";
 import { apps } from "../app/registry";
-export function interval(date: string, period: string) {
-  const d = new Date(date + "T00:00Z");
-  if (period === "Week")
-    d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7));
-  const a = d.toISOString().slice(0, 10);
-  return period === "Wrapped"
-    ? [date.slice(0, 4) + "-01-01", date.slice(0, 4) + "-12-31"]
-    : [
-        a,
-        new Date(+d + (period === "Week" ? 6 : 0) * 86400000)
-          .toISOString()
-          .slice(0, 10),
-      ];
-}
+
 export function summary(rows: Row[], start: string, end: string) {
   const relevant = rows.filter((r) => r.v.date >= start && r.v.date <= end);
   return Object.entries({

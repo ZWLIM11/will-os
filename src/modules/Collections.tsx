@@ -281,8 +281,15 @@ export function Places() {
     </>
   );
 }
-function metrics(rows: Row[], period: string, masked: boolean) {
-  const subset = rows.filter((r) => completionDate(r).startsWith(period)),
+export function metrics(
+  rows: Row[],
+  period: string,
+  masked: boolean,
+  excluded: string[] = [],
+) {
+  const subset = rows.filter(
+      (r) => !excluded.includes(r.kind) && completionDate(r).startsWith(period),
+    ),
     money = subset.filter((r) => r.kind === "finance"),
     totals = cash(money);
   const minutes = (kind: string) => {
@@ -302,20 +309,24 @@ function metrics(rows: Row[], period: string, masked: boolean) {
   };
   return [
     [
+      "finance",
       "Income",
       masked ? "Hidden" : money.length ? rm(totals.income) : "No entries",
     ],
     [
+      "finance",
       "Expenses",
       masked ? "Hidden" : money.length ? rm(totals.expenses) : "No entries",
     ],
-    ["Training", minutes("fitness")],
-    ["Learning", minutes("learning")],
+    ["fitness", "Training", minutes("fitness")],
+    ["learning", "Learning", minutes("learning")],
     [
+      "project",
       "Project records",
       String(subset.filter((r) => r.kind === "project").length),
     ],
     [
+      "skill",
       "Milestones",
       String(
         subset.filter(
@@ -325,10 +336,22 @@ function metrics(rows: Row[], period: string, masked: boolean) {
         ).length,
       ),
     ],
-    ["Tasks done", String(completed(subset).length)],
-  ];
+    ["agenda", "Tasks done", String(completed(subset).length)],
+  ]
+    .filter(([kind]) => !excluded.includes(kind))
+    .map(([, title, value]) => [title, value]);
 }
+const groups = [
+  ["Tasks", "agenda"],
+  ["Learning", "learning"],
+  ["Training", "fitness"],
+  ["Finances", "finance"],
+  ["Projects", "project"],
+  ["Milestones", "skill", "memory"],
+];
 export function Analytics() {
+  const [hidden, hide] = useState<string[]>([]);
+
   const [month, pick] = useState(day().slice(0, 7)),
     [annual, toggle] = useState(false);
   const masked = usePref("privacy", "true") === "true",
@@ -342,7 +365,28 @@ export function Analytics() {
       "agenda",
     ]);
   const period = annual ? month.slice(0, 4) : month,
-    values = metrics(rows, period, masked);
+    values = metrics(rows, period, masked, hidden);
+  const months = Array.from(
+    { length: 12 },
+    (_, i) => period + "-" + String(i + 1).padStart(2, "0"),
+  );
+  const totals = new Map<string, number>();
+  if (annual)
+    for (const r of rows) {
+      if (
+        hidden.includes(r.kind) ||
+        (masked && r.kind === "finance") ||
+        (r.kind === "agenda" && r.v.status !== "Done") ||
+        (r.kind === "memory" && r.v.type !== "Achievement") ||
+        (r.kind === "skill" && r.v.type !== "Milestone") ||
+        (r.kind === "fitness" && !["Gym", "Badminton"].includes(r.v.type))
+      )
+        continue;
+      const key = completionDate(r).slice(0, 7);
+      totals.set(key, (totals.get(key) || 0) + 1);
+    }
+  const withData = months.filter((m) => totals.has(m));
+
   return (
     <section>
       <div className="between">
@@ -367,6 +411,72 @@ export function Analytics() {
         </button>
         <Link to="/app/archive">Time Machine ↗</Link>
       </div>
+      <details>
+        <summary>Summary categories</summary>
+        <p>
+          These choices apply to this view and its CSV until you leave
+          Analytics.
+        </p>
+        {groups.map(([label, ...kinds]) => (
+          <label key={label} className="row">
+            <input
+              type="checkbox"
+              checked={!hidden.includes(kinds[0])}
+              onChange={(e) =>
+                hide(
+                  e.target.checked
+                    ? hidden.filter((k) => !kinds.includes(k))
+                    : [...hidden, ...kinds],
+                )
+              }
+            />
+            {label}
+          </label>
+        ))}
+      </details>
+      {annual && (
+        <section>
+          <h3>Personal Wrapped</h3>
+          <p>
+            {withData.length} of 12 months have visible records. Missing months
+            may reflect incomplete tracking.{" "}
+            {masked && "Masked finances are excluded from coverage."}
+          </p>
+          <div className="row">
+            {months.map((m, i) => (
+              <button
+                key={m}
+                aria-label={
+                  "Open " + m + " · " + (totals.get(m) || 0) + " records"
+                }
+                onClick={() => {
+                  pick(m);
+                  toggle(false);
+                }}
+              >
+                {
+                  [
+                    "Jan",
+                    "Feb",
+                    "Mar",
+                    "Apr",
+                    "May",
+                    "Jun",
+                    "Jul",
+                    "Aug",
+                    "Sep",
+                    "Oct",
+                    "Nov",
+                    "Dec",
+                  ][i]
+                }{" "}
+                · {totals.get(m) || "—"}
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
+      {!values.length && <p>Select a category to see the summary.</p>}
       <div className="grid">
         {values.map(([key, value]) => (
           <article key={key}>
@@ -376,13 +486,14 @@ export function Analytics() {
         ))}
       </div>
       <p>
-        Local entries by recorded date. Tasks use due dates. Income includes
-        recorded net salary. Training uses gym and badminton minutes. Learning
-        uses study logs. Milestones include career milestones and memory
-        achievements. Projects count records dated in the period. Missing logs
-        can leave totals incomplete.
+        Local entries by recorded date. Tasks use completion dates, or due dates
+        for older entries. Income includes recorded net salary. Training uses
+        gym and badminton minutes. Learning uses study logs. Milestones include
+        career milestones and memory achievements. Projects count records dated
+        in the period. Missing logs can leave totals incomplete.
       </p>
       <button
+        disabled={!values.length}
         onClick={() =>
           sheet(
             [["Metric", period], ...values],

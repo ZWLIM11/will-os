@@ -4,7 +4,7 @@ import { Bell, Star } from "lucide-react";
 import { apps, type Entry } from "../app/registry";
 import { pref, day, set, usePref } from "../app/prefs";
 import { useRows } from "../database/store";
-import { Toggle } from "../components/UI";
+import { Choice, Toggle } from "../components/UI";
 function list(key: string) {
   return pref(key).split(",").filter(Boolean);
 }
@@ -103,54 +103,88 @@ export function Alerts() {
     const t = setInterval(() => tick(Date.now()), 60000);
     return () => clearInterval(t);
   }, []);
-  const until = day(new Date(now + 7 * 86400000));
-  const alerts = rows.flatMap(({ kind, id, v, updated }) => {
-    const key = id + updated;
-    if (
-      kind === "codexTask" &&
-      codex &&
-      ["Awaiting approval", "Blocked", "Failed", "Interrupted"].includes(
-        v.status,
-      )
+  const zone = usePref("zone", "Asia/Kuala_Lumpur");
+  const today = day(new Date(now), zone);
+  const horizon = Number(usePref("reminderDays", "7"));
+  const until = new Date(
+    Date.parse(today) +
+      ([1, 3, 7, 14, 30].includes(horizon) ? horizon : 7) * 86400000,
+  )
+    .toISOString()
+    .slice(0, 10);
+  const snoozed = usePref("snoozed")
+    .split(",")
+    .filter((k) => k.startsWith(today + "/"));
+  const warranties =
+    usePref("warrantyAlerts", renewals ? "true" : "false") === "true";
+  const backupDays = Number(usePref("backupDays", "30"));
+  const interval = [7, 14, 30, 60].includes(backupDays) ? backupDays : 30;
+  const alerts = [...rows]
+    .sort((a, b) =>
+      (a.v.warranty || a.v.date).localeCompare(b.v.warranty || b.v.date),
     )
+    .flatMap(({ kind, id, v, updated }) => {
+      const key = id + updated;
+      if (
+        kind === "codexTask" &&
+        codex &&
+        ["Awaiting approval", "Blocked", "Failed", "Interrupted"].includes(
+          v.status,
+        )
+      )
+        return [
+          {
+            key,
+            title: "Manual Codex update · " + v.status,
+            route: "/app/lab/codex",
+          },
+        ];
+      const due = kind === "inventory" ? v.warranty : v.date;
+      if (!due || due > until) return [];
+      const type =
+        kind === "agenda" && tasks && v.status !== "Done"
+          ? v.type || "Task"
+          : kind === "finance" && renewals && v.type === "Subscription"
+            ? "Renewal"
+            : kind === "inventory" && warranties
+              ? "Warranty"
+              : "";
+      if (!type) return [];
       return [
         {
           key,
-          title: "Manual Codex update · " + v.status,
-          route: "/app/lab/codex",
+          title:
+            (due < today
+              ? "Overdue · "
+              : due === today
+                ? "Today · "
+                : "Upcoming · ") +
+            type +
+            " · " +
+            due +
+            (masked ? "" : " · " + v.title),
+          route:
+            (kind === "agenda"
+              ? "/app/life/calendar"
+              : kind === "finance"
+                ? "/app/life/finance"
+                : "/app/life/inventory") +
+            "#" +
+            id,
         },
       ];
-    const due = kind === "inventory" ? v.warranty : v.date;
-    if (!due || due > until) return [];
-    const type =
-      kind === "agenda" && tasks && v.status !== "Done"
-        ? v.type || "Task"
-        : kind === "finance" && renewals && v.type === "Subscription"
-          ? "Renewal"
-          : kind === "inventory" && renewals
-            ? "Warranty"
-            : "";
-    if (!type) return [];
-    return [
-      {
-        key,
-        title: type + " · " + due + (masked ? "" : " · " + v.title),
-        route:
-          (kind === "agenda"
-            ? "/app/life/calendar"
-            : kind === "finance"
-              ? "/app/life/finance"
-              : "/app/life/inventory") +
-          "#" +
-          id,
-      },
-    ];
-  });
-  if (storage && (!backup || now - Date.parse(backup) > 30 * 86400000))
+    });
+  if (
+    storage &&
+    (!backup ||
+      !Number.isFinite(Date.parse(backup)) ||
+      Date.parse(backup) > now ||
+      now - Date.parse(backup) >= interval * 86400000)
+  )
     alerts.push({
       key: "backup" + backup,
       title: backup
-        ? "Last complete export is over 30 days old"
+        ? "Check your complete backup · " + interval + "-day reminder"
         : "No complete encrypted export recorded",
       route: "/app/settings",
     });
@@ -160,7 +194,8 @@ export function Alerts() {
       title: "Network unavailable. External tools are offline.",
       route: "/app/settings",
     });
-  const active = alerts.filter((a) => !dismissed.includes(a.key)),
+  const pending = alerts.filter((a) => !dismissed.includes(a.key)),
+    active = pending.filter((a) => !snoozed.includes(today + "/" + a.key)),
     count = active.filter((a) => !read.includes(a.key)).length;
   return (
     <>
@@ -186,8 +221,16 @@ export function Alerts() {
               <h2>Notifications</h2>
               <button onClick={() => dialog.current?.close()}>Close</button>
             </div>
-            <p>Overdue and next seven days · checks run while open</p>
-            {!active.length && <p>All caught up.</p>}
+            <p>
+              Overdue and upcoming through {until}. Reminders appear only while
+              WILL OS is open.
+            </p>
+            {pending.length > active.length && (
+              <button onClick={() => set("snoozed", "")}>
+                Show snoozed ({pending.length - active.length})
+              </button>
+            )}
+            {!pending.length && <p>All caught up.</p>}
             {active.map((a) => (
               <article key={a.key}>
                 <Link
@@ -203,6 +246,18 @@ export function Alerts() {
                   <button onClick={() => toggle("read", a.key)}>
                     {read.includes(a.key) ? "Mark unread" : "Mark read"}
                   </button>
+                  <button
+                    onClick={() =>
+                      set(
+                        "snoozed",
+                        [today + "/" + a.key, ...snoozed]
+                          .slice(0, 100)
+                          .join(","),
+                      )
+                    }
+                  >
+                    Snooze until tomorrow
+                  </button>
                   <button onClick={() => toggle("dismiss", a.key)}>
                     Dismiss
                   </button>
@@ -211,9 +266,40 @@ export function Alerts() {
             ))}
             <details>
               <summary>Notification preferences</summary>
+              <Choice
+                label="Look ahead (days)"
+                name="reminderDays"
+                options={["7", "1", "3", "14", "30"]}
+              />
+              <Choice
+                label="Remind me to back up every (days)"
+                name="backupDays"
+                options={["30", "7", "14", "60"]}
+              />
+              <label className="row">
+                <input
+                  type="checkbox"
+                  checked={renewals}
+                  onChange={(e) => {
+                    set("warrantyAlerts", String(warranties));
+                    set("billAlerts", String(e.target.checked));
+                  }}
+                />
+                Renewals
+              </label>
+              <label className="row">
+                <input
+                  type="checkbox"
+                  checked={warranties}
+                  onChange={(e) =>
+                    set("warrantyAlerts", String(e.target.checked))
+                  }
+                />
+                Warranty deadlines
+              </label>
               {[
                 ["taskAlerts", "Tasks and deadlines"],
-                ["billAlerts", "Renewals and warranties"],
+
                 ["backupAlerts", "Backup warnings"],
                 ["codexAlerts", "Manual Codex status"],
               ].map(([key, label]) => (

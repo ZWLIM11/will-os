@@ -33,3 +33,18 @@ export function sourceText(item: Row) {
     (item.kind === "learning" ? " · " + item.v.minutes + " min" : "")
   );
 }
+
+export function interval(date: string, period: string) {
+  const d = new Date(date + "T00:00Z");
+  if (period === "Week")
+    d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7));
+  const a = d.toISOString().slice(0, 10);
+  return period === "Wrapped"
+    ? [date.slice(0, 4) + "-01-01", date.slice(0, 4) + "-12-31"]
+    : [
+        a,
+        new Date(+d + (period === "Week" ? 6 : 0) * 86400000)
+          .toISOString()
+          .slice(0, 10),
+      ];
+}

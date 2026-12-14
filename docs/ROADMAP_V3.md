@@ -18,3 +18,7 @@ V3.1 requires device, protection and budget choices before planning account reco
 ## V3.1-A · isolated prototypes
 
 The owner selected Windows and phone, whole workspace encryption and future automatic sync. See [trust research](V31_TRUST.md). Prototype checks passed. No real enrollment, origin split, data rewrite or sync.
+
+## V3.1-B · reviews and reminders
+
+Locally verified weekly selection, annual category filtering, drill-down and in-app reminders. No background notification service.

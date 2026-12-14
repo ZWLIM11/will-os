@@ -1,5 +1,10 @@
 # WILL OS · V3 continuity (legacy checklist 33/39)
 
+## V3.1-B · weekly and annual review
+
+After 51fc5bf, added opt-in weekly sources, shared calendar weeks, monthly drill-down and scope controls for Wrapped. In-app notifications use configurable lookahead, separate warranty and renewal switches, sorted dates, a backup interval and snooze to local midnight. No record migration. Lint, type checking, 40 unit tests, security, builds and Worker packaging passed. An earlier selector collision exposed duplicated controls inside collapsed Weekly Review. Defer the list until opened. Rebuilt and passed all 12 targeted browser checks including phone width, midnight, saved reports and accessibility. Next action — prepare a read-only primary Calendar adapter and event selection under simulation only.
+
+
 ## V3.1-A · isolated trust research
 
 Local branch feature/v3-continuity after V3.0 1e22cea. Reviewed the shared origin and kept the public script policy unchanged. Added simulations for recent verification, one-use recovery, throttling and session revocation plus a Web Crypto prototype for sealed records and preferences, second reader, interruptions, key rotation, stale unlock and tamper. Fixed the synthetic note fixture to include a body. Lint, type check, 39 tests, security and six Chrome recovery and private access tests passed. No identity, schema or deployment changes. Real device testing and approved mechanisms remain pending. Next action — add Weekly Review, annual coverage and reminders.

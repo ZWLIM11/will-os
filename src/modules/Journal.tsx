@@ -1,5 +1,5 @@
 import DayReview from "./DayReview";
-import { linkedIds } from "./activity";
+import { linkedIds, interval, completionDate, sourceText } from "./activity";
 import { useState } from "react";
 import { Records, date, tags, type Field } from "../components/Records";
 import { save, useRows, download, type Row } from "../database/store";
@@ -13,16 +13,14 @@ const parts = [
   ["plan", "Plans", "计划"],
 ];
 export function report(rows: Row[], anchor: string, mode: number, cn: boolean) {
-  const start = new Date(anchor + "T00:00:00Z");
-  start.setUTCDate(start.getUTCDate() - ((start.getUTCDay() + 6) % 7));
+  const [start, end] = interval(anchor, "Week");
   const filtered = rows
     .filter((r) => r.kind === "journal" && r.v.type !== "Saved report")
     .filter(({ v }) =>
       mode === 0
         ? v.date === anchor
         : mode === 1
-          ? Date.parse(v.date) >= +start &&
-            Date.parse(v.date) < +start + 7 * 86400000
+          ? v.date >= start && v.date <= end
           : v.date.startsWith(anchor.slice(0, 7)),
     )
     .reverse();
@@ -86,6 +84,23 @@ export default function Journal() {
         summary={(rows) => (
           <section>
             <h2>Compile from filtered entries</h2>
+            <WeeklyReview
+              key={anchor}
+              rows={[...sources, ...rows]}
+              anchor={anchor}
+              cn={cn}
+              apply={(text) => {
+                if (
+                  draft &&
+                  !confirm(
+                    "Replace the current report preview? Saved reports will stay unchanged.",
+                  )
+                )
+                  return;
+                edit(text);
+                say("Weekly review ready in Editable report.");
+              }}
+            />
             <p>
               Use the review date above. Weeks start Monday. Only the checked
               journal entries in the selected period will be included.
@@ -255,5 +270,141 @@ export default function Journal() {
         )}
       </Records>
     </>
+  );
+}
+
+export function weekChoices(rows: Row[], anchor: string) {
+  const [start, end] = interval(anchor, "Week");
+  return rows
+    .filter(
+      (r) =>
+        (r.kind === "learning" ||
+          (r.kind === "agenda" && r.v.status === "Done") ||
+          (r.kind === "journal" && r.v.type !== "Saved report")) &&
+        completionDate(r) >= start &&
+        completionDate(r) <= end,
+    )
+    .sort(
+      (a, b) =>
+        completionDate(a).localeCompare(completionDate(b)) ||
+        a.id.localeCompare(b.id),
+    );
+}
+export function weeklySelection(rows: Row[], anchor: string, cn: boolean) {
+  const chosen = weekChoices(rows, anchor);
+  const journals = chosen.filter((r) => r.kind === "journal");
+  const linked = new Set(journals.flatMap(linkedIds));
+  const lines = chosen
+    .filter((r) => r.kind !== "journal" && !linked.has(r.id))
+    .map(
+      (r) =>
+        "- " +
+        completionDate(r) +
+        " · " +
+        (r.kind === "agenda"
+          ? cn
+            ? "已完成"
+            : "Completed"
+          : cn
+            ? "学习"
+            : "Learning") +
+        " · " +
+        sourceText(r),
+    );
+  const [start, end] = interval(anchor, "Week");
+  const heading =
+    "# " + (cn ? "周报" : "Weekly review") + " · " + start + " – " + end;
+  return [
+    heading,
+    ...lines,
+    journals.length
+      ? report([...journals].reverse(), anchor, 1, cn)
+          .split("\n\n")
+          .slice(1)
+          .join("\n\n")
+      : "",
+  ]
+    .filter(Boolean)
+    .join("\n\n");
+}
+function WeeklyReview({
+  anchor,
+  rows,
+  cn,
+  apply,
+}: {
+  anchor: string;
+  rows: Row[];
+  cn: boolean;
+  apply: (text: string) => void;
+}) {
+  const [keys, setKeys] = useState<string[]>([]);
+  const masked = usePref("privacy", "true") === "true";
+  const [shown, reveal] = useState(false);
+  const [expanded, expand] = useState(false);
+  const options = expanded ? weekChoices(rows, anchor) : [];
+  const key = (r: Row) => r.id + "/" + r.updated;
+  const picked = options.filter((r) => keys.includes(key(r)));
+  const [start, end] = interval(anchor, "Week");
+  return (
+    <details
+      onToggle={(e) => {
+        expand(e.currentTarget.open);
+        if (!e.currentTarget.open) {
+          reveal(false);
+          setKeys([]);
+        }
+      }}
+    >
+      <summary>
+        Weekly review · {start} – {end}
+      </summary>
+      <p>
+        Choose completed tasks, learning sessions and filtered journal entries.
+        Journal entries include all their report fields. Selecting a linked
+        entry keeps its saved wording and skips the matching source.
+      </p>
+      {masked && !shown ? (
+        <button onClick={() => reveal(true)}>Show weekly sources</button>
+      ) : (
+        <>
+          {!options.length && <p>No activity recorded for this week.</p>}
+          {options.map((r) => (
+            <label key={key(r)} className="row">
+              <input
+                type="checkbox"
+                checked={keys.includes(key(r))}
+                onChange={(e) =>
+                  setKeys(
+                    e.target.checked
+                      ? [...keys, key(r)]
+                      : keys.filter((k) => k !== key(r)),
+                  )
+                }
+              />
+              {completionDate(r)} ·{" "}
+              {r.kind === "agenda"
+                ? "Task"
+                : r.kind === "journal"
+                  ? "Journal"
+                  : "Learning"}{" "}
+              · {sourceText(r)}
+            </label>
+          ))}
+          {picked.length !== keys.length && (
+            <p role="status">
+              Changed or removed entries were excluded. Check the remaining
+              selection.
+            </p>
+          )}
+          <button
+            disabled={!picked.length}
+            onClick={() => apply(weeklySelection(picked, anchor, cn))}
+          >
+            Preview weekly review ({picked.length})
+          </button>
+        </>
+      )}
+    </details>
   );
 }

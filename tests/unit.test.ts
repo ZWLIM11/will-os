@@ -492,3 +492,36 @@ it("distinguishes denied browser permission from an offline companion without se
     vi.unstubAllGlobals();
   }
 });
+
+import { weekChoices, weeklySelection } from "../src/modules/Journal";
+it("builds an explicit Monday to Sunday selection once, retaining edited linked text", () => {
+  const make = (kind: Row["kind"], date: string, title: string): Row => ({
+    id: crypto.randomUUID(),
+    kind,
+    updated: new Date().toISOString(),
+    v: { title, date },
+  });
+  const task = make("agenda", "2026-10-11", "Original wording");
+  Object.assign(task.v, { completedOn: "2026-12-28", status: "Done" });
+  const journal = make("journal", "2026-12-28", "Edited snapshot");
+  journal.v.sourceIds = task.id;
+  const learn = make("learning", "2027-01-03", "Lesson");
+  learn.v.minutes = "20";
+  const copy = make("journal", "2027-01-01", "Saved text");
+  copy.v.type = "Saved report";
+  const all = [
+    task,
+    journal,
+    learn,
+    copy,
+    make("note", "2027-01-02", "Private"),
+    make("learning", "2027-01-04", "Later"),
+    make("agenda", "2027-01-01", "Open"),
+  ];
+  expect(weekChoices(all, "2027-01-01")).toHaveLength(3);
+  const output = weeklySelection(all, "2027-01-01", true);
+  expect(output).toContain("周报");
+  expect(output).toContain("Lesson · 20 min");
+  expect(output).toContain("Edited snapshot");
+  expect(output).not.toMatch(/Original|Saved text|Private|Later|Open/);
+});

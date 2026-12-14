@@ -1,5 +1,10 @@
 # WILL OS releases
 
+## V3.1-B · weekly and annual review
+
+Choose weekly tasks, learning and journal entries without repeating linked titles. Explore visible activity by month in Personal Wrapped. Adjust reminder lead times and snooze until tomorrow.
+
+
 ## V3.1-A · isolated trust research
 
 Recorded device and encryption priorities. Added test-only recovery and encrypted migration prototypes. No sign-in or user storage changes.

@@ -1,5 +1,10 @@
 # WILL OS
 
+## V3.1-B · weekly and annual review
+
+Weekly Review requires explicit selection. Keep linked journal snapshots authoritative and mask source titles. Exclude hidden categories from summaries and CSV. Notifications run only while the app is open.
+
+
 ## V3.1-A · isolated trust research
 
 Read docs/V31_TRUST.md. Windows and phone first. Plan whole private workspace protection, then future automatic sync. tests/trust.test.ts and tests/vault.test.ts are disposable models only. Never import them from a Worker or client.
