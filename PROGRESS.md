@@ -1,5 +1,14 @@
 # WILL OS · 33/39 checklist items verified locally
 
+## Gallery live · 14 December 2026
+
+GitHub main and Cloudflare production succeeded for WILL OS ccb0e44 and Me-Myself 29c2ee0. Matched 28 WILL OS responses and 27 portfolio responses. The signed-out manager redirects to login, owner endpoints and private thumbnails returned 401, and a missing public image returned 404. The live public feed returned JSON with no-store and the expected portfolio origin. Chrome at 390 and 1440 px loaded Photography through the public feed without private calls. All four themes and cross-site navigation passed at 390, 820 and 1440 px.
+
+No production credentials, photo uploads, public fixtures or paid services used. Signed-in writes were tested only in disposable local Workerd. Physical phones and other engines remain unverified. No deployment blocker.
+
+Next action — on the first owner-selected upload, review the preview and public fields inside Archive → Gallery Manager. Save a private draft or explicitly confirm publication. Do not upload, publish or delete an owner photo on the owner’s behalf without authorization.
+
+
 ## Me-Myself gallery · 14 December 2026 · feature/gallery-manager
 
 Added the hosted owner editor under Archive, isolated SQLite storage and a read-only public feed. See docs/GALLERY.md. Kept owner credentials, the private archive and hosted gallery separate. Me-Myself handles albums and viewing on its own site. The owner approved deployment of both tested changes without paid services or production test uploads.

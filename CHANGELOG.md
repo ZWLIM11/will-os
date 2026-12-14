@@ -1,5 +1,10 @@
 # WILL OS releases
 
+## Released · 14 December 2026
+
+The private Gallery Manager and public Photography feed are live on Me-Myself 29c2ee0 and WILL OS ccb0e44.
+
+
 ## Me-Myself Gallery Manager · 14 December 2026
 
 Open Archive → Gallery Manager to choose an image from your device or private archive. Review the resized copy, add a title and alt text, and save a private cloud draft or publish to Me-Myself. You can replace, reorder, unpublish or delete gallery copies without changing your originals.
