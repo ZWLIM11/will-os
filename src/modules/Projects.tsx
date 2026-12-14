@@ -55,8 +55,8 @@ function Monitor() {
     <section>
       <h2>Site monitor</h2>
       <p>
-        Same-origin checks while this tab is visible. Remote status unknown. No
-        scheduler.
+        Check a WILL OS page from this browser. Automatic checks pause when this
+        tab is hidden. External sites aren’t monitored.
       </p>
       <label>
         Target
@@ -93,7 +93,10 @@ export default function Projects() {
         >
           ZWLIM11 / will-os ↗
         </a>
-        <p>Manual tracking · GitHub and Cloudflare accounts disconnected.</p>
+        <p>
+          Update project details manually. This list does not sync with GitHub
+          or Cloudflare.
+        </p>
       </section>
       <Records
         kind="project"

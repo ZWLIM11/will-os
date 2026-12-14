@@ -3,7 +3,7 @@ export default function Market() {
   return (
     <>
       <p>
-        Manual watchlist · synthetic quotes only · no live feed or
+        Enter sample prices manually. This watchlist provides no live quotes or
         recommendations.
       </p>
       <Records

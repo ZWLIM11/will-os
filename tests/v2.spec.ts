@@ -16,12 +16,12 @@ test("daily captures persist, recover opted-in drafts and support undo", async (
   await expect(dialog.getByRole("status")).toHaveText("Task saved.");
   await page.keyboard.press("Escape");
   await page.goto("/app");
-  await expect(page.getByText("0 / 1 done today")).toBeVisible();
+  await expect(page.getByText("0 of 1 complete today")).toBeVisible();
   await expect(page.getByText("Write synthetic recap")).toHaveCount(0);
   await page.getByLabel("Mask private previews").click();
   await expect(page.getByText(/Write synthetic recap/)).toBeVisible();
   await page.getByRole("button", { name: "Done", exact: true }).click();
-  await expect(page.getByText("1 / 1 done today")).toBeVisible();
+  await expect(page.getByText("1 of 1 complete today")).toBeVisible();
   await page.getByRole("button", { name: "Expense", exact: true }).click();
   await dialog.getByLabel("Title").fill("Lunch");
   await dialog.getByLabel("Amount").fill("3.05");

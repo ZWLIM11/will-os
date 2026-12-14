@@ -1,5 +1,16 @@
 # WILL OS · 33/39 checklist items verified locally
 
+## Interface review · 14 December 2026 · feature/interface-review
+
+Adjusted navigation and descriptions on all public pages. Clarified workspace reminders, summaries, data handling, connection status and empty states. Consolidated Settings themes with migration for saved Dark and Light values. No sign-in, data schema, companion or Cloudflare binding changes. The Me-Myself tracker covers homepage geometry, copy, landmarks and rooms.
+
+The first fitness test expected the old duration wording. A second check found that the summary ran directly into session text in the DOM. Gave the summary its own paragraph, distinguished missing values and asserted exact count and duration. Final npm run verify passed lint, types, 30 unit tests, security, builds and all 37 Chrome tests. Local disposable Worker TLS warnings did not affect results. Both Cloudflare dry runs passed at 364.84 and 360.70 KiB gzip. npm audit reported zero vulnerabilities and both design mirrors match.
+
+Checked 16 Me-Myself pages, five platform pages and 25 synthetic workspace routes at six window sizes each. No horizontal overflow or browser exceptions detected. No real account, Codex turn, other engine or physical device tested. Existing phase gates remain open.
+
+Next action — fast-forward both main branches, push, verify production commit IDs and check live assets, theme navigation, homepage geometry and signed-out boundaries. Owner approved this release.
+
+
 ## Ecosystem design v1 · 14 December 2026 · feature/will-ecosystem
 
 Based on 7c2bed7 and Me-Myself bb57667. Reviewed both navigation models, palettes, assets, animation and room routing, project generation and Cloudflare boundaries. Delivered shared styles and link contracts, accessible app and theme switchers, static themed pages, same-tab links and outbound theme handoff. No changes to authentication or production configuration.

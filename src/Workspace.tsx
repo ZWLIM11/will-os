@@ -86,13 +86,13 @@ function Overview() {
           <Landscape />
           <small>01 &nbsp; / &nbsp; IDENTITY</small>
           <h2>Me, Myself & I.</h2>
-          <p>My world. My rules. My creations.</p>
+          <p>Your public portfolio, projects and collections.</p>
           <a
             className="primary"
             href={identityPath("", theme)}
             rel="noopener noreferrer"
           >
-            Explore my universe <ArrowUpRight />
+            Open Me-Myself <ArrowUpRight />
           </a>
         </section>
       )}
@@ -268,7 +268,7 @@ function Shell() {
     query("");
     search.current?.showModal();
   };
-  const theme = usePref("theme", "Dark");
+  const theme = canonical(usePref("theme", "Dark"));
   document.documentElement.dataset.theme = theme;
   document.documentElement.dataset.motion = usePref("motion");
   document.documentElement.dataset.compact = usePref("compact");
@@ -482,7 +482,7 @@ function Shell() {
                 : "OFFLINE"}{" "}
               {app?.id === "codex" && privateBuild
                 ? "· REVIEWED SOURCE ONLY"
-                : "· SYNTHETIC ONLY"}
+                : "· SAMPLE DATA ONLY"}
             </small>
           </div>
           <h1 tabIndex={-1}>
@@ -497,8 +497,8 @@ function Shell() {
           </Boundary>
           <footer className="between">
             <small>
-              WILL OS &nbsp; / &nbsp; 2.0 dev{" "}
-              {privateBuild ? "private" : "local"}
+              WILL OS &nbsp; / &nbsp; 2.0{" "}
+              {privateBuild ? "private workspace" : "local demo"}
             </small>
             <small>MY WORLD. REDEFINED. &nbsp; MMXXVI</small>
           </footer>

@@ -1,5 +1,10 @@
 # WILL OS
 
+## Interface review · 14 December 2026
+
+The owner approved these UI and wording updates for both production sites after testing. Preserve the four shared appearance options and legacy Dark and Light migration. Check all registered workspace routes using synthetic data. Keep the Me-Myself hero tests at 13 sizes and verify the cross-site palette round trip. Older deployment notes below are historical.
+
+
 Current release on 14 December 2026 is WILL OS f97280a and Me-Myself 3bc3868. The owner approved both merges and production deployments after preview testing. Earlier preview-only gates below are historical. See PROGRESS.md for live checks. Keep future production changes subject to approval.
 
 ## Design branch · 14 December 2026

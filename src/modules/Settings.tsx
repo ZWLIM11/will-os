@@ -1,3 +1,4 @@
+import { themes } from "../../design/v1.mjs";
 import { Choice, Toggle } from "../components/UI";
 import changes from "../../CHANGELOG.md?raw";
 import { Backup } from "./Backup";
@@ -7,11 +8,7 @@ export default function Settings() {
   return (
     <>
       <section className="grid">
-        <Choice
-          name="theme"
-          label="Theme"
-          options={["Dark", "Obsidian", "Light", "Ivory", "Silver", "System"]}
-        />
+        <Choice name="theme" label="Theme" options={themes} />
         <Choice
           name="zone"
           label="Time zone"
@@ -42,8 +39,9 @@ export default function Settings() {
           masking does not encrypt data.
         </p>
         <p>
-          Version 2.0 development · {navigator.onLine ? "Online" : "Offline"} ·
-          local IndexedDB. Google and Codex are disconnected by default.{" "}
+          WILL OS 2.0 · {navigator.onLine ? "Online" : "Offline"}. Records are
+          stored in this browser. Check the Codex Command Center for your
+          connection status.{" "}
           <a
             href="https://github.com/ZWLIM11/will-os/releases"
             rel="noreferrer"

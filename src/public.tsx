@@ -14,59 +14,64 @@ import { Panorama, Etching } from "./components/Panorama";
 const links = {
   "/me-myself": [
     ["About me", "My story", "#about", "land"],
-    ["Beyond work", "Books, films & more", "#beyond", "cube"],
+    ["Beyond work", "Sports and hobbies", "#beyond", "cube"],
     ["Get in touch", "Contact", "#contact", "globe"],
   ],
   "/portfolio": [
-    ["Makan Mana", "A place to eat", "projects/makan-mana/", "globe"],
+    [
+      "Makan Mana",
+      "Find restaurants and plan a trip",
+      "projects/makan-mana/",
+      "globe",
+    ],
     ["Project index", "Selected projects", "#projects", "cube"],
-    ["Experiments", "Interactive work", "explore/", "dice"],
+    ["Explore by interest", "Save a project shortlist", "explore/", "dice"],
   ],
   "/playground": [
     ["Board games", "Take a seat", "#board-games", "dice"],
-    ["The play room", "Minigames", "#playground", "cube"],
-    ["The living room", "Explore my space", "#living-room", "land"],
+    ["Playground", "K-means and reaction time", "#playground", "cube"],
+    ["Living Room", "Books, board games and Steam", "#living-room", "land"],
   ],
   "/gallery": [
-    ["Through my lens", "Photography", "#photography", "land"],
+    ["Through my lens", "Photography themes", "#photography", "land"],
     ["Beyond", "Life outside work", "#beyond", "globe"],
-    ["Explore", "Interactive collection", "explore/", "cube"],
+    ["Project shortlist", "Browse by interest", "explore/", "cube"],
   ],
 } as const;
 
 const pages = {
   "/": [
     "WILL OS",
-    "A collection of my projects, games and photographs.",
+    "Explore my projects, games and reading list.",
     "Open Me-Myself",
     "",
     "Explore",
   ],
   "/me-myself": [
     "Identity",
-    "I’m Will. Get to know my work, interests and life away from the keyboard.",
+    "I’m Lim Ziwei. I go by Will. Here’s what I study, build and play.",
     "Open Me-Myself",
     "#about",
     "More about me",
   ],
   "/portfolio": [
     "Selected work",
-    "A selection of the things I’ve built, from small experiments to everyday tools.",
+    "Explore my projects in interview analysis, football tactics and food discovery.",
     "View my projects",
     "#projects",
     "Project directory",
   ],
   "/playground": [
     "Interactive",
-    "Pull up a chair for a board game or drop into the play room.",
+    "Try a clustering experiment, test your reflexes or pick a board game.",
     "Start playing",
     "#playground",
     "Choose a room",
   ],
   "/gallery": [
     "Photography",
-    "A few moments I’ve chosen to share through the lens of Me-Myself.",
-    "View photographs",
+    "Explore three versions of the lake at dusk and the subjects I like to photograph.",
+    "Explore photography",
     "#photography",
     "Public collections",
   ],
@@ -96,7 +101,7 @@ function AppCard({
       <Etching kind={icon} />
       <small>
         0{index + 1}
-        {external ? " · EXTERNAL" : route === "/app" ? " · PRIVATE" : ""}
+        {external ? " · ME-MYSELF" : route === "/app" ? " · PRIVATE" : ""}
       </small>
       {external ? (
         <ArrowUpRight />
@@ -171,7 +176,7 @@ function Gallery() {
 function Portfolio() {
   return (
     <section className="prints">
-      <h2>Inside the laboratory</h2>
+      <h2>Project notes</h2>
       <details open>
         <summary>WILL OS · Live</summary>
         <p>

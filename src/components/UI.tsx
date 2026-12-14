@@ -1,3 +1,4 @@
+import { canonical } from "../../design/v1.mjs";
 import { set, usePref } from "../app/prefs";
 export function Choice({
   name,
@@ -12,7 +13,10 @@ export function Choice({
   return (
     <label>
       {label}
-      <select value={v} onChange={(e) => set(name, e.target.value)}>
+      <select
+        value={name === "theme" ? canonical(v) : v}
+        onChange={(e) => set(name, e.target.value)}
+      >
         {options.map((o) => (
           <option key={o}>{o}</option>
         ))}

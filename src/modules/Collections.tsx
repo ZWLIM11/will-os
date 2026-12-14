@@ -18,8 +18,8 @@ export function Entertainment() {
   return (
     <>
       <p>
-        Manual watch, read and play lists. Keep progress in episodes, pages or
-        hours.
+        Track what you watch, read and play. Record your progress in episodes,
+        pages or hours.
       </p>
       <Records
         kind="media"
@@ -100,7 +100,8 @@ export function Inventory() {
       </p>
       {masked ? (
         <section>
-          Unmask private previews to manage purchases and receipts.
+          To manage purchases and receipts, turn off Privacy mode in{" "}
+          <Link to="/app/life/finance">Finance</Link>.
         </section>
       ) : (
         <>

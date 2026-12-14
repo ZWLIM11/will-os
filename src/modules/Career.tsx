@@ -9,8 +9,8 @@ export default function Career() {
   return (
     <>
       <p>
-        Select achievements for a local résumé. Compensation is kept in a
-        separate field and excluded. Change privacy mode in Finance.
+        Select achievements to build a résumé on this device. The export
+        excludes the compensation field. Manage Privacy mode in Finance.
       </p>
       <Records
         kind="skill"

@@ -16,12 +16,12 @@ export default function Agenda() {
     <>
       <section>
         <Calendar />
-        <h2>Today & next six days</h2>
+        <h2>Overdue and due in the next seven days</h2>
         <p>
-          Use Complete to generate the next occurrence. Monthly dates clamp to
-          the last day of shorter months.
+          Completing a recurring task creates the next one. If a month is too
+          short for the selected date, the task falls on its last day.
         </p>
-        <p>In-app reminders only · {today}. Local dates.</p>
+        <p>Today is {today}. Reminders appear only in WILL OS.</p>
         {rows
           .filter((r) => r.v.status !== "Done" && r.v.date <= end)
           .reverse()
@@ -38,7 +38,7 @@ export default function Agenda() {
                 r.v.status === "Done" && r.v.date.startsWith(today.slice(0, 7)),
             ).length
           }{" "}
-          completed by due month
+          completed this month by due date
         </p>
       </section>
       <Records

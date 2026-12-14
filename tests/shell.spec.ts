@@ -55,9 +55,20 @@ for (const width of [360, 390, 768, 1024, 1440])
       await page.keyboard.press("Escape");
     }
     await page.keyboard.press("Control+k");
-    await page.getByRole("textbox",{name:"Search",exact:true}).fill("Settings");
+    await page
+      .getByRole("textbox", { name: "Search", exact: true })
+      .fill("Settings");
     await page.keyboard.press("Enter");
-    await page.getByLabel("Theme").selectOption("Light");
+    await expect(page.getByLabel("Theme").locator("option")).toHaveText([
+      "Obsidian",
+      "Ivory",
+      "Silver",
+      "System",
+    ]);
+    await page.evaluate(() => localStorage.setItem("will.theme", "Light"));
     await page.reload();
-    await expect(page.getByLabel("Theme")).toHaveValue("Light");
+    await expect(page.getByLabel("Theme")).toHaveValue("Ivory");
+    await page.getByLabel("Theme").selectOption("Obsidian");
+    await page.reload();
+    await expect(page.getByLabel("Theme")).toHaveValue("Obsidian");
   });

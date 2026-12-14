@@ -38,9 +38,9 @@ export default function Finance() {
     <>
       <Toggle name="privacy" initial label="Privacy mode" />
       <p>
-        Use renewal dates for subscriptions. Record a paid renewal to add an
-        expense and advance the due date. Salary uses manual deductions only,
-        including any EPF, SOCSO, EIS and PCB. No statutory estimates.
+        Recording a subscription renewal adds an expense and moves the due date
+        forward. Enter payroll deductions manually, including EPF, SOCSO, EIS
+        and PCB. WILL OS does not calculate them.
       </p>
       <Records
         kind="finance"

@@ -81,10 +81,10 @@ export function Intelligence() {
       <section>
         <h2>Document assistant</h2>
         <p>
-          On this device only · no paid calls. Rank sentences by word frequency,
-          make recall prompts, or simulate a provider budget. Browser AI
-          requires an already available on-device model. It receives only your
-          excerpt. Review generated content. No cloud fallback.
+          Find key sentences, create study questions or estimate a sample
+          budget. Browser AI uses an existing model on your device and receives
+          only the excerpt you select. Check its answers. No cloud requests or
+          paid calls.
         </p>
         <fieldset disabled={busy}>
           <label>

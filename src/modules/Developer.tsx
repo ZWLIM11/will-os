@@ -39,8 +39,8 @@ function Tester() {
     <section>
       <h2>API tester</h2>
       <p>
-        Local echo only · synthetic input · no credentials. External URLs
-        disabled in the demo. No CORS bypass.
+        This demo sends sample data only to its local test endpoint. Do not
+        enter credentials. External addresses are disabled.
       </p>
       <div className="grid">
         <label>
@@ -115,8 +115,8 @@ export default function Developer() {
           </select>
         </label>
         <p>
-          Base64 Encode / Decode uses UTF-8. Encoding offers no secrecy. SQL is
-          formatted only. Regex returns up to 200 matches.
+          Base64 uses UTF-8 and does not encrypt text. The SQL tool formats
+          queries without running them. Regex returns up to 200 matches.
         </p>
         {mode === "Regex" && (
           <div className="grid">

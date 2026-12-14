@@ -1,5 +1,9 @@
 # WILL OS releases
 
+## Interface and wording · 14 December 2026
+
+The public site now describes each project and gallery collection more clearly. Settings shows the same four themes as Me-Myself and keeps your saved appearance. Calendar, fitness, spending and project summaries now distinguish missing information from a recorded result.
+
 ## Released · 14 December 2026
 
 WILL ecosystem v1 is live on Me-Myself 3bc3868 and WILL OS f97280a. Both Cloudflare builds and cross-site production checks passed.

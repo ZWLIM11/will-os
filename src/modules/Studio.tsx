@@ -115,9 +115,9 @@ export default function Studio() {
       <section>
         <h2>Session workspace</h2>
         <p>
-          Only saved template definitions persist. Use synthetic sheets only.
-          CSV / XLSX · 3 MB, 12 sheets, 5,000 rows, 40 columns. Values only.
-          Formatting, formulas, links and macros are not preserved.
+          Only saved templates carry over to your next session. Use sample data
+          only. CSV / XLSX · 3 MB, 12 sheets, 5,000 rows, 40 columns. Values
+          only. Formatting, formulas, links and macros are not preserved.
         </p>
         <details>
           <summary>Columns & reusable templates</summary>

@@ -197,8 +197,9 @@ export function Daily() {
   const cards = [
     <>
       <h3>
-        {due.filter((r) => r.v.status === "Done").length} / {due.length} done
-        today
+        {due.length
+          ? `${due.filter((r) => r.v.status === "Done").length} of ${due.length} complete today`
+          : "No tasks due today"}
       </h3>
       <p>
         {active.filter((r) => r.v.date < today).length} overdue · {today}
@@ -224,7 +225,7 @@ export function Daily() {
     </>,
     <>
       <label>
-        Expense month
+        Spending month
         <input
           type="month"
           value={month}
@@ -244,7 +245,7 @@ export function Daily() {
       <h3>
         {learning.reduce((s, r) => s + Number(r.v.minutes), 0)} min this month
       </h3>
-      <p>Logged sessions · recent notes</p>
+      <p>Learning sessions and recent notes</p>
       {list(notes, "/app/vault", "Add a note or session")}
     </>,
     <>
