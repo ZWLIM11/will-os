@@ -1,6 +1,6 @@
 # WILL OS · 33/39 checklist items verified locally
 
-## Integrated Codex · 14 December 2026 · feature/codex-workspace
+## Integrated Codex · 14 December 2026 · live on main at 833fb13
 
 The owner requested a native in-page workspace with Windows sign-in startup and authorized merging the tested integration to Cloudflare. No real turns, billing, direct repository writes by Codex or remote shell access are authorized. Base is 1d7ece7 including the dfca904 release record. No previous desktop shortcut, install folder or port 4179 listener.
 
@@ -8,7 +8,9 @@ Browser chat, source editor, change preview, per-run approval, Worker ticket han
 
 Checks passed. npm run verify covered lint, strict types, 30 unit cases, security scan, tracker, builds and 36 Chrome tests. The local Worker still logged disposable TLS certificate warnings. Both Cloudflare dry runs passed at 363.21 and 359.14 KiB gzip. npm audit found zero advisories. PowerShell 7 built and installed the verified bundle in the per-user app folder. Launched the actual Startup shortcut, confirmed its target matches Start menu and live tray, verified installed service hash and listener only on 127.0.0.1. Production origin preflight returned 204, missing authorization 401 and a different origin 403. CLI 0.177.4 and ChatGPT login status verified without running a task.
 
-Exact next action is to merge the tested build into main, verify Cloudflare and the signed-out boundary, then carry forward the report on docs/public-release. A Windows sign-out or restart and an authenticated live owner run have not been tested. Never perform either test without specific authorization.
+GitHub main and Cloudflare Workers Builds confirmed 833fb132c7ff80ded02106efb18cbad241989480. The public homepage, Me-Myself, portfolio, playground, gallery and three static assets matched the tested public build byte for byte. Live /login showed password and remember controls. Signed-out /app and /app/lab/codex redirected to /login (303). Both private scripts, /api/session and POST /auth/pc returned 401 with no-store. /api/codex returned 404. No production credentials used. Rechecked the tray process, shortcut targets, service hash and origin controls after release. GitHub About now describes automatic startup and the manual fallback.
+
+Exact next action for owner acceptance is to sign into WILL OS on this PC, open Developer Lab → Codex Command Center, allow local access for this site if prompted and check for Ready for review. At the next normal Windows sign-in, confirm the tray starts automatically. The shortcut itself passed. A Windows restart and a signed-in live production run remain untested. Do not restart Windows, access the owner's session or use further Codex allowance for tests without explicit authorization.
 
 ## Codex companion · feature/codex-local · 14 December 2026
 

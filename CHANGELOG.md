@@ -2,6 +2,8 @@
 
 ## In-page Codex · 14 December 2026
 
+Released 833fb13 on GitHub main and Cloudflare. Verified public files and signed-out access controls after deployment. Installed and launched the per-user Windows Startup shortcut and updated the GitHub About instructions. Authenticated browser testing used a local Worker with simulated Codex turns.
+
 The signed-in Command Center opens directly into chat. Added conversation navigation, prompt shortcuts, editable source copies, a change preview and transcript export. Windows starts a per-user tray companion that validates a one-use owner grant before each run. The installed Codex CLI remains responsible for ChatGPT sign-in. No automatic tasks or API-key mode.
 
 ## Local Codex · 14 December 2026

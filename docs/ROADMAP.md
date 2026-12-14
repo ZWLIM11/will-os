@@ -131,7 +131,7 @@ Original 33/39 measures the six historical phases. Each row below requires worki
 | V2.3 | §3 daily workspace, widgets, capture, privacy and recovery | Local checks passed |
 | V2.4 | §4 end-to-end domain workflows and exports | Local workflows tested |
 | V2.5 | §§5,7 search, commands, alerts, themes, accessibility and offline | Local checks passed |
-| V2.6 | §11 Codex Level A, controlled runtime and threat model | Integrated chat and Windows tray startup tested. Two earlier real read-only turns covered the shared adapter. The new browser transport uses synthetic tests. Tool access, writes, durable provider threads and hosted Level C remain gated. |
+| V2.6 | §11 Codex Level A, controlled runtime and threat model | In-page chat deployed at 833fb13. Windows Startup shortcut installed and launched. Two earlier real read-only turns covered the shared adapter. The new browser transport uses synthetic tests. Owner sign-in, next Windows sign-in and live chat remain unverified. Tool access, writes, durable provider threads and hosted Level C remain gated. |
 | V2.7 | §§4,8 media, possessions, travel, creative, analytics and companion | Local workflows tested |
 | V2.8 | §§8,9,12,13 integration, performance, release and handoff | 2500270 live · public and signed-out checks passed · owner sign-in and physical device checks pending |
 
