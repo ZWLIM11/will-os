@@ -1,4 +1,5 @@
-import { snapshot, type Row } from "./store";
+import { z } from "zod";
+import { kinds, snapshot, row, type Kind, type Row } from "./store";
 const enc = new TextEncoder();
 async function key(password: string, salt: Uint8Array<ArrayBuffer>) {
   if (password.length < 12) throw Error("Passphrase too short");
@@ -17,12 +18,31 @@ async function key(password: string, salt: Uint8Array<ArrayBuffer>) {
     ["encrypt", "decrypt"],
   );
 }
-export async function seal(rows: Row[], password: string) {
+const current = z
+  .strictObject({
+    version: z.literal(2),
+    created: z.iso.datetime(),
+    coverage: z.array(z.enum(kinds)).min(1).max(kinds.length),
+    rows: z.array(row).max(30000),
+  })
+  .refine(
+    (p) =>
+      new Set(p.coverage).size === p.coverage.length &&
+      new Set(p.rows.map((r) => r.id)).size === p.rows.length &&
+      p.rows.every((r) => p.coverage.includes(r.kind)),
+  );
+export const imageSchema = z.discriminatedUnion("version", [snapshot, current]);
+export type BackupImage = z.infer<typeof imageSchema>;
+export async function seal(rows: Row[], password: string, coverage?: Kind[]) {
   const salt = crypto.getRandomValues(new Uint8Array(16)),
     iv = crypto.getRandomValues(new Uint8Array(12));
   const bytes = enc.encode(
     JSON.stringify(
-      snapshot.parse({ version: 1, created: new Date().toISOString(), rows }),
+      imageSchema.parse({
+        ...(coverage ? { version: 2, coverage } : { version: 1 }),
+        created: new Date().toISOString(),
+        rows,
+      }),
     ),
   );
   if (bytes.length > 50000000) throw Error("Limit");
@@ -41,5 +61,7 @@ export async function unseal(file: Blob, password: string) {
     await key(password, data.slice(0, 16)),
     data.slice(28),
   );
-  return snapshot.parse(JSON.parse(new TextDecoder().decode(clear)));
+  return imageSchema.parse(
+    JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(clear)),
+  );
 }

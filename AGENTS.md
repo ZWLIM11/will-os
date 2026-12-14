@@ -1,5 +1,10 @@
 # WILL OS
 
+## V3.0-A · local recovery
+
+Preserve the v1 reader, v2 authenticated coverage, default merge and verified checkpoint requirement. Read docs/RECOVERY.md. Avoid exposing masked titles. Keep strict session and origin checks. Tests use fresh browser profiles only.
+
+
 ## V3 baseline · 14 December 2026
 
 Continue locally on feature/v3-continuity. Use V3_ROADMAP.md in docs, the root V3 brief and plan. Work on disposable synthetic profiles only. No production, account, live provider, sync, paid service or real model authorization here. Keep Me-Myself at its later Ivory release.

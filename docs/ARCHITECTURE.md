@@ -21,3 +21,7 @@ The existing Dexie version 1 table indexes UUID, kind and update time. Additiona
 ## V2 entry and performance
 
 The entry point mounts the session boundary before dynamically importing Workspace. No record queries run while checking the session. The browser gate complements server validation on each protected asset and API. The UI shares money utilities and profile preferences independently of the lazy finance and settings screens. The loopback-only --preview-v2 flag links two separate demo origins. The deployed owner link always resolves on its own protected origin.
+
+## V3 local transfer
+
+The Dexie schema stays at version 1. The separate encrypted file schema moves to version 2 with category coverage inside the authenticated envelope. See [Recovery](RECOVERY.md).

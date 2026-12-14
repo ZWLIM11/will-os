@@ -1,150 +1,345 @@
+import { useState, useMemo } from "react";
 import { useFresh } from "../app/Session";
-import { useState } from "react";
+import { set, usePref } from "../app/prefs";
+import { unseal, seal, type BackupImage } from "../database/crypto";
+import { planRecovery, isComplete } from "../database/recovery";
 import {
-  useRows,
+  applyRecovery,
+  sameRows,
   kinds,
-  reconcile,
-  mergeRecords,
-  type Row,
+  download,
   type Kind,
+  type Row,
 } from "../database/store";
-import { unseal } from "../database/crypto";
-export function Transfer() {
+
+type Review = { image: BackupImage; local: Row[] };
+export function Transfer({ rows }: { rows: Row[] }) {
   const verify = useFresh();
-  const rows = useRows(),
-    [chosen, select] = useState<Kind[]>([]),
-    [password, edit] = useState(""),
-    [data, load] = useState<Row[]>(),
-    [original, snapshot] = useState<Row[]>([]),
-    [approved, allow] = useState<string[]>([]),
-    [msg, report] = useState("");
-  const incoming = data?.filter((r) => chosen.includes(r.kind)) || [];
-  const { additions, conflicts } = reconcile(original, incoming);
+  const masked = usePref("privacy", "true") === "true";
+  const [review, open] = useState<Review>(),
+    [pass, edit] = useState(""),
+    [msg, report] = useState(""),
+    [busy, lock] = useState(false);
+  const [selected, select] = useState<Kind[]>([]),
+    [take, allow] = useState<string[]>([]),
+    [full, replace] = useState(false);
+  const [checkpoint, stage] = useState<"start" | "saved" | "verified">("start"),
+    [confirmText, type] = useState("");
+  const plan = useMemo(
+    () =>
+      review
+        ? planRecovery(review.local, review.image, selected, take, full)
+        : null,
+    [review, selected, take, full],
+  );
   function reset() {
-    load(undefined);
-    allow([]);
+    open(undefined);
     edit("");
     select([]);
-    snapshot([]);
+    allow([]);
+    replace(false);
+    stage("start");
+    type("");
+  }
+  function stamp(key: string) {
+    try {
+      set(key, new Date().toISOString());
+    } catch {
+      report("Completed, but the activity time could not be saved.");
+    }
+  }
+  async function inspect(file: File, check: boolean) {
+    lock(true);
+    report("");
+    try {
+      if (!(await verify("Verify encrypted file"))) return;
+      const image = await unseal(file, pass);
+      if (check && review) {
+        if (!isComplete(image) || !sameRows(review.local, image.rows))
+          throw Error();
+        stage("verified");
+        report("Checkpoint matches this workspace.");
+      } else {
+        const included = kinds.filter((k) =>
+          image.rows.some((r) => r.kind === k),
+        );
+        planRecovery(rows, image, included, []);
+        reset();
+        open({ image, local: rows });
+        select(included);
+        report("File verified. No records changed.");
+        stamp("fileVerified");
+      }
+    } catch {
+      report(
+        check
+          ? "Checkpoint mismatch. Reopen the saved checkpoint with its passphrase."
+          : "Cannot verify this file. Check the passphrase, file size, format, IDs and version. No records changed.",
+      );
+    } finally {
+      lock(false);
+      edit("");
+    }
+  }
+  async function saveCheckpoint() {
+    if (!review) return;
+    lock(true);
+    try {
+      if (!(await verify("Export pre-replacement checkpoint"))) return;
+      const file = await seal(review.local, pass, [...kinds]);
+      download("before-replacement.will", file);
+      stage("saved");
+      report("Reopen the saved checkpoint to verify it.");
+    } catch {
+      report("Checkpoint unavailable. Use merge or free storage and retry.");
+    } finally {
+      lock(false);
+      edit("");
+    }
+  }
+  const ready =
+    !full || (checkpoint === "verified" && confirmText === "REPLACE");
+  async function commit() {
+    if (!review || !plan || !ready || plan.errors.length || busy) return;
+    if (
+      !confirm(
+        full
+          ? "Replace all local records and remove " +
+              plan.removed.length +
+              " unmatched records?"
+          : "Add " +
+              plan.additions.length +
+              " and update " +
+              plan.updates.length +
+              " selected records?",
+      )
+    )
+      return;
+    lock(true);
+    try {
+      if (!(await verify(full ? "Replace all records" : "Merge records")))
+        return;
+      await applyRecovery(review.local, plan.result, plan.writes, full);
+      reset();
+      report(
+        (full ? "Replacement verified" : "Merged successfully") +
+          " · " +
+          plan.additions.length +
+          " added, " +
+          plan.updates.length +
+          " updated, " +
+          plan.removed.length +
+          " removed. Verified " +
+          plan.result.length +
+          " records.",
+      );
+      stamp("recovered");
+    } catch {
+      reset();
+      report(
+        "No changes committed. Check storage space and reopen the file for a fresh preview.",
+      );
+    } finally {
+      lock(false);
+    }
+  }
+  function fileField(check = false) {
+    return (
+      <>
+        <label>
+          {check ? "Checkpoint passphrase" : "Transfer passphrase"}
+          <input
+            autoComplete="off"
+            type="password"
+            value={pass}
+            onChange={(e) => edit(e.target.value)}
+          />
+        </label>
+        {check && checkpoint === "start" ? (
+          <button disabled={pass.length < 12} onClick={saveCheckpoint}>
+            Download encrypted checkpoint
+          </button>
+        ) : (
+          <label>
+            {check
+              ? "Verify saved checkpoint"
+              : "Open transfer or verify backup"}
+            <input
+              type="file"
+              accept=".will"
+              disabled={pass.length < 12}
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                e.target.value = "";
+                if (file) void inspect(file, check);
+              }}
+            />
+          </label>
+        )}
+      </>
+    );
   }
   return (
     <details>
-      <summary>Merge from another device</summary>
+      <summary>Merge from another device or verify a backup</summary>
       <p>
-        Manual, encrypted file transfer only. Export selected records on the
-        source. Move the .will file privately. No automatic deletions. A
-        previously deleted record could return. Back up this device first.
+        Open a trusted .will file here. Merge keeps unrelated records.
+        Previously deleted items can return.
       </p>
-      <label>
-        Transfer passphrase
-        <input
-          type="password"
-          autoComplete="off"
-          value={password}
-          onChange={(e) => edit(e.target.value)}
-        />
-      </label>
-      <label>
-        Open transfer
-        <input
-          type="file"
-          accept=".will"
-          disabled={password.length < 12}
-          onChange={async (e) => {
-            const file = e.target.files?.[0];
-            e.target.value = "";
-            if (!file || !(await verify("Open encrypted transfer"))) return;
-            try {
-              const decoded = await unseal(file, password);
-              reconcile(rows, decoded.rows);
-              reset();
-              snapshot(rows);
-              load(decoded.rows);
-              report("Choose modules to merge.");
-            } catch {
-              reset();
-              report("Could not verify this file.");
-            }
-          }}
-        />
-      </label>
-      {data && (
-        <>
-          <div className="grid">
-            {kinds
-              .filter((k) => data.some((r) => r.kind === k))
-              .map((k) => (
-                <label key={k} className="row">
+      <fieldset disabled={busy} style={{ minWidth: 0, border: 0, padding: 0 }}>
+        {!review || !plan ? (
+          fileField()
+        ) : (
+          <>
+            <h3>Review before importing</h3>
+            <p>
+              Version {review.image.version} · {review.image.created} ·{" "}
+              {review.image.rows.length} records
+            </p>
+            <p>
+              {isComplete(review.image)
+                ? "All categories included"
+                : review.image.version === 1
+                  ? "Legacy file · category coverage unknown · merge only"
+                  : "Partial file · merge only"}
+            </p>
+            {review.image.version === 2 && (
+              <details>
+                <summary>Included categories</summary>
+                {review.image.coverage.join(", ")}
+              </details>
+            )}
+            {isComplete(review.image) && (
+              <label className="row">
+                <input
+                  type="checkbox"
+                  checked={full}
+                  onChange={(e) => {
+                    replace(e.target.checked);
+                    stage("start");
+                    type("");
+                    edit("");
+                    allow([]);
+                    report("");
+                  }}
+                />
+                Replace the entire workspace instead
+              </label>
+            )}
+            {full ? (
+              <p role="alert">
+                All categories will be replaced. Records absent from the file
+                will be deleted, including categories with no incoming records.
+              </p>
+            ) : (
+              <p>
+                Choose categories to merge. Conflicts keep the local version
+                unless selected.
+              </p>
+            )}
+            <div className="grid">
+              {plan.counts.map((c) => (
+                <article key={c.kind}>
+                  {!full && c.file ? (
+                    <label className="row">
+                      <input
+                        type="checkbox"
+                        checked={selected.includes(c.kind)}
+                        onChange={(e) => {
+                          select(
+                            e.target.checked
+                              ? [...selected, c.kind]
+                              : selected.filter((k) => k !== c.kind),
+                          );
+                          allow([]);
+                        }}
+                      />
+                      Merge {c.kind}
+                    </label>
+                  ) : (
+                    <strong>{c.kind}</strong>
+                  )}
+                  <p>
+                    Local {c.local} · File {c.file}
+                  </p>
+                  <small>
+                    Add {c.add} · Update {c.update} · Conflicts {c.conflicts} ·
+                    Skip {c.skip} · Delete {c.remove}
+                  </small>
+                </article>
+              ))}
+            </div>
+            {!full &&
+              plan.conflicts.map((r) => (
+                <label key={r.id} className="row">
                   <input
                     type="checkbox"
-                    checked={chosen.includes(k)}
-                    onChange={() => {
-                      allow([]);
-                      select(
-                        chosen.includes(k)
-                          ? chosen.filter((c) => c !== k)
-                          : [...chosen, k],
-                      );
-                    }}
+                    checked={take.includes(r.id)}
+                    onChange={(e) =>
+                      allow(
+                        e.target.checked
+                          ? [...take, r.id]
+                          : take.filter((id) => id !== r.id),
+                      )
+                    }
                   />
-                  Merge {k}
+                  Use incoming {r.kind} ·{" "}
+                  {masked ? r.id.slice(0, 8) : r.v.title} · {r.updated} over
+                  local {review.local.find((x) => x.id === r.id)?.updated}
                 </label>
               ))}
-          </div>
-          <p>
-            {additions.length} new · {conflicts.length} conflicts. Keep local
-            unless selected below.
-          </p>
-          {conflicts.map((r) => (
-            <label className="row" key={r.id}>
-              <input
-                type="checkbox"
-                checked={approved.includes(r.id)}
-                onChange={() =>
-                  allow(
-                    approved.includes(r.id)
-                      ? approved.filter((id) => id !== r.id)
-                      : [...approved, r.id],
-                  )
+            {plan.warnings.map((text) => (
+              <p key={text} role="status">
+                {text}
+              </p>
+            ))}
+            {plan.errors.map((s) => (
+              <p role="alert" key={s}>
+                {s}. Review linked categories before continuing.
+              </p>
+            ))}
+            {full &&
+              (checkpoint === "verified" ? (
+                <label>
+                  Type REPLACE to confirm deletion
+                  <input
+                    value={confirmText}
+                    onChange={(e) => type(e.target.value)}
+                  />
+                </label>
+              ) : (
+                <>
+                  <p>
+                    Save a copy of the current workspace first. Use a passphrase
+                    of at least 12 characters and keep it separately.
+                  </p>
+                  {fileField(true)}
+                </>
+              ))}
+            <div className="row">
+              <button
+                disabled={
+                  !ready ||
+                  (!full && !plan.writes.length) ||
+                  !!plan.errors.length
                 }
-              />
-              Use incoming {r.kind} · {r.v.title} · {r.updated} over{" "}
-              {original.find((a) => a.id === r.id)?.updated}
-            </label>
-          ))}
-          <div className="row">
-            <button
-              disabled={!approved.length && !additions.length}
-              onClick={async () => {
-                if (
-                  !confirm(
-                    "Add " +
-                      additions.length +
-                      " and overwrite " +
-                      approved.length +
-                      " selected conflicts?",
-                  )
-                )
-                  return;
-                try {
-                  if (!(await verify("Merge records"))) return;
-                  await mergeRecords(original, incoming, approved);
-                  report("Merged successfully");
+                onClick={commit}
+              >
+                {full ? "Confirm full replacement" : "Confirm merge"}
+              </button>
+              <button
+                onClick={() => {
                   reset();
-                } catch {
-                  report(
-                    "Data changed or insufficient storage. Reopen transfer.",
-                  );
-                }
-              }}
-            >
-              Confirm merge
-            </button>
-            <button onClick={reset}>Discard transfer</button>
-          </div>
-        </>
-      )}
-      <p role="status">{msg}</p>
+                  report("Preview discarded. No records changed.");
+                }}
+              >
+                Discard transfer
+              </button>
+            </div>
+          </>
+        )}
+      </fieldset>
+      <p role="status">{busy ? "Checking…" : msg}</p>
     </details>
   );
 }

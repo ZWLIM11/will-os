@@ -1,5 +1,10 @@
 # WILL OS releases
 
+## V3.0-A · local recovery
+
+Added encrypted coverage, preview and checked transactional merge. Full replacement requires a saved matching checkpoint. Fixed record editor focus timing.
+
+
 ## V3 baseline · 14 December 2026
 
 Recorded the V3 baseline and gated roadmap.

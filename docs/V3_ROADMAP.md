@@ -6,3 +6,5 @@ The previous checklist of 33/39 is unrelated to V3. The V3 plan and review brief
 2. **B · Daily workspace** — connect tasks, learning, journals and reports after A. Gate on privacy, dates, idempotency and usability.
 3. **C · Publishing and Codex** — staged photo review and companion diagnostics after B. Preserve per-item publication and per-turn owner approval.
 4. **Later** — defer sync, MFA, origin migration, encryption migration and OAuth until decisions and reviews. No changes to hosting, accounts or charges.
+
+A passed locally. See docs/RECOVERY.md and PROGRESS.md. No deployed change.

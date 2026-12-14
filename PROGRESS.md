@@ -1,5 +1,10 @@
 # WILL OS · 33/39 checklist items verified locally
 
+## V3.0-A · local recovery
+
+Implemented local recovery and the Overview backup reminder. Legacy files are merge only. Verified re-import of a checkpoint, preservation of unrelated records, conflicts, wrong passphrases, stale edits, simulated quota failure, transaction abort and full replacement with synthetic records. No database migration required. PhotoLibrary recovery remains a separate design. Reviewed session issuance, replay controls, rotation, throttling, same-origin writes and private assets. No auth change needed. npm run verify passed 31 unit and 41 browser tests including local Workerd and route accessibility. First run had stale raw IndexedDB fixtures and a delayed edit focus race. Reloaded fixtures and fixed focus timing. Local TLS warnings during Workerd startup did not prevent assertions. After optional link warnings, reran lint, typecheck, tests, security, builds, both Cloudflare dry runs and four recovery tests successfully. npm audit found zero vulnerabilities. No deployment. Physical devices, actual disk exhaustion and assistive technology remain unverified. Next action — B, add opt-in daily journal snapshots and shared calculations.
+
+
 ## V3 baseline · 14 December 2026
 
 Based on 78e7e67 with application ccb0e44. Verified Me-Myself main 2ef0ea2 and release documentation 011e462 supersede the supplied brief. Reproduced the V2 selective-export replacement defect in an isolated Chrome profile. Seeded one synthetic note and one finance row, excluded note, exported and confirmed restore. Note count dropped from one to zero. Finance remained one. No user data accessed. Next action — implement verified preview and transactional merge, then test recovery before starting B.

@@ -42,7 +42,7 @@ export const kinds = [
 export type Kind = (typeof kinds)[number];
 export type Values = Record<string, string>;
 import { validRecord } from "./validation";
-const row = z
+export const row = z
   .strictObject({
     id: z.uuid(),
     kind: z.enum(kinds),
@@ -156,19 +156,41 @@ export async function remove(r: Row) {
       await db.rows.delete(r.id);
     });
 }
-export async function replace(rows: Row[], expected?: Row[]) {
+export function sameValues(a: Values, b: Values) {
+  const keys = Object.keys(a);
+  return (
+    keys.length === Object.keys(b).length && keys.every((k) => a[k] === b[k])
+  );
+}
+export function sameRows(a: Row[], b: Row[]) {
+  const byId = new Map(a.map((r) => [r.id, r]));
+  return (
+    a.length === b.length &&
+    b.every((r) => {
+      const x = byId.get(r.id);
+      return (
+        x &&
+        x.updated === r.updated &&
+        x.kind === r.kind &&
+        sameValues(x.v, r.v)
+      );
+    })
+  );
+}
+
+export async function applyRecovery(
+  expected: Row[],
+  result: Row[],
+  writes: Row[],
+  replaceAll: boolean,
+) {
   await db.transaction("rw", db.rows, async () => {
-    if (expected) {
-      const latest = await db.rows.toArray(),
-        versions = new Map(expected.map((r) => [r.id, r.updated]));
-      if (
-        latest.length !== expected.length ||
-        latest.some((r) => versions.get(r.id) !== r.updated)
-      )
-        throw Error("Concurrent change");
-    }
-    await db.rows.clear();
-    await db.rows.bulkAdd(rows);
+    if (!sameRows(expected, await db.rows.toArray()))
+      throw Error("Concurrent change");
+    if (replaceAll) await db.rows.clear();
+    await db.rows.bulkPut(writes);
+    if (!sameRows(result, await db.rows.toArray()))
+      throw Error("Verification failed");
   });
 }
 export function download(name: string, value: string | Blob) {
@@ -217,32 +239,10 @@ export function reconcile(local: Row[], incoming: Row[]) {
     const current = byId.get(item.id);
     if (!current) additions.push(item);
     else if (current.kind !== item.kind) throw Error("Type mismatch");
-    else if (JSON.stringify(current.v) !== JSON.stringify(item.v))
-      conflicts.push(item);
+    else if (!sameValues(current.v, item.v)) conflicts.push(item);
   }
   return { additions, conflicts };
 }
-export async function mergeRecords(
-  local: Row[],
-  incoming: Row[],
-  approved: string[],
-) {
-  await db.transaction("rw", db.rows, async () => {
-    const current = await db.rows.toArray();
-    const versions = new Map(local.map((r) => [r.id, r.updated]));
-    if (
-      current.length !== local.length ||
-      current.some((r) => versions.get(r.id) !== r.updated)
-    )
-      throw Error("Concurrent change");
-    const { additions, conflicts } = reconcile(current, incoming);
-    await db.rows.bulkPut([
-      ...additions,
-      ...conflicts.filter((r) => approved.includes(r.id)),
-    ]);
-  });
-}
-
 import { nextDue } from "../modules/tasks";
 export async function complete(task: Row) {
   return db.transaction("rw", db.rows, async () => {

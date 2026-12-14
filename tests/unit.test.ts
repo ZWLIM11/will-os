@@ -380,3 +380,42 @@ it("rejects malformed private coordinates, media and documents on restore", () =
     ).toBe(false);
   }
 });
+
+import { imageSchema } from "../src/database/crypto";
+import { planRecovery } from "../src/database/recovery";
+it("requires authenticated category coverage and rejects unsupported, oversized or broken references", async () => {
+  const created = new Date().toISOString();
+  const revision: Row = {
+    id: crypto.randomUUID(),
+    kind: "revision",
+    updated: created,
+    v: {
+      title: "fixture",
+      source: crypto.randomUUID(),
+      body: "text",
+      date: "2026-12-14",
+    },
+  };
+  const image = {
+    version: 2 as const,
+    coverage: ["revision" as const],
+    rows: [revision],
+    created,
+  };
+  expect(planRecovery([], image, ["revision"], []).errors).toHaveLength(1);
+  expect(() => planRecovery([], image, [], [], true)).toThrow();
+  for (const bad of [
+    { version: 3 },
+    { coverage: ["finance"] },
+    { coverage: ["revision", "revision"] },
+    { rows: [revision, revision] },
+    { created: "tomorrow" },
+  ])
+    expect(imageSchema.safeParse({ ...image, ...bad }).success).toBe(false);
+  await expect(
+    unseal(new Blob(["bad"]), "synthetic-test-pass"),
+  ).rejects.toThrow();
+  await expect(
+    unseal({ size: 50000045 } as Blob, "synthetic-test-pass"),
+  ).rejects.toThrow();
+});

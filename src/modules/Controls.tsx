@@ -93,7 +93,7 @@ export function Alerts() {
   const masked = usePref("privacy", "true") === "true",
     read = usePref("read").split(","),
     dismissed = usePref("dismiss").split(","),
-    backup = usePref("backup");
+    backup = usePref("fullBackup");
   const tasks = usePref("taskAlerts", "true") === "true",
     renewals = usePref("billAlerts", "true") === "true",
     storage = usePref("backupAlerts", "true") === "true",
@@ -150,8 +150,8 @@ export function Alerts() {
     alerts.push({
       key: "backup" + backup,
       title: backup
-        ? "Last backup is over 30 days old"
-        : "No encrypted backup recorded",
+        ? "Last complete export is over 30 days old"
+        : "No complete encrypted export recorded",
       route: "/app/settings",
     });
   if (!navigator.onLine)

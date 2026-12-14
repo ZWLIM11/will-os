@@ -1,3 +1,4 @@
+import { useLayoutEffect } from "react";
 import { useState, type ReactNode } from "react";
 import {
   save,
@@ -47,6 +48,14 @@ export function Records({
     [end, to] = useState(""),
     [err, error] = useState(""),
     [category, filter] = useState("");
+  useLayoutEffect(() => {
+    if (!edit) return;
+    const input = document.querySelector<HTMLInputElement>(
+      `form[data-kind="${kind}"] input`,
+    );
+    input?.scrollIntoView({ block: "center" });
+    input?.focus();
+  }, [edit, kind]);
   const choices = fields.find((f) => Array.isArray(f[2]));
   const list = rows.filter(
     ({ v }) =>
@@ -251,13 +260,6 @@ export function Records({
                   <button
                     onClick={() => {
                       open(r);
-                      requestAnimationFrame(() => {
-                        const input = document.querySelector<HTMLInputElement>(
-                          `form[data-kind="${kind}"] input`,
-                        );
-                        input?.scrollIntoView({ block: "center" });
-                        input?.focus();
-                      });
                     }}
                   >
                     Edit

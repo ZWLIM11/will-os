@@ -26,3 +26,7 @@ Follow [The Sanctuary](SANCTUARY.md) for enrollment and release tests. Keep the 
 ## V2 connected owner boundary
 
 See SANCTUARY.md. The owner Durable Object serializes password checks, session rotations and revocations. PBKDF2-SHA256 uses 600,000 iterations and a random salt. Loopback uses scrypt. Keep both formats until a versioned, tested rehash on successful login. At most 20 device summaries are retained, with hashed random bearer identifiers and no fingerprint. Device IDs only identify revocation targets. Same-origin POST plus Strict HttpOnly host cookie required. Activity renews idle time and rotates after 15 minutes, never beyond the original maximum. Client requests use a shared Web Lock where available. A stale rotation cannot restore a revoked token. Password changes and revocations require current password in the same request. Browser-only encrypted backup actions prompt for fresh verification. Local data and pending drafts remain accessible to someone controlling the browser profile. No local UI gate protects against that threat. Keep the public host script-free as it shares an origin with the owner app.
+
+## V3 recovery
+
+See [Recovery](RECOVERY.md) for the new format and protected replacement flow. Legacy files can merge only. No changes to session lifetime or origin.

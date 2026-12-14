@@ -77,10 +77,25 @@ import { useLayout } from "./app/prefs";
 function Overview() {
   const theme = canonical(usePref("theme", "Dark"));
   const { ids, hidden } = useLayout();
+  const lastExport = usePref("fullBackup"),
+    alertBackup = usePref("backupAlerts", "true") === "true";
+  const [today] = useState(Date.now);
   const focus = usePref("focus") === "true";
   return (
     <>
       <Daily />
+      {alertBackup &&
+        (!lastExport || today - Date.parse(lastExport) > 30 * 86400000) && (
+          <section>
+            <Link to="/app/settings">Back up this browser</Link>
+            <p>
+              {lastExport
+                ? "Last complete export · " + lastExport
+                : "No complete export recorded here."}{" "}
+              Save and verify an encrypted file in Settings.
+            </p>
+          </section>
+        )}
       <Shortcuts hidden={hidden} />
       {!focus && (
         <section className="hero">

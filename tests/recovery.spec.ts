@@ -1,0 +1,186 @@
+import { test, expect, type Page } from "@playwright/test";
+import { seal } from "../src/database/crypto";
+import { kinds, type Row } from "../src/database/store";
+const phrase = "synthetic recovery fixture";
+const now = "2026-12-14T02:00:00.000Z";
+const make = (kind: Row["kind"], v: Row["v"]): Row => ({
+  id: crypto.randomUUID(),
+  updated: now,
+  kind,
+  v: { date: "2026-12-14", title: "Example", ...v },
+});
+const finance = make("finance", { type: "Expense", amount: "13" });
+const note = make("note", { body: "<img src=x onerror=alert(1)>" });
+const revision = make("revision", { source: note.id, body: "Earlier" });
+const keep = [
+  note,
+  revision,
+  make("agenda", { status: "Open" }),
+  make("document", { file: "data:application/pdf;base64,JVBERi0=" }),
+];
+async function records(p: Page, insert: Row[] = []) {
+  return p.evaluate(
+    (rows) =>
+      new Promise<Row[]>((resolve, reject) => {
+        const request = indexedDB.open("will-local-demo");
+        request.onsuccess = () => {
+          const db = request.result,
+            tx = db.transaction("rows", "readwrite"),
+            store = tx.objectStore("rows");
+          rows.forEach((row) => store.put(row));
+          const list = store.getAll();
+          tx.oncomplete = () => {
+            db.close();
+            resolve(list.result);
+          };
+          tx.onabort = () => reject(Error("fixture"));
+        };
+      }),
+    insert,
+  );
+}
+async function open(
+  p: Page,
+  rows: Row[],
+  all = false,
+  legacy = false,
+  pass = phrase,
+) {
+  const f = await seal(
+    rows,
+    phrase,
+    legacy ? undefined : all ? [...kinds] : ["finance"],
+  );
+  await p.getByLabel("Transfer passphrase").fill(pass);
+  await p.getByLabel("Open transfer").setInputFiles({
+    name: "fixture.will",
+    mimeType: "application/octet-stream",
+    buffer: Buffer.from(await f.arrayBuffer()),
+  });
+}
+test.beforeEach(async ({ page }) => {
+  await page.goto("/app/settings");
+  await page.getByText("Merge from another device").click();
+});
+test("partial recovery preserves unrelated categories, rejects stale previews and verifies conflicts", async ({
+  page,
+}) => {
+  page.on("dialog", (d) => d.accept());
+  const before = await records(page, keep);
+  await page.reload();
+  await page.getByText("Merge from another device").click();
+  await expect(page.getByText("note (1)", { exact: true })).toBeVisible();
+  await open(page, [finance], false, false, "incorrect passphrase");
+  await expect(page.getByText(/Cannot verify this file/)).toBeVisible();
+  expect(await records(page)).toEqual(before);
+  await open(page, [finance]);
+  await expect(page.getByLabel("Replace the entire")).toHaveCount(0);
+  await page.getByText("Confirm merge").click();
+  await expect(page.getByText("Merged successfully")).toBeVisible();
+  expect(await records(page)).toEqual(
+    expect.arrayContaining([...keep, finance]),
+  );
+  await open(page, [finance]);
+  await expect(page.getByText("Confirm merge")).toBeDisabled();
+  await page.getByText("Discard transfer").click();
+  const change = { ...finance, v: { ...finance.v, amount: "52" } };
+  await open(page, [change]);
+  await expect(page.getByText("Confirm merge")).toBeDisabled();
+  await page.getByLabel("Use incoming finance").check();
+  const concurrent = await records(page, [
+    { ...finance, v: { ...finance.v, amount: "72" } },
+  ]);
+  await page.getByText("Confirm merge").click();
+  await expect(page.getByText(/No changes committed/)).toBeVisible();
+  expect(await records(page)).toEqual(concurrent);
+  await page.reload();
+  await page.getByText("Merge from another device").click();
+  await open(page, [change]);
+  await page.getByLabel("Use incoming finance").check();
+  await page.getByText("Confirm merge").click();
+  await expect(page.getByText("Merged successfully")).toBeVisible();
+  expect(await records(page)).toContainEqual(change);
+});
+test("legacy recovery and checkpoint-gated replacement, cancellation and transaction abort", async ({
+  page,
+}) => {
+  await open(page, keep, false, true);
+  await expect(page.getByText(/Legacy file/)).toBeVisible();
+  page.once("dialog", (d) => d.accept());
+  await page.getByText("Confirm merge").click();
+  await expect(page.getByText("Merged successfully")).toBeVisible();
+  const original = await records(page);
+  expect(original).toHaveLength(keep.length);
+  expect(original).toEqual(expect.arrayContaining(keep));
+  await open(page, [finance], true);
+  await page.getByLabel("Replace the entire").check();
+  const apply = page.getByText("Confirm full replacement");
+  await expect(apply).toBeDisabled();
+  await page.getByLabel("Checkpoint passphrase").fill(phrase);
+  const ready = page.waitForEvent("download");
+  await page.getByText("Download encrypted checkpoint").click();
+  const path = await (await ready).path();
+  await page.getByLabel("Checkpoint passphrase").fill(phrase);
+  await page.getByLabel("Verify saved checkpoint").setInputFiles(path);
+  await page.getByLabel("Type REPLACE").fill("REPLACE");
+  page.once("dialog", (d) => d.dismiss());
+  await apply.click();
+  expect(await records(page)).toEqual(original);
+  await page.evaluate(() => {
+    const clear = IDBObjectStore.prototype.clear;
+    IDBObjectStore.prototype.clear = function () {
+      const request = clear.call(this);
+      request.addEventListener("success", () => this.transaction.abort());
+      return request;
+    };
+  });
+  page.once("dialog", (d) => d.accept());
+  await apply.click();
+  await expect(page.getByText(/No changes committed/)).toBeVisible();
+  expect(await records(page)).toEqual(original);
+});
+test("quota failure leaves an existing note intact", async ({ page }) => {
+  const before = await records(page, [note]);
+  await page.reload();
+  await page.getByText("Merge from another device").click();
+  await expect(page.getByText("note (1)", { exact: true })).toBeVisible();
+  await open(page, [finance]);
+  await expect(page.getByText("Confirm merge")).toBeEnabled();
+  await page.evaluate(() => {
+    IDBObjectStore.prototype.put = () => {
+      throw new DOMException("Synthetic quota", "QuotaExceededError");
+    };
+  });
+  page.once("dialog", (d) => d.accept());
+  await page.getByText("Confirm merge").click();
+  await expect(page.getByText(/No changes committed/)).toBeVisible();
+  expect(await records(page)).toEqual(before);
+});
+
+test("complete recovery replaces only after matching checkpoint and explicit confirmation", async ({
+  page,
+}) => {
+  await records(page, [note]);
+  await page.reload();
+  await page.getByText("Merge from another device").click();
+  await expect(page.getByText("note (1)", { exact: true })).toBeVisible();
+  await open(page, [finance], true);
+  await page.getByLabel("Replace the entire").check();
+  await page.getByLabel("Checkpoint passphrase").fill(phrase);
+  const ready = page.waitForEvent("download");
+  await page.getByText("Download encrypted checkpoint").click();
+  const path = await (await ready).path();
+  await page.getByLabel("Checkpoint passphrase").fill(phrase);
+  await page.getByLabel("Verify saved checkpoint").setInputFiles(path);
+  await page.getByLabel("Type REPLACE").fill("REPLACE");
+  page.once("dialog", (d) => d.accept());
+  await page.getByText("Confirm full replacement").click();
+  await expect(page.getByText("Replacement verified")).toBeVisible();
+  expect(await records(page)).toEqual([finance]);
+  await page.getByLabel("Transfer passphrase").fill(phrase);
+  await page.getByLabel("Open transfer").setInputFiles(path);
+  page.once("dialog", (d) => d.accept());
+  await page.getByText("Confirm merge").click();
+  await expect(page.getByText("Merged successfully")).toBeVisible();
+  expect(await records(page)).toEqual(expect.arrayContaining([finance, note]));
+});

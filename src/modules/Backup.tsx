@@ -1,7 +1,7 @@
 import { useFresh } from "../app/Session";
 import { useState, useEffect } from "react";
-import { useRows, download, replace, kinds } from "../database/store";
-import { seal, unseal } from "../database/crypto";
+import { useRows, download, applyRecovery, kinds } from "../database/store";
+import { seal } from "../database/crypto";
 import { usePref, set } from "../app/prefs";
 import { Transfer } from "./Transfer";
 export function Backup() {
@@ -11,6 +11,8 @@ export function Backup() {
     [pwd, change] = useState(""),
     [msg, report] = useState(""),
     [quota, show] = useState("");
+  const verified = usePref("fileVerified", "Never"),
+    recovered = usePref("recovered", "Never");
   const last = usePref("backup", "Never");
   useEffect(() => {
     navigator.storage
@@ -26,10 +28,25 @@ export function Backup() {
   }, [rows.length]);
   return (
     <section>
-      <h2>Local inventory · {rows.length} records</h2>
+      <h2>Recovery center</h2>
+      <h3>Local inventory · {rows.length} records</h3>
       <p>
         IndexedDB · unencrypted · {quota}. Browser clearing can erase your work.
-        Preferences are device specific. Last backup generated · {last}
+        Signing in elsewhere does not copy these records. Last export generated
+        · {last}
+      </p>
+      <p>
+        Last file verified · {verified}
+        <br />
+        Last recovery verified · {recovered}
+      </p>
+      <p>
+        Keep a verified encrypted copy and your original photos separately.
+        Excludes hosted gallery photos and drafts, account secrets, device
+        preferences, unsaved drafts, source spreadsheets and live Codex
+        sessions. Local archive files and saved Codex planning records are
+        included when selected. Limit 30,000 records and 50 MB before
+        encryption.
       </p>
       <button
         onClick={async () =>
@@ -79,9 +96,12 @@ export function Backup() {
               await seal(
                 rows.filter((r) => chosen.includes(r.kind)),
                 pwd,
+                chosen,
               ),
             );
             set("backup", new Date().toISOString());
+            if (chosen.length === kinds.length)
+              set("fullBackup", new Date().toISOString());
             change("");
             report("Encrypted file generated. Verify the download.");
           } catch {
@@ -91,63 +111,30 @@ export function Backup() {
       >
         Export encrypted backup
       </button>
-      <label>
-        Restore encrypted backup (replaces all records)
-        <input
-          type="file"
-          accept=".will"
-          disabled={pwd.length < 12}
-          onChange={async (e) => {
-            const f = e.target.files?.[0];
-            e.target.value = "";
-            if (!f || !(await verify("Open encrypted backup"))) return;
-            try {
-              const data = await unseal(f, pwd);
-              if (
-                confirm(
-                  "Replace ALL " +
-                    rows.length +
-                    " current records with " +
-                    data.rows.length +
-                    " from " +
-                    data.created +
-                    "? Modules: " +
-                    [...new Set(data.rows.map((r) => r.kind))].join(", "),
-                )
-              ) {
-                await replace(data.rows, rows);
-                report("Restored");
-                change("");
+      <p role="status">{msg}</p>
+      <Transfer rows={rows} />
+      <details>
+        <summary>Danger zone</summary>
+        <button
+          onClick={async () => {
+            if (
+              (await verify("Erase local records")) &&
+              confirm(
+                "Permanently delete all records on this origin? Settings remain.",
+              )
+            ) {
+              try {
+                await applyRecovery(rows, [], [], true);
+                report("Records cleared");
+              } catch {
+                report("Records changed. Review them before clearing.");
               }
-            } catch {
-              report(
-                "Restore failed. Check for concurrent changes, file damage or incorrect passphrase.",
-              );
             }
           }}
-        />
-      </label>
-      <button
-        onClick={async () => {
-          if (
-            (await verify("Erase local records")) &&
-            confirm(
-              "Permanently delete all records on this origin? Settings remain.",
-            )
-          ) {
-            try {
-              await replace([], rows);
-              report("Records cleared");
-            } catch {
-              report("Records changed. Review them before clearing.");
-            }
-          }
-        }}
-      >
-        Erase local records
-      </button>
-      <p role="status">{msg}</p>
-      <Transfer />
+        >
+          Erase local records
+        </button>
+      </details>
     </section>
   );
 }
