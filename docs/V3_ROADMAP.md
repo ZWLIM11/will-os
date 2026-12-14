@@ -1,0 +1,8 @@
+# V3 Continuity
+
+The previous checklist of 33/39 is unrelated to V3. The V3 plan and review brief are in the repository root. This is a local development track. Production and owner acceptance are separate.
+
+1. **A · Recovery** — verify v1, authenticated coverage, no-write preview, selective merge, guarded replacement, reference checks and rollback. Gate on isolated recovery and access tests.
+2. **B · Daily workspace** — connect tasks, learning, journals and reports after A. Gate on privacy, dates, idempotency and usability.
+3. **C · Publishing and Codex** — staged photo review and companion diagnostics after B. Preserve per-item publication and per-turn owner approval.
+4. **Later** — defer sync, MFA, origin migration, encryption migration and OAuth until decisions and reviews. No changes to hosting, accounts or charges.

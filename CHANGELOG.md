@@ -1,5 +1,10 @@
 # WILL OS releases
 
+## V3 baseline · 14 December 2026
+
+Recorded the V3 baseline and gated roadmap.
+
+
 ## Released · 14 December 2026
 
 The private Gallery Manager and public Photography feed are live on Me-Myself 29c2ee0 and WILL OS ccb0e44.

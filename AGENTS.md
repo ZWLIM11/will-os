@@ -1,5 +1,10 @@
 # WILL OS
 
+## V3 baseline · 14 December 2026
+
+Continue locally on feature/v3-continuity. Use V3_ROADMAP.md in docs, the root V3 brief and plan. Work on disposable synthetic profiles only. No production, account, live provider, sync, paid service or real model authorization here. Keep Me-Myself at its later Ivory release.
+
+
 Live on 14 December 2026 — Me-Myself 29c2ee0 and WILL OS ccb0e44. Production checks passed. See PROGRESS.md. The approval covered this release. Keep later production changes subject to approval. Carry this documentation forward with the next approved merge.
 
 

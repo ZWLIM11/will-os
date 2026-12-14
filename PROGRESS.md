@@ -1,5 +1,10 @@
 # WILL OS · 33/39 checklist items verified locally
 
+## V3 baseline · 14 December 2026
+
+Based on 78e7e67 with application ccb0e44. Verified Me-Myself main 2ef0ea2 and release documentation 011e462 supersede the supplied brief. Reproduced the V2 selective-export replacement defect in an isolated Chrome profile. Seeded one synthetic note and one finance row, excluded note, exported and confirmed restore. Note count dropped from one to zero. Finance remained one. No user data accessed. Next action — implement verified preview and transactional merge, then test recovery before starting B.
+
+
 ## Gallery live · 14 December 2026
 
 GitHub main and Cloudflare production succeeded for WILL OS ccb0e44 and Me-Myself 29c2ee0. Matched 28 WILL OS responses and 27 portfolio responses. The signed-out manager redirects to login, owner endpoints and private thumbnails returned 401, and a missing public image returned 404. The live public feed returned JSON with no-store and the expected portfolio origin. Chrome at 390 and 1440 px loaded Photography through the public feed without private calls. All four themes and cross-site navigation passed at 390, 820 and 1440 px.

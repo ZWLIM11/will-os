@@ -1,5 +1,10 @@
 # WILL OS — Master Product & Engineering Plan
 
+## V3 Continuity · 14 December 2026
+
+[Continuity plan](WILL_OS_V3_CONTINUITY_PLAN.md) extends V2. Follow docs/V3_ROADMAP.md in order. Retain the newer Me-Myself release 2ef0ea2, including its simplified motion and local Ivory palette. Keep approval gates for production, private data, real providers, model turns and cost. The original six-phase fraction is historical.
+
+
 > **System name:** WILL OS  
 > **Display logo:** W I L L .  
 > **Tagline:** My World. Redefined.  
