@@ -8,3 +8,5 @@ The previous checklist of 33/39 is unrelated to V3. The V3 plan and review brief
 4. **Later** — defer sync, MFA, origin migration, encryption migration and OAuth until decisions and reviews. No changes to hosting, accounts or charges.
 
 A passed locally. See docs/RECOVERY.md and PROGRESS.md. No deployed change.
+
+B passed locally. Overview already offered two actions outside typing for task and note capture. Reused and tested them with keyboard and touch emulation. Review today now links directly to Journal and removes retyping selected activity titles. No claim of fewer capture clicks. No data migration.

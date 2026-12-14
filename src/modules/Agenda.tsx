@@ -1,5 +1,5 @@
 import { Records, title, date, notes } from "../components/Records";
-import { save, useRows, complete } from "../database/store";
+import { editRecord, useRows, complete } from "../database/store";
 import { day } from "../app/prefs";
 
 export function Quick() {
@@ -68,7 +68,7 @@ export default function Agenda() {
               onClick={() =>
                 void (
                   r.v.status === "Done"
-                    ? save("agenda", { ...r.v, status: "Open" }, r.id)
+                    ? editRecord(r, { ...r.v, status: "Open" })
                     : complete(r)
                 ).catch(() => alert("Task changed. Review and try again."))
               }

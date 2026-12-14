@@ -1,5 +1,10 @@
 # WILL OS
 
+## V3.0-B · daily workspace
+
+Keep work report sources limited to explicit task, learning and note choices. Linked snapshot text is historical. Companion must filter permissions before summary calculations. Preserve optional source IDs, dates and timestamps in edits.
+
+
 ## V3.0-A · local recovery
 
 Preserve the v1 reader, v2 authenticated coverage, default merge and verified checkpoint requirement. Read docs/RECOVERY.md. Avoid exposing masked titles. Keep strict session and origin checks. Tests use fresh browser profiles only.

@@ -114,6 +114,23 @@ export function validRecord({ kind, v }: { kind: Kind; v: Values }) {
         monetary.test(v[k] || "0"),
       )
     );
+  if (kind === "journal" && v.sourceIds) {
+    const ids = v.sourceIds.split(","),
+      times = v.sourceTimes?.split(",");
+    return (
+      !!times &&
+      times.length === ids.length &&
+      new Set(ids).size === ids.length &&
+      ids.every((id) => z.uuid().safeParse(id).success) &&
+      times.every((t) => z.iso.datetime().safeParse(t).success)
+    );
+  }
+  if (
+    kind === "agenda" &&
+    v.completedOn &&
+    !z.iso.date().safeParse(v.completedOn).success
+  )
+    return false;
   if (kind === "agenda")
     return (
       ["Done", "Open"].includes(v.status) &&

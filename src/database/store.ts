@@ -254,7 +254,8 @@ export async function complete(task: Row) {
       current.v.status === "Done"
     )
       throw Error("Task changed");
-    const v = current.v;
+    const v = { ...current.v };
+    let successor: Row | undefined;
     if (v.repeat && v.repeat !== "None" && !v.successor) {
       const next = await save("agenda", {
         ...v,
@@ -262,8 +263,14 @@ export async function complete(task: Row) {
         status: "Open",
       });
       v.successor = next.id;
+      successor = next;
     }
-    await save("agenda", { ...v, status: "Done" }, task.id);
+    const done = await save(
+      "agenda",
+      { ...v, status: "Done", completedOn: day() },
+      task.id,
+    );
+    return { before: current, done, next: successor };
   });
 }
 
@@ -287,5 +294,68 @@ export async function paidRenewal(row: Row) {
       subscription: row.id,
     });
     await save("finance", { ...v, date: nextDue(v.date, v.cycle) }, row.id);
+  });
+}
+
+import { day } from "../app/prefs";
+import { linkedIds, sourcesFor } from "../modules/activity";
+
+export async function saveReview(sources: Row[], date: string, title: string) {
+  const ids = sources.map((s) => s.id);
+  if (
+    !ids.length ||
+    new Set(ids).size !== ids.length ||
+    sourcesFor(sources, date).length !== ids.length
+  )
+    throw Error("Invalid selection");
+  return db.transaction("rw", db.rows, async () => {
+    const current = (await db.rows.bulkGet(ids)).filter((r): r is Row => !!r);
+    if (!sameRows(sources, current)) throw Error("Source changed");
+    const taken = new Set(
+      (await db.rows.where("kind").equals("journal").toArray())
+        .filter((r) => r.v.date === date)
+        .flatMap(linkedIds),
+    );
+    if (ids.some((id) => taken.has(id))) throw Error("Already included");
+    return save("journal", {
+      date,
+      title,
+      sourceIds: ids.join(","),
+      sourceTimes: sources.map((r) => r.updated).join(","),
+    });
+  });
+}
+export async function editRecord(before: Row, values: Values) {
+  return db.transaction("rw", db.rows, async () => {
+    const latest = await db.rows.get(before.id);
+    if (!latest || !sameRows([before], [latest])) throw Error("Stale edit");
+    const v = { ...values };
+    if (
+      before.kind === "journal" &&
+      before.v.sourceIds &&
+      v.date !== before.v.date
+    )
+      throw Error("Linked date");
+    if (before.kind === "agenda") {
+      if (v.status === "Open") delete v.completedOn;
+      else if (before.v.status !== "Done") v.completedOn = day();
+    }
+    return save(before.kind, v, before.id);
+  });
+}
+
+export async function undoCompletion(change: {
+  before: Row;
+  done: Row;
+  next?: Row;
+}) {
+  return db.transaction("rw", db.rows, async () => {
+    const expected = change.next ? [change.done, change.next] : [change.done];
+    const latest = (await db.rows.bulkGet(expected.map((r) => r.id))).filter(
+      (r): r is Row => !!r,
+    );
+    if (!sameRows(expected, latest)) throw Error("Task or successor changed");
+    if (change.next) await db.rows.delete(change.next.id);
+    await save("agenda", change.before.v, change.before.id);
   });
 }

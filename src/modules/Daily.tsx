@@ -1,3 +1,4 @@
+import { completionDate, completed } from "./activity";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Plus, ArrowUpRight } from "lucide-react";
@@ -6,7 +7,7 @@ import { day, usePref, set } from "../app/prefs";
 import { capture, captures } from "./Capture";
 import { cash, rm, net } from "./money";
 import { useLayout } from "../app/prefs";
-import { complete } from "../database/store";
+import { complete, undoCompletion } from "../database/store";
 const widgets = [
   "Agenda",
   "Spending",
@@ -84,7 +85,7 @@ function Week({ today, rows }: { today: string; rows: Row[] }) {
     const date = new Date(Date.parse(today) - (6 - i) * 86400000)
       .toISOString()
       .slice(0, 10);
-    const list = rows.filter((r) => r.v.date === date);
+    const list = rows.filter((r) => completionDate(r) === date);
     return {
       date,
       count: list.filter((r) =>
@@ -114,7 +115,7 @@ function Week({ today, rows }: { today: string; rows: Row[] }) {
         </summary>
         <p>
           Notes, journals, workouts, learning sessions and completed tasks by
-          record date, including task due date.
+          record date, using completion dates where available.
         </p>
         <table>
           <caption>Activity by day</caption>
@@ -132,6 +133,7 @@ function Week({ today, rows }: { today: string; rows: Row[] }) {
   );
 }
 export function Daily() {
+  const [change, remember] = useState<Awaited<ReturnType<typeof complete>>>();
   const { order } = useWidgets(),
     { hidden } = useLayout(),
     [now, clock] = useState(new Date()),
@@ -146,7 +148,7 @@ export function Daily() {
   const hour = Number(
     now.toLocaleTimeString("en-GB", {
       hour: "2-digit",
-      timeZone: "Asia/Kuala_Lumpur",
+      timeZone: zone,
     }),
   );
   const rows = useRows([
@@ -194,6 +196,7 @@ export function Daily() {
       <Link to={base}>{empty} ↗</Link>
     );
   }
+  const finished = completed(agenda, today, today);
   const cards = [
     <>
       <h3>
@@ -204,15 +207,36 @@ export function Daily() {
       <p>
         {active.filter((r) => r.v.date < today).length} overdue · {today}
       </p>
+      <p>{finished.length} completed today</p>
+      {change && (
+        <button
+          onClick={async () => {
+            try {
+              await undoCompletion(change);
+              remember(undefined);
+            } catch {
+              alert(
+                "The task or next occurrence changed. Review it in Calendar.",
+              );
+            }
+          }}
+        >
+          Undo completion
+        </button>
+      )}
       {active.slice(0, 4).map((r) => (
         <div className="between" key={r.id}>
           <Link to={"/app/life/calendar#" + r.id}>
+            {r.v.date < today ? "Overdue · " : ""}
+            {r.v.priority === "High" ? "High priority · " : ""}
             {r.v.date === today ? "Today" : r.v.date} {r.v.time} ·{" "}
             {masked ? "Private task" : r.v.title}
           </Link>
           <button
             onClick={() =>
-              void complete(r).catch(() => alert("Could not update task."))
+              void complete(r)
+                .then(remember)
+                .catch(() => alert("Could not update task."))
             }
           >
             Done
@@ -239,6 +263,21 @@ export function Daily() {
             {r.v.title} · {rm(net(r.v))}
           </p>
         ))}
+      {!masked && (
+        <p>
+          Today ·{" "}
+          {rm(
+            cash(
+              rows.filter(
+                (r) =>
+                  r.kind === "finance" &&
+                  r.v.date === today &&
+                  r.v.type === "Expense",
+              ),
+            ).expenses,
+          )}
+        </p>
+      )}
       <Link to="/app/life/finance">Open ledger ↗</Link>
     </>,
     <>
@@ -270,9 +309,9 @@ export function Daily() {
           Good {hour < 12 ? "morning" : hour < 18 ? "afternoon" : "evening"} ·{" "}
           {now.toLocaleDateString("en-GB", {
             dateStyle: "full",
-            timeZone: "Asia/Kuala_Lumpur",
+            timeZone: zone,
           })}{" "}
-          MYT
+          {zone}
         </p>
         <div className="row">
           {(Object.keys(captures) as (keyof typeof captures)[]).map((k) => (
@@ -301,6 +340,8 @@ export function Daily() {
           ))}
       </div>
       <p>
+        <Link to="/app/work/journal">Review today in Journal →</Link>
+        <br />
         Local records · {zone} ·{" "}
         {updated
           ? "Last change " +

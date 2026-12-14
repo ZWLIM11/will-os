@@ -1,3 +1,4 @@
+import { completionDate, completed } from "./activity";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -281,7 +282,7 @@ export function Places() {
   );
 }
 function metrics(rows: Row[], period: string, masked: boolean) {
-  const subset = rows.filter((r) => r.v.date.startsWith(period)),
+  const subset = rows.filter((r) => completionDate(r).startsWith(period)),
     money = subset.filter((r) => r.kind === "finance"),
     totals = cash(money);
   const minutes = (kind: string) => {
@@ -324,13 +325,7 @@ function metrics(rows: Row[], period: string, masked: boolean) {
         ).length,
       ),
     ],
-    [
-      "Tasks done",
-      String(
-        subset.filter((r) => r.kind === "agenda" && r.v.status === "Done")
-          .length,
-      ),
-    ],
+    ["Tasks done", String(completed(subset).length)],
   ];
 }
 export function Analytics() {

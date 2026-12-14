@@ -1,3 +1,4 @@
+import { completed } from "./activity";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Choice, Toggle } from "../components/UI";
@@ -21,9 +22,7 @@ export function interval(date: string, period: string) {
 export function summary(rows: Row[], start: string, end: string) {
   const relevant = rows.filter((r) => r.v.date >= start && r.v.date <= end);
   return Object.entries({
-    Completed: relevant.filter(
-      (r) => r.kind === "agenda" && r.v.status === "Done",
-    ).length,
+    Completed: completed(rows, start, end).length,
     Training: relevant.filter(
       (r) => r.kind === "fitness" && ["Gym", "Badminton"].includes(r.v.type),
     ).length,

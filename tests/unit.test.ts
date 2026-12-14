@@ -419,3 +419,50 @@ it("requires authenticated category coverage and rejects unsupported, oversized 
     unseal({ size: 50000045 } as Blob, "synthetic-test-pass"),
   ).rejects.toThrow();
 });
+
+import { report as journalReport } from "../src/modules/Journal";
+import { completed, sourcesFor } from "../src/modules/activity";
+import { day as localDay } from "../src/app/prefs";
+it("uses local midnight and inclusive Monday weeks across a year without leaking unrelated records", () => {
+  const date = "2027-01-01";
+  const make = (kind: Row["kind"], d: string, title: string): Row => ({
+    id: crypto.randomUUID(),
+    kind,
+    updated: new Date().toISOString(),
+    v: { date: d, title },
+  });
+  expect(localDay(new Date("2026-12-31T16:00:00Z"), "Asia/Kuala_Lumpur")).toBe(
+    date,
+  );
+  const records = [
+    make("journal", "2026-12-28", "Monday"),
+    make("journal", "2027-01-03", "Sunday"),
+    make("journal", "2027-01-04", "After"),
+    ...(["finance", "codexTask", "photo", "template"] as const).map((k) =>
+      make(k, date, "Private"),
+    ),
+  ];
+  const week = journalReport(records, date, 1, true);
+  expect(week).toContain("周报");
+  expect(week).toContain("Monday");
+  expect(week).toContain("Sunday");
+  expect(week).not.toMatch(/After|Private/);
+  const month = journalReport(records, date, 2, false);
+  expect(month).not.toMatch(/Monday|Private/);
+  expect(month).toContain("After");
+  const task = make("agenda", "2026-12-31", "Overdue");
+  task.v.status = "Done";
+  task.v.completedOn = date;
+  const all = [
+    ...records,
+    task,
+    make("learning", date, "Lesson"),
+    make("note", date, "Text"),
+  ];
+  expect(completed(all, date, date)).toEqual([task]);
+  expect(sourcesFor(all, date).map((s) => s.kind)).toEqual([
+    "agenda",
+    "learning",
+    "note",
+  ]);
+});

@@ -20,6 +20,17 @@ function references(rows: Row[], warnings = new Set<string>()) {
       projects.add(key);
     }
   for (const { kind, v, id } of rows) {
+    if (kind === "journal" && v.sourceIds) {
+      for (const ref of v.sourceIds.split(",")) {
+        const target = ids.get(ref);
+        if (!target)
+          warnings.add(
+            "Some journal sources are missing. Saved text will be kept.",
+          );
+        else if (!["agenda", "note", "learning"].includes(target.kind))
+          errors.set(id, "Journal link has the wrong type");
+      }
+    }
     if (kind === "inventory") {
       for (const field of ["photo", "receipt"] as const)
         if (v[field]) {

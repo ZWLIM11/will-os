@@ -2,6 +2,7 @@ import { useLayoutEffect } from "react";
 import { useState, type ReactNode } from "react";
 import {
   save,
+  editRecord,
   remove,
   useRows,
   sheet,
@@ -106,11 +107,14 @@ export function Records({
                 return;
               }
               try {
-                await save(kind, draft, edit?.id);
+                if (edit) await editRecord(edit, draft);
+                else await save(kind, draft);
                 update(undefined);
                 error("");
               } catch {
-                error("Check the title, date, length and storage space.");
+                error(
+                  "Check the title, date, length and storage space. If another tab changed this record, reopen it. Linked journal dates are fixed.",
+                );
               }
             }}
           >

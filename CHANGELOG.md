@@ -1,5 +1,10 @@
 # WILL OS releases
 
+## V3.0-B · daily workspace
+
+Added opt-in daily snapshots, report selection and local saved copies, today’s spending, priority labels, undo and consistent time zone handling.
+
+
 ## V3.0-A · local recovery
 
 Added encrypted coverage, preview and checked transactional merge. Full replacement requires a saved matching checkpoint. Fixed record editor focus timing.

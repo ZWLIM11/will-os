@@ -1,6 +1,8 @@
+import DayReview from "./DayReview";
+import { linkedIds } from "./activity";
 import { useState } from "react";
 import { Records, date, tags, type Field } from "../components/Records";
-import { download, type Row } from "../database/store";
+import { save, useRows, download, type Row } from "../database/store";
 import { day, usePref } from "../app/prefs";
 const parts = [
   ["title", "Completed work", "完成工作"],
@@ -14,6 +16,7 @@ export function report(rows: Row[], anchor: string, mode: number, cn: boolean) {
   const start = new Date(anchor + "T00:00:00Z");
   start.setUTCDate(start.getUTCDate() - ((start.getUTCDay() + 6) % 7));
   const filtered = rows
+    .filter((r) => r.kind === "journal" && r.v.type !== "Saved report")
     .filter(({ v }) =>
       mode === 0
         ? v.date === anchor
@@ -44,6 +47,14 @@ export function report(rows: Row[], anchor: string, mode: number, cn: boolean) {
   );
 }
 export default function Journal() {
+  const sources = useRows(["agenda", "note", "learning"]);
+  const [status, say] = useState(""),
+    [saving, wait] = useState(false);
+  const snapshots = useRows("journal").filter(
+    (r) => r.v.type === "Saved report",
+  );
+  const lookup = new Map(sources.map((r) => [r.id, r]));
+  const [excluded, omit] = useState<string[]>([]);
   const cn = usePref("language", "English") === "中文",
     [anchor, pick] = useState(day()),
     [draft, edit] = useState("");
@@ -58,57 +69,191 @@ export default function Journal() {
     tags,
   ];
   return (
-    <Records
-      kind="journal"
-      caption="Journal entry"
-      fields={fields}
-      summary={(rows) => (
-        <section>
-          <h2>Compile from filtered entries</h2>
-          <label>
-            Period containing
-            <input
-              type="date"
-              value={anchor}
-              onChange={(e) => pick(e.target.value)}
-            />
-          </label>
-          <div className="row">
-            {["Daily 日结", "Weekly 周报", "Monthly 月报"].map((t, i) => (
+    <>
+      <label>
+        Review date
+        <input
+          type="date"
+          value={anchor}
+          onChange={(e) => pick(e.target.value || day())}
+        />
+      </label>
+      <DayReview key={anchor} date={anchor} />
+      <Records
+        kind="journal"
+        caption="Journal entry"
+        fields={fields}
+        summary={(rows) => (
+          <section>
+            <h2>Compile from filtered entries</h2>
+            <p>
+              Use the review date above. Weeks start Monday. Only the checked
+              journal entries in the selected period will be included.
+            </p>
+            <details>
+              <summary>Choose report entries</summary>
+              {rows
+                .filter((r) => r.v.type !== "Saved report")
+                .map((r) => (
+                  <label className="row" key={r.id}>
+                    <input
+                      type="checkbox"
+                      checked={!excluded.includes(r.id)}
+                      onChange={(e) =>
+                        omit(
+                          e.target.checked
+                            ? excluded.filter((id) => id !== r.id)
+                            : [...excluded, r.id],
+                        )
+                      }
+                    />
+                    {r.v.date} · {r.v.title}
+                  </label>
+                ))}
+            </details>
+            <div className="row">
+              {["Daily 日结", "Weekly 周报", "Monthly 月报"].map((t, i) => (
+                <button
+                  key={t}
+                  disabled={!anchor}
+                  onClick={() => {
+                    say("");
+                    edit(
+                      report(
+                        rows.filter((r) => !excluded.includes(r.id)),
+                        anchor,
+                        i,
+                        cn,
+                      ),
+                    );
+                  }}
+                >
+                  {t}
+                </button>
+              ))}
+            </div>
+            <label>
+              Editable report
+              <textarea
+                value={draft}
+                onChange={(e) => {
+                  edit(e.target.value);
+                  say("");
+                }}
+              />
+            </label>
+            <div className="row">
               <button
-                key={t}
-                disabled={!anchor}
-                onClick={() => edit(report(rows, anchor, i, cn))}
+                onClick={() =>
+                  navigator.clipboard
+                    .writeText(draft)
+                    .catch(() => alert("Clipboard denied"))
+                }
               >
-                {t}
+                Copy
               </button>
-            ))}
-          </div>
-          <label>
-            Editable report
-            <textarea value={draft} onChange={(e) => edit(e.target.value)} />
-          </label>
-          <div className="row">
-            <button
-              onClick={() =>
-                navigator.clipboard
-                  .writeText(draft)
-                  .catch(() => alert("Clipboard denied"))
-              }
-            >
-              Copy
-            </button>
-            {["md", "txt"].map((ext) => (
+              <button disabled={!draft} onClick={() => edit("")}>
+                Clear preview
+              </button>
               <button
-                key={ext}
-                onClick={() => download("report." + ext, draft)}
+                disabled={
+                  !draft.trim() ||
+                  saving ||
+                  snapshots.some(
+                    (r) => r.v.title === draft && r.v.date === anchor,
+                  )
+                }
+                onClick={async () => {
+                  wait(true);
+                  try {
+                    await save("journal", {
+                      date: anchor,
+                      type: "Saved report",
+                      title: draft,
+                    });
+                    say("Report saved locally.");
+                  } catch {
+                    say(
+                      "Could not save. Check the length and free space, then retry.",
+                    );
+                  } finally {
+                    wait(false);
+                  }
+                }}
               >
-                Save .{ext}
+                Save report locally
               </button>
-            ))}
-          </div>
-        </section>
-      )}
-    />
+              {["md", "txt"].map((ext) => (
+                <button
+                  key={ext}
+                  onClick={() =>
+                    download(
+                      "report." + ext,
+                      ext === "md"
+                        ? draft
+                            .replace(
+                              /[&<>]/g,
+                              (c) =>
+                                ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[
+                                  c
+                                ] || c,
+                            )
+                            .replace(/([\\\[\]])/g, "\\$1")
+                        : draft,
+                    )
+                  }
+                >
+                  Save .{ext}
+                </button>
+              ))}
+            </div>
+            <p role="status">{status}</p>
+            {snapshots.length > 0 && (
+              <details>
+                <summary>Saved reports</summary>
+                <p>Saved copies are excluded from future reports.</p>
+                {snapshots.map((r) => (
+                  <button
+                    key={r.id}
+                    onClick={() => {
+                      pick(r.v.date);
+                      edit(r.v.title);
+                      say("");
+                    }}
+                  >
+                    {r.v.date} · {r.v.title.slice(0, 54)}
+                  </button>
+                ))}
+              </details>
+            )}
+          </section>
+        )}
+      >
+        {(r) => (
+          <>
+            {fields.slice(2).map(
+              ([key, label]) =>
+                r.v[key] && (
+                  <p key={key}>
+                    {label} · {r.v[key]}
+                  </p>
+                ),
+            )}
+            {linkedIds(r).map((id, i) => {
+              const source = lookup.get(id);
+              return (
+                <small key={id}>
+                  {!source
+                    ? "Source unavailable"
+                    : source.updated !== r.v.sourceTimes?.split(",")[i]
+                      ? "Source changed · saved text retained"
+                      : "Linked " + source.kind}{" "}
+                </small>
+              );
+            })}
+          </>
+        )}
+      </Records>
+    </>
   );
 }
