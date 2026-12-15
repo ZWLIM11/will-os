@@ -438,7 +438,7 @@ export function Analytics() {
         <section>
           <h3>Personal Wrapped</h3>
           <p>
-            {withData.length} of 12 months have visible records. Missing months
+            Visible activity · {withData.length} of 12 months. Missing months
             may reflect incomplete tracking.{" "}
             {masked && "Masked finances are excluded from coverage."}
           </p>
@@ -447,7 +447,11 @@ export function Analytics() {
               <button
                 key={m}
                 aria-label={
-                  "Open " + m + " · " + (totals.get(m) || 0) + " records"
+                  "Open " +
+                  m +
+                  " · " +
+                  (totals.get(m) || 0) +
+                  (totals.get(m) === 1 ? " record" : " records")
                 }
                 onClick={() => {
                   pick(m);

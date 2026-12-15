@@ -1,5 +1,10 @@
 # WILL OS · V3 continuity (legacy checklist 33/39)
 
+## V3.1-C · local Calendar preparation
+
+After fbeafc6, added a selected, tab-only, clearly simulated Calendar feed for Overview and a disconnected narrow-scope adapter. Tested event validation, pagination, filtering, deduplication, late revocation, scope mismatch, denial, throttled responses and synthetic state and PKCE binding. No credentials, real grants or Google requests. Full npm run verify passed 43 unit tests and 46 browser tests plus lint, types, security and builds. Both Cloudflare dry runs passed. npm audit found zero vulnerabilities. Local Workerd TLS diagnostics did not affect assertions. After annual wording corrections, reran both builds and dry runs, lint, type check, security, 43 unit tests and six browser checks. Roll back through earlier application build. No schema migration. Next action — validate prototype encryption across synthetic browser profiles, including locking and interrupted storage writes.
+
+
 ## V3.1-B · weekly and annual review
 
 After 51fc5bf, added opt-in weekly sources, shared calendar weeks, monthly drill-down and scope controls for Wrapped. In-app notifications use configurable lookahead, separate warranty and renewal switches, sorted dates, a backup interval and snooze to local midnight. No record migration. Lint, type checking, 40 unit tests, security, builds and Worker packaging passed. An earlier selector collision exposed duplicated controls inside collapsed Weekly Review. Defer the list until opened. Rebuilt and passed all 12 targeted browser checks including phone width, midnight, saved reports and accessibility. Next action — prepare a read-only primary Calendar adapter and event selection under simulation only.

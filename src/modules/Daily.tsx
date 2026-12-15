@@ -1,3 +1,4 @@
+import { CalendarOverview } from "./Calendar";
 import { completionDate, completed } from "./activity";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
@@ -208,6 +209,7 @@ export function Daily() {
         {active.filter((r) => r.v.date < today).length} overdue · {today}
       </p>
       <p>{finished.length} completed today</p>
+      <CalendarOverview />
       {change && (
         <button
           onClick={async () => {

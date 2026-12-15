@@ -31,7 +31,7 @@ test("weekly selection and annual coverage respect exclusions on a narrow screen
   await expect(page.getByText(/0 of 12 months/)).toBeVisible();
   await expect(page.getByText("Tasks done")).toHaveCount(0);
   await page.getByLabel("Tasks", { exact: true }).check();
-  await page.getByRole("button", { name: /Open .* · 1 records/ }).click();
+  await page.getByRole("button", { name: /Open .* · 1 record$/ }).click();
   await expect(
     page.getByRole("heading", { name: /Monthly summary/ }),
   ).toBeVisible();
@@ -58,4 +58,33 @@ test("in-app reminders support snooze, independent preferences and local midnigh
   await expect(dialog.getByText(/No complete encrypted export/)).toHaveCount(0);
   await page.clock.fastForward(181000);
   await expect(dialog.getByText(/No complete encrypted export/)).toBeVisible();
+});
+
+test("simulated calendar selection is tab-only, masked on Overview and revocable without egress", async ({
+  page,
+}) => {
+  const sent: string[] = [];
+  page.on("request", (r) => {
+    if (!r.url().startsWith("http://127.0.0.1:4273/")) sent.push(r.url());
+  });
+  page.on("dialog", (d) => d.accept());
+  await page.goto("/app/life/calendar");
+  await page.getByText(/Google Calendar/).click();
+  await page.getByText("Simulate consent").click();
+  await page.getByLabel(/Sample planning session/).check();
+  await page.getByText("View selected events in Overview").click();
+  const feed = page.getByRole("region", { name: "Selected calendar events" });
+  await expect(feed).toContainText("Private event");
+  await expect(feed).not.toContainText("Sample planning");
+  await page.getByLabel("Mask private previews").click();
+  await expect(feed).toContainText("Sample planning session");
+  await expect(feed).not.toContainText("Sample check-in");
+  await feed.getByText("Manage calendar events").click();
+  await page.getByText(/Google Calendar/).click();
+  await page.getByText("Revoke simulation").click();
+  await expect(page.getByText(/Sample planning/)).toHaveCount(0);
+  await page.getByText("Simulate consent").click();
+  await page.reload();
+  await expect(page.getByText(/Google Calendar · Disconnected/)).toBeVisible();
+  expect(sent).toEqual([]);
 });

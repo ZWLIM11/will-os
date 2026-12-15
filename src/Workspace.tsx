@@ -1,3 +1,4 @@
+import { CalendarSession } from "./modules/Calendar";
 import { canonical, identityPath } from "../design/v1.mjs";
 import { Suspense, lazy, useEffect, useRef, useState } from "react";
 import { Boundary } from "./app/Boundary";
@@ -531,7 +532,9 @@ function Shell() {
 export default function Workspace() {
   return (
     <BrowserRouter>
-      <Shell />
+      <CalendarSession>
+        <Shell />
+      </CalendarSession>
     </BrowserRouter>
   );
 }

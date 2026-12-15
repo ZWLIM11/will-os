@@ -525,3 +525,68 @@ it("builds an explicit Monday to Sunday selection once, retaining edited linked 
   expect(output).toContain("Edited snapshot");
   expect(output).not.toMatch(/Original|Saved text|Private|Later|Open/);
 });
+
+it("keeps Calendar scoped to owned events, strips extras and deduplicates instances", async () => {
+  const event = {
+    id: "one",
+    summary: "First",
+    description: "excluded",
+    start: { date: "2026-12-15" },
+  };
+  let n = 0;
+  const client = googleClient(
+    {
+      authorize: async (requested) => {
+        expect(requested).toBe(
+          "https://www.googleapis.com/auth/calendar.events.owned.readonly",
+        );
+        return "fixture";
+      },
+      revoke: async () => {},
+    },
+    async (input, options) => {
+      const url = new URL(String(input));
+      expect(url.pathname).toBe("/calendar/v3/calendars/primary/events");
+      expect(url.searchParams.get("singleEvents")).toBe("true");
+      expect(options?.cache).toBe("no-store");
+      if (!n++)
+        return Response.json({ items: [event], nextPageToken: "page2" });
+      expect(url.searchParams.get("pageToken")).toBe("page2");
+      return Response.json({
+        items: [
+          event,
+          { id: "two", start: { dateTime: "2026-12-15T23:30:00-05:00" } },
+        ],
+      });
+    },
+  );
+  const events = await client.list();
+  expect(events).toHaveLength(2);
+  expect(events[0].start.date).toBe("2026-12-15");
+  expect(JSON.stringify(events)).not.toContain("excluded");
+});
+it("fails closed on broader grants, malformed events, expired grants and late responses", async () => {
+  const broader = googleConsent("synthetic", {
+    initTokenClient: (options) => ({
+      requestAccessToken: () =>
+        options.callback({ scope: scope + " extra", access_token: "mock" }),
+    }),
+    revoke: () => {},
+  });
+  await expect(broader.authorize(scope)).rejects.toThrow();
+  const consent = { authorize: async () => "mock", revoke: async () => {} };
+  for (const response of [
+    Response.json({ items: [{ id: "bad", start: { date: "invalid" } }] }),
+    new Response(null, { status: 401 }),
+    new Response(null, { status: 429 }),
+  ]) {
+    await expect(
+      googleClient(consent, async () => response).list(),
+    ).rejects.toThrow();
+  }
+  const client = googleClient(consent, async () => {
+    await client.revoke();
+    return Response.json({ items: [] });
+  });
+  await expect(client.list()).rejects.toThrow("Cancelled");
+});

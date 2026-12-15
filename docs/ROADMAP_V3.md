@@ -22,3 +22,7 @@ The owner selected Windows and phone, whole workspace encryption and future auto
 ## V3.1-B · reviews and reminders
 
 Locally verified weekly selection, annual category filtering, drill-down and in-app reminders. No background notification service.
+
+## V3.1-C · disconnected Calendar
+
+[Calendar preparation](V31_CALENDAR.md) includes real-account release gates. Simulation passed locally, including Overview privacy and revocation.

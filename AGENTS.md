@@ -1,5 +1,10 @@
 # WILL OS
 
+## V3.1-C · local Calendar preparation
+
+CalendarSession lives only under Workspace. The real Google client remains disconnected. Never enable OAuth, token requests, MFA, data migration or a release based on simulation approval. See docs/V31_CALENDAR.md.
+
+
 ## V3.1-B · weekly and annual review
 
 Weekly Review requires explicit selection. Keep linked journal snapshots authoritative and mask source titles. Exclude hidden categories from summaries and CSV. Notifications run only while the app is open.

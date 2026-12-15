@@ -1,5 +1,10 @@
 # WILL OS releases
 
+## V3.1-C · local Calendar preparation
+
+Select simulated primary Calendar events to display in Overview. Calendar stays disconnected from Google. Corrected annual summary wording.
+
+
 ## V3.1-B · weekly and annual review
 
 Choose weekly tasks, learning and journal entries without repeating linked titles. Explore visible activity by month in Personal Wrapped. Adjust reminder lead times and snooze until tomorrow.

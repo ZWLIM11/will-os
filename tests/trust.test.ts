@@ -87,3 +87,49 @@ it("limits simulated owner recovery across sessions without changing enrollment"
   owner.advance(900000);
   expect(owner.recover(true, paper, "new")).toBeTruthy();
 });
+
+// No redirect or network request. A confidential authorization-code adapter
+// would store a per-owner ceremony on the server and consume it atomically.
+it("binds the simulated calendar return to one session, purpose, short window and PKCE verifier", () => {
+  const pending = new Map<
+    string,
+    { session: string; until: number; verifier: string }
+  >();
+  let now = Date.now();
+  function begin(session: string) {
+    const state = randomBytes(32).toString("base64url");
+    const verifier = randomBytes(32).toString("base64url");
+    pending.set(state, { session, until: now + 300000, verifier });
+    return {
+      state,
+      code_challenge_method: "S256",
+      code_challenge: hash(verifier).toString("base64url"),
+      redirect_uri: "https://calendar.invalid/calendar/return",
+    };
+  }
+  function consume(state: string, session: string, path: string) {
+    const request = pending.get(state);
+    if (
+      !request ||
+      request.session !== session ||
+      request.until <= now ||
+      path !== "/calendar/return"
+    )
+      throw Error("Denied");
+    pending.delete(state);
+    return request.verifier;
+  }
+  const flow = begin("first"),
+    path = "/calendar/return";
+  expect(JSON.stringify(flow)).not.toContain("verifier");
+  expect(() => consume("invalid", "first", path)).toThrow();
+  expect(() => consume(flow.state, "second", path)).toThrow();
+  expect(() => consume(flow.state, "first", "/other")).toThrow();
+  expect(
+    hash(consume(flow.state, "first", path)).toString("base64url"),
+  ).toEqual(flow.code_challenge);
+  expect(() => consume(flow.state, "first", path)).toThrow();
+  const stale = begin("first");
+  now += 300000;
+  expect(() => consume(stale.state, "first", path)).toThrow();
+});

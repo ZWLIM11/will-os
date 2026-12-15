@@ -1,4 +1,4 @@
-import { type Consent, scope } from "./Calendar";
+import { type Consent, scope } from "./calendarEvents";
 type TokenResponse = { access_token?: string; scope?: string; error?: string };
 interface Identity {
   initTokenClient: (options: {
@@ -26,11 +26,7 @@ export function googleConsent(clientId: string, gis: Identity): Consent {
             scope,
             include_granted_scopes: false,
             callback: (r) => {
-              if (
-                r.error ||
-                !r.access_token ||
-                !r.scope?.split(" ").includes(scope)
-              )
+              if (r.error || !r.access_token || r.scope?.trim() !== scope)
                 return fail();
               resolve(r.access_token);
             },
