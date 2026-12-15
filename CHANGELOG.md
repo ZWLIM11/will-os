@@ -1,5 +1,10 @@
 # WILL OS releases
 
+## V3.1-D · browser vault rehearsal · 15 December 2026
+
+Added a disposable browser test for recovery, automatic and cross-tab lock, aborted transactions and rotation. Existing saved data and sign-in stay unchanged.
+
+
 ## V3.1-C · local Calendar preparation
 
 Select simulated primary Calendar events to display in Overview. Calendar stays disconnected from Google. Corrected annual summary wording.

@@ -1,5 +1,12 @@
 # WILL OS · V3 continuity (legacy checklist 33/39)
 
+## V3.1-D · browser vault rehearsal · 15 December 2026
+
+Completed the browser rehearsal after d8c1d46. Test-only files vaultModel.ts, vaultBrowser.ts, vault.spec.ts and vault.test.ts exercise Web Crypto and isolated IndexedDB transactions. Actual Chrome with disposable profiles passed interrupted rotation, an old-key rejection after rotation, lock racing an unlock, explicit peer lock, simulated five-minute timer, separate offline recovery and duplicate import rejection. No application storage or build code changed in D. Lint, types, 43 unit tests, security and seven targeted Chrome tests passed. The preceding app build passed 46 browser tests and two Worker dry runs. No live account or network provider was used. Prior tested V3.0 checkpoint is 1e22cea. For rollback, keep verified backup readers and revert code independently of user records.
+
+Remaining gates — physical Windows and phone acceptance, assistive technology, non-Chromium browser, phone storage and memory limits, real factor and recovery policy, approved data migration, real Google project and grant review, production approval and later sync architecture. Existing browser data remains unencrypted at rest. Exact next action — follow docs/V3_ACCEPTANCE.md with a disposable device profile and synthetic data. Before any rollout obtain explicit scope for the target environment. Do not trigger a production build by pushing main. There is no approval for account changes or in-place migration.
+
+
 ## V3.1-C · local Calendar preparation
 
 After fbeafc6, added a selected, tab-only, clearly simulated Calendar feed for Overview and a disconnected narrow-scope adapter. Tested event validation, pagination, filtering, deduplication, late revocation, scope mismatch, denial, throttled responses and synthetic state and PKCE binding. No credentials, real grants or Google requests. Full npm run verify passed 43 unit tests and 46 browser tests plus lint, types, security and builds. Both Cloudflare dry runs passed. npm audit found zero vulnerabilities. Local Workerd TLS diagnostics did not affect assertions. After annual wording corrections, reran both builds and dry runs, lint, type check, security, 43 unit tests and six browser checks. Roll back through earlier application build. No schema migration. Next action — validate prototype encryption across synthetic browser profiles, including locking and interrupted storage writes.

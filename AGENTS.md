@@ -1,5 +1,10 @@
 # WILL OS
 
+## V3.1-D · browser vault rehearsal · 15 December 2026
+
+V3.1 local checkpoints on feature/v3-continuity are 51fc5bf (trust), fbeafc6 (reviews), d8c1d46 (Calendar) and the browser rehearsal introducing this entry. The vault fixture must remain under tests only. No production migration, MFA, provider sign-in, sync, installation or publication approved.
+
+
 ## V3.1-C · local Calendar preparation
 
 CalendarSession lives only under Workspace. The real Google client remains disconnected. Never enable OAuth, token requests, MFA, data migration or a release based on simulation approval. See docs/V31_CALENDAR.md.

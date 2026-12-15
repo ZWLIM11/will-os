@@ -26,3 +26,7 @@ Locally verified weekly selection, annual category filtering, drill-down and in-
 ## V3.1-C · disconnected Calendar
 
 [Calendar preparation](V31_CALENDAR.md) includes real-account release gates. Simulation passed locally, including Overview privacy and revocation.
+
+## V3.1-D · browser rehearsal
+
+Test-only Web Crypto, IndexedDB, a second origin, a fresh profile and cross-tab lock passed. See [remaining checks](V3_ACCEPTANCE.md). No release approval or V3.2 activation.
