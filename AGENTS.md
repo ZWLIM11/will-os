@@ -1,5 +1,10 @@
 # WILL OS
 
+## V3.1 release · 15 December 2026
+
+GitHub main and Cloudflare production are verified at 69af6c6. This authorization covered publishing WILL OS only. The current release supersedes earlier pending deployment gates for this revision only. Keep new releases, Windows installs, real Google OAuth, MFA, vault migration, model usage and automatic sync subject to separate approval. Carry these release notes into the next approved development branch.
+
+
 ## V3.1-D · browser vault rehearsal · 15 December 2026
 
 V3.1 local checkpoints on feature/v3-continuity are 51fc5bf (trust), fbeafc6 (reviews), d8c1d46 (Calendar) and the browser rehearsal introducing this entry. The vault fixture must remain under tests only. No production migration, MFA, provider sign-in, sync, installation or publication approved.

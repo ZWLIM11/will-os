@@ -1,5 +1,10 @@
 # WILL OS releases
 
+## V3.1 release · 15 December 2026
+
+Published V3.0 and V3.1 workspace updates through GitHub main and Cloudflare. Calendar uses sample events. The encryption and recovery policy prototypes remain isolated in tests.
+
+
 ## V3.1-D · browser vault rehearsal · 15 December 2026
 
 Added a disposable browser test for recovery, automatic and cross-tab lock, aborted transactions and rotation. Existing saved data and sign-in stay unchanged.

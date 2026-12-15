@@ -30,3 +30,7 @@ Locally verified weekly selection, annual category filtering, drill-down and in-
 ## V3.1-D · browser rehearsal
 
 Test-only Web Crypto, IndexedDB, a second origin, a fresh profile and cross-tab lock passed. See [remaining checks](V3_ACCEPTANCE.md). No release approval or V3.2 activation.
+
+## Production · 15 December 2026
+
+WILL OS 69af6c6 deployed. Public and signed-out checks passed. Owner acceptance is separate. Calendar is simulated. No live MFA, encrypted store migration or automatic sync.
