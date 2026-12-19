@@ -174,14 +174,50 @@ test("standalone device check verifies a large synthetic backup entirely offline
   page.on("request", (r) => {
     if (!r.url().startsWith("file:")) remote.push(r.url());
   });
-  page.on("pageerror", (e) => console.log(e.name, e.message.slice(0, 110)));
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.name));
   await page.setViewportSize({ width: 360, height: 700 });
   await page.goto(pathToFileURL(path).href);
   await page.getByRole("button", { name: "Run offline check" }).click();
   const result = page.getByRole("status");
   await expect(result).toContainText("Passed · 1,001", { timeout: 35000 });
+  expect(errors).toEqual([]);
   console.log((await result.innerText()).replaceAll("\n", " / "));
   expect(remote).toEqual([]);
+  expect(
+    await page.evaluate(async () =>
+      (await indexedDB.databases()).filter((d) =>
+        d.name?.startsWith("test-vault-bench-"),
+      ),
+    ),
+  ).toEqual([]);
+});
+
+test("offline recovery reports incomplete cleanup without a second broadcast", async ({
+  page,
+}, info) => {
+  const path = info.outputPath("blocked-cleanup.html");
+  await deviceCheck(path);
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.name));
+  await page.addInitScript(() => {
+    const remove = IDBFactory.prototype.deleteDatabase;
+    IDBFactory.prototype.deleteDatabase = function (name) {
+      const request = remove.call(this, name);
+      if (!name.startsWith("test-vault-bench-")) return request;
+      // Let the temporary database be deleted, but simulate a failed acknowledgement.
+      const result = new EventTarget() as IDBOpenDBRequest;
+      request.onsuccess = () =>
+        result.onerror?.call(result, new Event("error"));
+      return result;
+    };
+  });
+  await page.goto(pathToFileURL(path).href);
+  await page.getByRole("button", { name: "Run offline check" }).click();
+  await expect(page.getByRole("status")).toContainText("Check incomplete.", {
+    timeout: 20000,
+  });
+  expect(errors).toEqual([]);
   expect(
     await page.evaluate(async () =>
       (await indexedDB.databases()).filter((d) =>

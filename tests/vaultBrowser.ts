@@ -9,6 +9,7 @@ const name = bench
   : "test-vault-only";
 const view = reader();
 const channel = new BroadcastChannel(name);
+let disposed = false;
 let epoch = 0;
 let unlockedGeneration = 0;
 let timeout: number | undefined;
@@ -22,7 +23,7 @@ channel.onmessage = localLock;
 window.addEventListener("pagehide", localLock);
 export function lock() {
   localLock();
-  channel.postMessage("lock");
+  if (!disposed) channel.postMessage("lock");
 }
 export function locked() {
   try {
@@ -43,15 +44,17 @@ async function active() {
   const db = await store;
   return new Promise<Vault | undefined>((resolve, reject) => {
     const tx = db.transaction("generations");
+    // Wait for the read transaction to finish before closing or deleting a fixture.
+    let value: Vault | undefined;
+    tx.oncomplete = () => resolve(value);
     const table = tx.objectStore("generations");
     const head = table.get("active");
     head.onsuccess = () => {
-      if (!head.result) {
-        resolve(undefined);
-        return;
-      }
+      if (!head.result) return;
       const entry = table.get(head.result);
-      entry.onsuccess = () => resolve(entry.result);
+      entry.onsuccess = () => {
+        value = entry.result;
+      };
     };
     tx.onabort = () => reject(tx.error);
   });
@@ -170,16 +173,28 @@ export async function importCiphertext(
 }
 
 export async function finishBenchmark() {
-  if (!bench) throw Error("Fixture only");
+  if (!bench || disposed) throw Error("Fixture only");
   const current = await active();
   const db = await store;
+  localLock();
+  disposed = true;
   db.close();
   channel.close();
   await new Promise<void>((resolve, reject) => {
     const request = indexedDB.deleteDatabase(name);
-    request.onsuccess = () => resolve();
-    request.onerror = request.onblocked = () =>
+    // A blocked delete can still complete once the browser releases the last handle.
+    const deadline = window.setTimeout(
+      () => reject(Error("Fixture cleanup blocked")),
+      5000,
+    );
+    request.onsuccess = () => {
+      clearTimeout(deadline);
+      resolve();
+    };
+    request.onerror = () => {
+      clearTimeout(deadline);
       reject(Error("Fixture cleanup failed"));
+    };
   });
   if (!current) throw Error("Incomplete");
   return (
