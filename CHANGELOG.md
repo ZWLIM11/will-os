@@ -1,5 +1,10 @@
 # WILL OS releases
 
+## V3.2-A · Report draft protection (local)
+
+Choose Save a copy, Discard edits or Keep editing before replacing a modified journal report.
+
+
 ## V3.1 release · 15 December 2026
 
 Published V3.0 and V3.1 workspace updates through GitHub main and Cloudflare. Calendar uses sample events. The encryption and recovery policy prototypes remain isolated in tests.

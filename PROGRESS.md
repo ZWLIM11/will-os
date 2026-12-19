@@ -1,5 +1,10 @@
 # WILL OS · V3 continuity (legacy checklist 33/39)
 
+## V3.2-A · Report draft protection (local)
+
+Guarded period, date, saved-report, weekly review and clear actions. Browser unload warning is best effort. No plaintext autosave. Lint, types, 43 unit tests, security, builds, both dry runs and eight regression checks passed. First draft tests had ambiguous button matches. Both passed after using role locators, including quota failure. Rollback by reverting the journal UI. Next action — B, match backup status to file verification.
+
+
 ## V3.1 release · 15 December 2026
 
 Released 69af6c60f50cb1a73e471ff2a1bd019f0f93a9be after a fast-forward from ccb0e44. Remote main matched. Cloudflare build 040bc798-2e40-4823-960a-db496a4c608f succeeded at 10:35 MYT. Worker version 5e8751d3-6735-4845-b166-db87735409e6 received 100% of traffic. After release 28 public responses matched, including script-free HTML. Login returned 200. Workspace, Codex and gallery manager redirected to login. Session, private asset, owner gallery and thumbnail returned 401. The public gallery feed and missing image checks passed. No signed-in production activity, account or provider configuration, data migration or Me-Myself deployment. Local browser data remains unencrypted. Next action — perform the remaining physical device and screen reader checks using synthetic profiles in docs/V3_ACCEPTANCE.md. Keep identity and sync gates in docs/V31_TRUST.md.

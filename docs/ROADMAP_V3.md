@@ -34,3 +34,7 @@ Test-only Web Crypto, IndexedDB, a second origin, a fresh profile and cross-tab 
 ## Production · 15 December 2026
 
 WILL OS 69af6c6 deployed. Public and signed-out checks passed. Owner acceptance is separate. Calendar is simulated. No live MFA, encrypted store migration or automatic sync.
+
+## V3.2-A · Report draft protection (local)
+
+Choose Save a copy, Discard edits or Keep editing before replacing a modified journal report.

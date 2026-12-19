@@ -1,5 +1,10 @@
 # WILL OS
 
+## V3.2-A · Report draft protection (local)
+
+Use feature/v3.2 from main 69af6c6 with release evidence 6821513. The owner requested all milestones in docs/V32_REVIEW.md sequentially. Keep draft edits in memory and preserve the original date if saving fails. No deployment, live accounts, purchases or real migrations.
+
+
 ## V3.1 release · 15 December 2026
 
 GitHub main and Cloudflare production are verified at 69af6c6. This authorization covered publishing WILL OS only. The current release supersedes earlier pending deployment gates for this revision only. Keep new releases, Windows installs, real Google OAuth, MFA, vault migration, model usage and automatic sync subject to separate approval. Carry these release notes into the next approved development branch.

@@ -1,6 +1,6 @@
 import DayReview from "./DayReview";
 import { linkedIds, interval, completionDate, sourceText } from "./activity";
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { Records, date, tags, type Field } from "../components/Records";
 import { save, useRows, download, type Row } from "../database/store";
 import { day, usePref } from "../app/prefs";
@@ -56,6 +56,71 @@ export default function Journal() {
   const cn = usePref("language", "English") === "中文",
     [anchor, pick] = useState(day()),
     [draft, edit] = useState("");
+
+  const [baseline, remember] = useState("");
+  const editor = useRef<HTMLTextAreaElement>(null),
+    dialog = useRef<HTMLDialogElement>(null);
+  type Next = { text: string; date: string; message?: string };
+  const [pending, request] = useState<Next>();
+  const [failure, fail] = useState("");
+  const dirty = draft !== baseline;
+  const saved = snapshots.some(
+    (r) => r.v.title === draft && r.v.date === anchor,
+  );
+  useEffect(() => {
+    if (!dirty) return;
+    const warn = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = true;
+    };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [dirty]);
+  useEffect(() => {
+    if (pending) dialog.current?.showModal();
+  }, [pending]);
+  function close() {
+    dialog.current?.close();
+    request(undefined);
+    fail("");
+    editor.current?.focus();
+  }
+  function apply(next: Next) {
+    pick(next.date);
+    edit(next.text);
+    remember(next.text);
+    say(next.message ?? "");
+    if (pending) close();
+  }
+  function change(text: string, date = anchor, message = "") {
+    if (saving) return;
+    const next = { text, date, message };
+    if (dirty && !saved) request(next);
+    else apply(next);
+  }
+  async function saveCopy() {
+    if (saving || !draft.trim()) return;
+    wait(true);
+    try {
+      if (!saved)
+        await save("journal", {
+          date: anchor,
+          type: "Saved report",
+          title: draft,
+        });
+      remember(draft);
+      if (pending)
+        apply({ ...pending, message: "Saved a copy for " + anchor + "." });
+      else say("Report saved locally.");
+    } catch {
+      const error =
+        "Could not save. Your edits are still here. Check length and available space.";
+      if (pending) fail(error);
+      else say(error);
+    } finally {
+      wait(false);
+    }
+  }
   const fields: Field[] = [
     date,
     ...parts.map(([k, en, zh]): Field => [
@@ -68,12 +133,46 @@ export default function Journal() {
   ];
   return (
     <>
+      <dialog
+        ref={dialog}
+        aria-labelledby="draft-choice"
+        onCancel={(e) => {
+          e.preventDefault();
+          if (!saving) close();
+        }}
+      >
+        <h2 id="draft-choice">Keep your report edits?</h2>
+        <p>
+          Save a copy for {anchor} before replacing this draft. Existing reports
+          stay unchanged.
+        </p>
+        {failure && <p role="alert">{failure}</p>}
+        <div className="row">
+          <button disabled={saving} onClick={close}>
+            Keep editing
+          </button>
+          <button
+            disabled={saving || !draft.trim()}
+            className="primary"
+            onClick={saveCopy}
+          >
+            Save a copy
+          </button>
+          <button disabled={saving} onClick={() => pending && apply(pending)}>
+            Discard edits
+          </button>
+        </div>
+      </dialog>
       <label>
         Review date
         <input
           type="date"
           value={anchor}
-          onChange={(e) => pick(e.target.value || day())}
+          disabled={saving}
+          onChange={(e) => {
+            if (e.target.value && e.target.value !== anchor)
+              change("", e.target.value);
+          }}
         />
       </label>
       <DayReview key={anchor} date={anchor} />
@@ -89,17 +188,9 @@ export default function Journal() {
               rows={[...sources, ...rows]}
               anchor={anchor}
               cn={cn}
-              apply={(text) => {
-                if (
-                  draft &&
-                  !confirm(
-                    "Replace the current report preview? Saved reports will stay unchanged.",
-                  )
-                )
-                  return;
-                edit(text);
-                say("Weekly review ready in Editable report.");
-              }}
+              apply={(text) =>
+                change(text, anchor, "Weekly review ready in Editable report.")
+              }
             />
             <p>
               Use the review date above. Weeks start Monday. Only the checked
@@ -132,8 +223,7 @@ export default function Journal() {
                   key={t}
                   disabled={!anchor}
                   onClick={() => {
-                    say("");
-                    edit(
+                    change(
                       report(
                         rows.filter((r) => !excluded.includes(r.id)),
                         anchor,
@@ -150,6 +240,8 @@ export default function Journal() {
             <label>
               Editable report
               <textarea
+                ref={editor}
+                readOnly={saving}
                 value={draft}
                 onChange={(e) => {
                   edit(e.target.value);
@@ -167,34 +259,12 @@ export default function Journal() {
               >
                 Copy
               </button>
-              <button disabled={!draft} onClick={() => edit("")}>
+              <button disabled={!draft} onClick={() => change("")}>
                 Clear preview
               </button>
               <button
-                disabled={
-                  !draft.trim() ||
-                  saving ||
-                  snapshots.some(
-                    (r) => r.v.title === draft && r.v.date === anchor,
-                  )
-                }
-                onClick={async () => {
-                  wait(true);
-                  try {
-                    await save("journal", {
-                      date: anchor,
-                      type: "Saved report",
-                      title: draft,
-                    });
-                    say("Report saved locally.");
-                  } catch {
-                    say(
-                      "Could not save. Check the length and free space, then retry.",
-                    );
-                  } finally {
-                    wait(false);
-                  }
-                }}
+                disabled={!draft.trim() || saving || saved}
+                onClick={saveCopy}
               >
                 Save report locally
               </button>
@@ -231,9 +301,7 @@ export default function Journal() {
                   <button
                     key={r.id}
                     onClick={() => {
-                      pick(r.v.date);
-                      edit(r.v.title);
-                      say("");
+                      change(r.v.title, r.v.date);
                     }}
                   >
                     {r.v.date} · {r.v.title.slice(0, 54)}
