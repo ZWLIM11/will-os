@@ -1,3 +1,4 @@
+import { restoreStatus } from "./restoreStatus";
 import { useEffect, useRef, useState } from "react";
 import { useFresh } from "../app/Session";
 import type { Library } from "./Gallery";
@@ -20,6 +21,7 @@ export default function PhotoRecovery({
   const [pass, setPass] = useState(""),
     [ids, choose] = useState<string[]>([]),
     [msg, say] = useState("");
+  const [checked, show] = useState<Awaited<ReturnType<typeof openPhotos>>>();
   const verify = useFresh();
   const active = useRef<AbortController | null>(null);
   useEffect(() => () => active.current?.abort(), []);
@@ -33,15 +35,19 @@ export default function PhotoRecovery({
     say("");
     try {
       if (file) {
+        show(undefined);
         say("Checking the encrypted file…");
         const doc = await openPhotos(file, pass);
         if (controller.signal.aborted) return;
+        show(doc);
+        const status = (p: Photos[number]) =>
+          restoreStatus(library, doc.revision, p.id);
         const missing = doc.photos.filter(
-          (p) =>
-            !library.photos.some((q) => q.id === p.id) &&
-            !library.receipts?.some(([key]) => key === p.id),
+          (p) => status(p) === "Ready to restore",
         );
-        const skipped = doc.photos.length - missing.length;
+        const skipped = doc.photos.filter(
+          (p) => status(p) === "Present",
+        ).length;
         if (missing.length) stage(missing);
         say(
           "Verified " +
@@ -50,7 +56,7 @@ export default function PhotoRecovery({
             doc.revision +
             ". " +
             skipped +
-            " already present or previously recovered. " +
+            " already present. " +
             missing.length +
             " staged for local review. Nothing uploaded.",
         );
@@ -137,9 +143,9 @@ export default function PhotoRecovery({
           Download encrypted photos
         </button>
         <p>
-          Open a file to check it. Missing photos go into local review above.
-          Uploading adds private drafts with new links. Existing photos stay as
-          they are.
+          Open a file to check it. New photos go into local review above. Check
+          earlier restores individually. Uploading adds private drafts with new
+          links. Existing photos stay as they are.
         </p>
         {!empty && <p>Finish your local queue before opening a backup.</p>}
         <label>
@@ -155,6 +161,54 @@ export default function PhotoRecovery({
             }}
           />
         </label>
+        {checked && (
+          <div>
+            <h3>Photo recovery review</h3>
+            {checked.photos.map((p, i) => {
+              const state = restoreStatus(library, checked.revision, p.id);
+              return (
+                <article key={p.id}>
+                  <strong>
+                    Photo {i + 1} · {p.title}
+                  </strong>
+                  <p>{state}</p>
+                  {state === "Needs a catalogue check" && (
+                    <p>
+                      History may be incomplete. Use Check catalogue and compare
+                      the hosted photos before staging another copy.
+                    </p>
+                  )}
+                  {state !== "Present" && (
+                    <button
+                      disabled={!empty || !library.receipts}
+                      onClick={() => {
+                        if (
+                          state === "Needs a catalogue check" &&
+                          !confirm(
+                            "Have you checked the current gallery for a matching photo? Another copy could be a duplicate.",
+                          )
+                        )
+                          return;
+                        stage([p]);
+                        say("1 staged for local review. Nothing uploaded.");
+                      }}
+                    >
+                      Stage new private copy · {i + 1}
+                    </button>
+                  )}
+                </article>
+              );
+            })}
+            <button
+              onClick={() => {
+                show(undefined);
+                say("");
+              }}
+            >
+              Close photo review
+            </button>
+          </div>
+        )}
       </fieldset>
       <p role="status">{msg}</p>
     </details>

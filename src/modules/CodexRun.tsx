@@ -48,6 +48,75 @@ type Job = {
 const address = "http://codex.localhost:4178/login";
 const active = (job: Job | null) =>
   !!job && ["Checking", "Running", "Stopping"].includes(job.status);
+export function handheld() {
+  return (
+    /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)
+  );
+}
+export function PhonePlan({ tasks }: { tasks: Row[] }) {
+  const [draft, write] = useState(""),
+    [message, say] = useState("");
+  return (
+    <section>
+      <h2>Run on your paired Windows PC</h2>
+      <p>
+        Plan projects and edit prompts here. This draft stays in this tab. Use
+        Tasks for local storage. Nothing runs or transfers automatically.
+      </p>
+      {tasks.length > 0 && (
+        <label>
+          Start from a task
+          <select
+            value=""
+            onChange={(e) => {
+              const row = tasks.find((r) => r.id === e.target.value);
+              if (
+                row &&
+                (!draft || confirm("Replace this draft with the task request?"))
+              )
+                write(row.v.request || row.v.title);
+            }}
+          >
+            <option value="" disabled>
+              Choose a task
+            </option>
+            {tasks.map((t) => (
+              <option value={t.id} key={t.id}>
+                {t.v.title}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      <label>
+        Coding prompt
+        <textarea
+          rows={7}
+          value={draft}
+          onChange={(e) => {
+            write(e.target.value);
+            say("");
+          }}
+        />
+      </label>
+      <button
+        disabled={!draft.trim()}
+        onClick={async () => {
+          try {
+            await navigator.clipboard.writeText(draft);
+            say("Copied. Review it on your PC before approving a turn.");
+          } catch {
+            say("Select the text to copy it manually.");
+          }
+        }}
+      >
+        Copy prompt
+      </button>
+      <p role="status">{message}</p>
+    </section>
+  );
+}
 export function Setup() {
   return (
     <section>
@@ -102,7 +171,7 @@ function errorText(e: unknown, desktop: boolean) {
   if (desktop) {
     if (["403", "401", "owner"].includes(code))
       return "Connection expired. Refresh status or sign in to WILL OS again.";
-    return "Check the WILL OS Codex tray icon and your browser’s local network permission, then refresh status. Check any pending turn before retrying.";
+    return "Windows companion unavailable. Check the WILL OS Codex tray icon and your browser’s local network permission, then refresh status. Check any pending turn before retrying.";
   }
   if (code === "401" || code === "428")
     return "Pair again with the code from the local terminal.";
@@ -129,6 +198,7 @@ export default function CodexRun({
     [error, warn] = useState(""),
     [copied, copy] = useState(false);
   const sequence = useRef(0);
+  const [uncertain, check] = useState("");
   const branch = project.branch || "";
   const running = active(job);
   const same = !job || (job.project === project.title && job.branch === branch);
@@ -150,8 +220,22 @@ export default function CodexRun({
   async function refresh() {
     const current = ++sequence.current;
     try {
-      const fresh = await send({ action: "status" });
+      const fresh: Job | null = await send({ action: "status" });
       if (current !== sequence.current) return;
+      if (uncertain) {
+        if (
+          fresh?.id === uncertain ||
+          fresh?.history?.some((t) => t.id === uncertain)
+        ) {
+          write("");
+          attach([]);
+          report("Turn found. Review the result below.");
+        } else
+          report(
+            "The last request was not found. Review the current conversation before deciding whether to run again.",
+          );
+        check("");
+      }
       setJob(fresh);
       setReady(true);
       warn("");
@@ -218,7 +302,28 @@ export default function CodexRun({
       }
     } catch (e) {
       if (current !== sequence.current) return;
-      warn(errorText(e, desktop));
+      if (
+        action === "start" &&
+        payload.id &&
+        (!(e instanceof Error) ||
+          ![
+            "400",
+            "401",
+            "403",
+            "409",
+            "413",
+            "422",
+            "428",
+            "permission",
+            "owner",
+          ].includes(e.message))
+      ) {
+        check(payload.id);
+        rememberPreview("");
+        warn(
+          "Turn outcome unknown. Check last turn before approving another request. Nothing will be resent automatically.",
+        );
+      } else warn(errorText(e, desktop));
       if (!(e instanceof Error) || !["400", "422", "413"].includes(e.message))
         setReady(false);
       preview(false);
@@ -307,7 +412,9 @@ export default function CodexRun({
         <div className="row">
           <button disabled={waiting || review} onClick={() => void refresh()}>
             <RefreshCw />
-            Refresh status
+            {uncertain || job?.status === "Unconfirmed"
+              ? "Check last turn"
+              : "Refresh status"}
           </button>
           {job && !running && (
             <button
@@ -400,6 +507,15 @@ export default function CodexRun({
       </div>
       <div className="code-main">
         {error && <p role="alert">{error}</p>}
+        {ready && job?.note.startsWith("Sign in") && (
+          <p role="status">Sign in to Codex with ChatGPT on the paired PC.</p>
+        )}
+        {ready && job?.status === "Limit reached" && (
+          <p role="status">
+            Your Codex allowance has reached its limit. Check usage before
+            another turn.
+          </p>
+        )}
         <details className="connection-check">
           <summary>Connection and usage</summary>
           <p>
@@ -698,7 +814,7 @@ export default function CodexRun({
               </small>
               <button
                 className="primary"
-                disabled={!prompt.trim() || waiting || running}
+                disabled={!prompt.trim() || waiting || running || !!uncertain}
                 onClick={inspect}
               >
                 Review request

@@ -46,3 +46,7 @@ Unified backup scheduling, cross-tab updates and exact encrypted file checks. Se
 ## V3.2-C · Reviewed transfers (local)
 
 Added empty-browser guidance, masked field differences and optional 90-day deletion tracking with separate restore consent.
+
+## V3.2-D · Gallery recovery and Codex devices (local)
+
+Photo recovery resolves receipts against the current catalogue, flags missing copies and requests manual checks for history gaps. Phone planning stays local. Check last turn reads status without resending.

@@ -20,6 +20,7 @@ type Item = {
   selected: boolean;
   unknown?: number;
   recovered?: string;
+  restoreSource?: string;
 };
 
 function Thumb({ image }: { image: Blob }) {
@@ -172,17 +173,38 @@ export default function PhotoBatch({
       preview(undefined);
       set((list) =>
         list
-          .filter((i) => !state.receipts?.some(([key]) => key === i.key))
+          .filter(
+            (i) =>
+              !state.receipts?.some(
+                ([key, target]) =>
+                  key === i.key && state.photos.some((p) => p.id === target),
+              ),
+          )
           .map((i) =>
-            i.unknown !== undefined &&
-            state.receipts &&
-            state.revision - i.unknown < 200
+            state.receipts?.some(([op]) => op === i.key)
               ? {
                   ...i,
-                  unknown: undefined,
-                  error: "Not saved. Review before retrying.",
+                  unknown: state.revision,
+                  selected: false,
+                  error:
+                    "Saved draft was removed. Remove this item and review a new private copy.",
                 }
-              : i,
+              : i.unknown !== undefined &&
+                  state.receipts &&
+                  state.revision >= i.unknown &&
+                  state.revision - i.unknown < 200
+                ? {
+                    ...i,
+                    unknown: undefined,
+                    error: "Not saved. Review before retrying.",
+                  }
+                : i.unknown !== undefined
+                  ? {
+                      ...i,
+                      error:
+                        "Receipt history unavailable. Compare the hosted list before preparing a new copy.",
+                    }
+                  : i,
           ),
       );
       say(
@@ -219,6 +241,7 @@ export default function PhotoBatch({
         body.set("revision", String(state.revision));
         body.set("action", "draft");
         body.set("operation", item.key);
+        if (item.restoreSource) body.set("restoreSource", item.restoreSource);
         body.set("id", "");
         for (const field of ["title", "alt", "category", "caption"] as const)
           body.set(field, item[field].trim());
@@ -588,7 +611,8 @@ export default function PhotoBatch({
                   type: "image/jpeg",
                 }),
                 selected: false,
-                key: p.id,
+                key: crypto.randomUUID().replaceAll("-", ""),
+                restoreSource: p.id,
                 recovered:
                   "Previously " +
                   (p.published ? "public" : "private") +

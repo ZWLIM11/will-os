@@ -15,7 +15,7 @@ import {
 import { day, usePref, set } from "../app/prefs";
 import { Toggle } from "../components/UI";
 import { useCodexLocal, useCodexDesktop } from "../app/Session";
-import CodexRun, { Setup } from "./CodexRun";
+import CodexRun, { Setup, handheld, PhonePlan } from "./CodexRun";
 import {
   sources,
   statuses,
@@ -582,7 +582,9 @@ export default function Codex() {
         ) : !active ? (
           <p>Archived project. Restore it under Projects to work here.</p>
         ) : page === "Run Codex" ? (
-          local || desktop ? (
+          handheld() ? (
+            <PhonePlan tasks={tasks} />
+          ) : local || desktop ? (
             <CodexRun project={project} tasks={tasks} />
           ) : (
             <Setup />

@@ -65,3 +65,9 @@ The PC adapter advertises protocol 1 on the existing endpoint. Older replies wit
 Review shows the actual JSON text of this turn and its UTF-8 length. Prior context remains in the provider thread on follow-up. The source limit applies to file bytes. Recheck excerpts and branch before each approval. Draft checkpoint provides a prompt only. Attach safe excerpts yourself. Preview does not authorize running, applying changes or exporting. Treat incomplete output as partial and check status before considering any new submission. Confirmed transcript downloads are plaintext. Keep them out of the repository.
 
 The tests use simulated accounts, permissions and responses. Live acceptance and Windows package changes require separate permission. See [acceptance instructions](V3_ACCEPTANCE.md).
+
+## V3.2 device guidance
+
+On recognized handheld devices, Run Codex opens a tab-only prompt editor. Use Tasks to save on that device. Copying is manual and the phone editor does not request a companion grant. Device detection is a convenience. It does not enforce access. Desktop mode on a phone can be misidentified.
+
+If an approved submission loses its reply, use Check last turn. It only requests status. A matching request ID confirms receipt. An absent ID cannot prove a request never ran. Review the conversation before deciding to approve a new turn. No background resubmission or API fallback. A blocked browser permission, unavailable Windows companion, ChatGPT sign-in request and reported usage limit have different guidance.

@@ -338,4 +338,31 @@ export async function checkGallery(
   expect((await guest.get(feed + "/" + recovered.id)).status()).toBe(404);
   await open(backup);
   await expect(page.getByText(/1 already present/)).toBeVisible();
+
+  page.once("dialog", (d) => d.accept());
+  await page
+    .getByRole("article", { name: "Batch 1", exact: true })
+    .getByRole("button", { name: "Delete" })
+    .click();
+  await expect(page.getByText("Photo removed from the gallery.")).toBeVisible();
+  const before = await (await owner.get(api)).json();
+  await open(backup);
+  await expect(
+    page.getByText("Previously restored, now missing"),
+  ).toBeVisible();
+  await expect(page.getByLabel("Include draft 1")).toHaveCount(0);
+  await page.getByText(/Stage new private copy/).click();
+  await expect(page.getByLabel("Include draft 1")).not.toBeChecked();
+  expect(await (await owner.get(api)).json()).toEqual(before);
+  await page.getByLabel("Include draft 1").check();
+  await confirm("Upload private drafts");
+  await expect(page.getByText(/1 private draft saved/)).toBeVisible();
+  const after = await (await owner.get(api)).json();
+  expect(after.photos).toHaveLength(2);
+  expect(after.photos[1].published).toBe(false);
+  expect(after.receipts.at(-1)[0]).not.toEqual(before.receipts.at(-1)[0]);
+  expect(after.receipts.at(-1)[2]).toEqual(before.receipts.at(-1)[2]);
+  await open(backup);
+  await expect(page.getByText(/1 already present/)).toBeVisible();
+  expect(await publicPhotos()).toEqual(published.slice(0, 1));
 }

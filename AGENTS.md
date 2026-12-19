@@ -1,5 +1,10 @@
 # WILL OS
 
+## V3.2-D · Gallery recovery and Codex devices (local)
+
+Owner receipts accept both [operation, target] and [operation, target, source]. Preserve stable retry IDs, private staging and separate publishing. Keep phone planning offline and check uncertain turns without resending.
+
+
 ## V3.2-C · Reviewed transfers (local)
 
 Deletion tracking is experimental and opt-in. Keep it local, capped, separate from backups and disabled on erase. See docs/RECOVERY.md.

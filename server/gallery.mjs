@@ -86,6 +86,7 @@ export class PhotoLibrary extends DurableObject {
     thumb,
     fresh,
     operation,
+    restoreSource,
     selection,
   }) {
     return this.ctx.storage.transactionSync(() => {
@@ -111,6 +112,18 @@ export class PhotoLibrary extends DurableObject {
       }
       if (operation && state.receipts.some(([op]) => op === operation))
         return { error: 409 };
+      if (restoreSource) {
+        const exists = (target) =>
+          state.photos.some((photo) => photo.id === target);
+        if (
+          exists(restoreSource) ||
+          state.receipts.some(
+            ([op, target, source]) =>
+              (source ?? op) === restoreSource && exists(target),
+          )
+        )
+          return { error: 409 };
+      }
       const index = state.photos.findIndex((p) => p.id === id);
       const current = state.photos[index];
       if (id && !current) return { error: 404 };
@@ -158,7 +171,9 @@ export class PhotoLibrary extends DurableObject {
           if (operation)
             this.ctx.storage.kv.put("draftReceipts", [
               ...state.receipts.slice(-199),
-              [operation, key],
+              restoreSource
+                ? [operation, key, restoreSource]
+                : [operation, key],
             ]);
           this.sql.exec(
             "INSERT INTO photos VALUES (?,(SELECT COALESCE(MAX(position),-1)+1 FROM photos),?,?,?,?)",
@@ -266,6 +281,14 @@ export async function gallery(request, env, account, token) {
       id)
   )
     return blocked(400);
+  const restoreSource = form.get("restoreSource");
+  if (
+    restoreSource !== null &&
+    (!operation ||
+      typeof restoreSource !== "string" ||
+      !idPattern.test(restoreSource))
+  )
+    return blocked(400);
   const selection = form.getAll("selection");
   if (selection.length && action !== "publishSet") return blocked(400);
   const edit = ["draft", "publish"].includes(action);
@@ -298,6 +321,7 @@ export async function gallery(request, env, account, token) {
     thumb,
     fresh: auth.fresh,
     operation,
+    restoreSource,
     selection,
   });
   return result.error ? blocked(result.error) : secure(Response.json(result));

@@ -12,7 +12,7 @@ const api = "/api/gallery/owner";
 const empty = { title: "", alt: "", category: "Nature", caption: "" };
 type Photo = typeof empty & { id: string; published: boolean };
 export type Library = {
-  receipts?: [string, string][];
+  receipts?: [string, string, string?][];
   revision: number;
   photos: Photo[];
   limit: number;

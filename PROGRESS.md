@@ -1,5 +1,10 @@
 # WILL OS · V3 continuity (legacy checklist 33/39)
 
+## V3.2-D · Gallery recovery and Codex devices (local)
+
+Passed lint, types, 46 unit tests, security, all builds, two Worker dry runs, 3 connected and 3 Codex Chrome tests. Corrected dropped-response simulation to use browser resolution of codex.localhost. npm audit found zero vulnerabilities. No live provider or uploads. Roll back the UI independently, retain receipt support. Next run E in synthetic profiles and record physical-device limits.
+
+
 ## V3.2-C · Reviewed transfers (local)
 
 Passed 17 Chrome tests and, after erase cleanup, lint, types, 45 unit tests, security, all builds, both dry runs and 5 recovery browser tests. History is best effort across concurrent writes or a crash. No schema migration. Disable in Settings to clear markers. Next implement D gallery receipts and Codex diagnostics.

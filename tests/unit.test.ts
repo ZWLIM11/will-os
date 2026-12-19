@@ -636,3 +636,44 @@ it("expires deletion markers at 90 days and only restores selected IDs", () => {
     planRecovery([row], image, ["note"], [id], false, [id]).writes,
   ).toEqual([]);
 });
+
+import { restoreStatus } from "../src/modules/restoreStatus";
+it("recovery resolves old and new gallery receipts and treats revision gaps conservatively", () => {
+  const photos = [
+    {
+      id: "live",
+      published: false,
+      category: "City",
+      title: "example",
+      alt: "text",
+      caption: "",
+    },
+  ];
+  const state = { photos, revision: 205 };
+  expect(
+    restoreStatus({ ...state, receipts: [["old", "live"]] }, 1, "old"),
+  ).toBe("Present");
+  expect(
+    restoreStatus({ ...state, receipts: [["old", "gone"]] }, 1, "old"),
+  ).toBe("Previously restored, now missing");
+  expect(
+    restoreStatus(
+      {
+        ...state,
+        receipts: [
+          ["old", "gone"],
+          ["new", "live", "old"],
+        ],
+      },
+      1,
+      "old",
+    ),
+  ).toBe("Present");
+  for (const revision of [5, 206])
+    expect(restoreStatus({ ...state, receipts: [] }, revision, "old")).toBe(
+      "Needs a catalogue check",
+    );
+  expect(restoreStatus({ ...state, receipts: [] }, 6, "old")).toBe(
+    "Ready to restore",
+  );
+});

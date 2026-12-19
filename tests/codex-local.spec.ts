@@ -123,8 +123,25 @@ test("paired local execution with an offline adapter, review, follow-up, interru
     await expect(page.getByText("Ready for review")).toBeVisible();
     await page.getByLabel("Coding prompt").fill("Disconnect test");
     await page.getByText("Review request").click();
+    await page.evaluate(() => {
+      const send = window.fetch.bind(window);
+      window.fetch = async (url, init) => {
+        const reply = await send(url, init);
+        if (
+          String(url) === "/api/codex" &&
+          typeof init?.body === "string" &&
+          JSON.parse(init.body).action === "start"
+        ) {
+          window.fetch = send;
+          throw new TypeError("Simulated lost reply");
+        }
+        return reply;
+      };
+    });
     await approve.click();
+    await page.getByText("Check last turn", { exact: true }).click();
     await expect(page.getByText("Stop turn")).toBeVisible();
+    expect(starts).toBe(3);
     page.once("dialog", (d) => d.accept());
     await page.getByRole("button", { name: "Sign out", exact: true }).click();
     await expect(page).toHaveURL(origin + "/login");
@@ -151,4 +168,33 @@ test("the demo offers a local handoff without calling a runtime", async ({
   ).toHaveAttribute("href", "http://codex.localhost:4178/login");
   await expect(page.getByLabel("Coding prompt")).toHaveCount(0);
   expect(activity).toEqual([]);
+});
+
+test("phone planning avoids companion traffic and permits prompt editing", async ({
+  browser,
+}) => {
+  const phone = await browser.newPage({
+    userAgent: "Synthetic Mobile",
+    hasTouch: true,
+    viewport: { width: 375, height: 720 },
+  });
+  try {
+    const calls: string[] = [];
+    phone.on("request", (r) => {
+      if (/auth\/pc|api\/codex|localhost:41|v1\/codex/.test(r.url()))
+        calls.push(r.url());
+    });
+    await phone.goto("http://127.0.0.1:4273/app/lab/codex");
+    await phone.getByRole("button", { name: "Run Codex" }).click();
+    await expect(
+      phone.getByRole("heading", { name: "Run on your paired Windows PC" }),
+    ).toBeVisible();
+    await phone.getByLabel("Coding prompt").fill("Phone draft");
+    await expect(
+      phone.getByRole("button", { name: "Copy prompt" }),
+    ).toBeEnabled();
+    expect(calls).toEqual([]);
+  } finally {
+    await phone.close();
+  }
 });
