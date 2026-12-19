@@ -1,5 +1,9 @@
 # WILL OS releases
 
+## V3.2 release · 19 December 2026 UTC
+
+Released V3.2 at 8ec1910 through the existing main branch Cloudflare integration. Verified the deployed commit and signed-out routes. The offline rehearsal remains outside production.
+
 ## V3.2-E · Recovery rehearsal and release decision (local)
 
 Added a standalone offline rehearsal for 1,001 synthetic records, a 2 MiB attachment, preferences and a draft. Tested recovery, interrupted rotation and phone-size keyboard navigation. Physical acceptance remains open. No new live vault or sync.

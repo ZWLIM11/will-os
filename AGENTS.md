@@ -1,5 +1,9 @@
 # WILL OS
 
+## V3.2 release · 19 December 2026 UTC
+
+V3.2 shipped from GitHub main at 8ec1910. Release approval covered the existing WILL OS Worker only. Keep new deployments, real account enrollment, migration, live calendar access and automatic sync separate. Bring this local release record forward when starting the next feature.
+
 ## V3.2-E · Recovery rehearsal and release decision (local)
 
 Local V3.2 milestones A through D are complete. E is limited to disposable profiles until real device acceptance. Follow docs/V32_READINESS.md. The standalone rehearsal must stay outside app builds. Generate it with npm run rehearsal:v32. Real enrollment, destructive changes, sync, Google access, payment and release each need separate authority.

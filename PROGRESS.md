@@ -1,5 +1,9 @@
 # WILL OS · V3 continuity (legacy checklist 33/39)
 
+## V3.2 release · 19 December 2026 UTC
+
+The owner approved this release. GitHub main advanced from 69af6c6 to 8ec19107b4227bd43d2696ce431c2db9d45dca0f. Workers Builds reported success for that commit. Cloudflare served version 163691ed-6272-48f5-8c1d-c6da9521935c at 100% of traffic. Signed-out smoke checks passed on 19 December 2026 UTC. The script-free homepage and password login returned 200, /app redirected to /login with 303, and /api/session and /api/gallery/owner returned 401. No production sign-in, uploads or data migration performed. Me-Myself unchanged. Next run the offline physical-device checklist in docs/V32_READINESS.md. Actual phone validation, fallback and native accessibility remain open.
+
 ## V3.2-E · Recovery rehearsal and release decision (local)
 
 Feature branch feature/v3.2. A 81ab4a2, B a6e59b1, C 522d4ee, D 8748cd6. E adds device-loss guidance, improved small-screen dialog handling, large-text keyboard and accessibility checks, a test-only offline device check and the readiness decision in docs/V32_READINESS.md. Existing production and Me-Myself untouched.
