@@ -1,6 +1,8 @@
+import { Comparison } from "./Comparison";
+import { history, key, remember } from "../database/deletion";
 import { inspected } from "./backupStatus";
 import { useLocation } from "react-router-dom";
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { useFresh } from "../app/Session";
 import { set, usePref } from "../app/prefs";
 import { unseal, seal, type BackupImage } from "../database/crypto";
@@ -14,9 +16,13 @@ import {
   type Row,
 } from "../database/store";
 
-type Review = { image: BackupImage; local: Row[] };
+type Review = { image: BackupImage; local: Row[]; log: string };
 export function Transfer({ rows }: { rows: Row[] }) {
   const verify = useFresh();
+  const log = usePref(key);
+  useEffect(() => {
+    remember([]);
+  }, []);
   const target = useLocation().hash;
   const masked = usePref("privacy", "true") === "true";
   const [review, open] = useState<Review>(),
@@ -28,12 +34,28 @@ export function Transfer({ rows }: { rows: Row[] }) {
     [full, replace] = useState(false);
   const [checkpoint, stage] = useState<"start" | "saved" | "verified">("start"),
     [confirmText, type] = useState("");
+  const past = useMemo(
+    () =>
+      new Map(
+        history(review?.log || "").map((r) => [
+          r.id,
+          new Date(r.at).toISOString(),
+        ]),
+      ),
+    [review],
+  );
+  const originals = useMemo(
+    () => new Map(review?.local.map((r) => [r.id, r])),
+    [review],
+  );
   const plan = useMemo(
     () =>
       review
-        ? planRecovery(review.local, review.image, selected, take, full)
+        ? planRecovery(review.local, review.image, selected, take, full, [
+            ...past.keys(),
+          ])
         : null,
-    [review, selected, take, full],
+    [review, selected, take, full, past],
   );
   function reset() {
     open(undefined);
@@ -69,7 +91,8 @@ export function Transfer({ rows }: { rows: Row[] }) {
         );
         planRecovery(rows, image, included, []);
         reset();
-        open({ image, local: rows });
+        history(log);
+        open({ image, local: rows, log });
         select(included);
         try {
           const detail = await inspected(file, image, rows);
@@ -129,7 +152,13 @@ export function Transfer({ rows }: { rows: Row[] }) {
     try {
       if (!(await verify(full ? "Replace all records" : "Merge records")))
         return;
-      await applyRecovery(review.local, plan.result, plan.writes, full);
+      await applyRecovery(
+        review.local,
+        plan.result,
+        plan.writes,
+        full,
+        review.log,
+      );
       reset();
       report(
         (full ? "Replacement verified" : "Merged successfully") +
@@ -193,9 +222,32 @@ export function Transfer({ rows }: { rows: Row[] }) {
     <details id="transfer" open={target === "#transfer" || undefined}>
       <summary>Merge from another device or verify a backup</summary>
       <p>
-        Open a trusted .will file here. Merge keeps unrelated records.
-        Previously deleted items can return.
+        Open a trusted .will file here. Merge keeps unrelated records. Items
+        deleted before tracking began or outside its limits can return.
       </p>
+      {!review && (
+        <>
+          <label className="row">
+            <input
+              type="checkbox"
+              checked={!!log}
+              onChange={(e) => {
+                if (e.target.checked) set(key, "[]");
+                else if (
+                  confirm("Turn off tracking and clear local deletion history?")
+                )
+                  set(key, "");
+              }}
+            />
+            Remember deletions on this device (experimental)
+          </label>
+          <p>
+            Keeps up to 500 record IDs, categories and deletion dates for 90
+            days. Excludes full replacements and automatic revision cleanup.
+            Stored locally outside backups. Turning it off clears the history.
+          </p>
+        </>
+      )}
       <fieldset disabled={busy} style={{ minWidth: 0, border: 0, padding: 0 }}>
         {!review || !plan ? (
           fileField()
@@ -279,25 +331,52 @@ export function Transfer({ rows }: { rows: Row[] }) {
                 </article>
               ))}
             </div>
-            {!full &&
-              plan.conflicts.map((r) => (
-                <label key={r.id} className="row">
-                  <input
-                    type="checkbox"
-                    checked={take.includes(r.id)}
-                    onChange={(e) =>
-                      allow(
-                        e.target.checked
-                          ? [...take, r.id]
-                          : take.filter((id) => id !== r.id),
-                      )
-                    }
-                  />
-                  Use incoming {r.kind} ·{" "}
+            {plan.revivals.map((r) => (
+              <label className="row" key={r.id}>
+                <input
+                  type="checkbox"
+                  checked={take.includes(r.id)}
+                  onChange={(e) =>
+                    allow(
+                      e.target.checked
+                        ? [...take, r.id]
+                        : take.filter((id) => id !== r.id),
+                    )
+                  }
+                />
+                Restore previously deleted {r.kind} ·{" "}
+                {masked ? r.id.slice(0, 8) : r.v.title} · {past.get(r.id)}
+              </label>
+            ))}
+            {plan.conflicts.map((r) => (
+              <article key={r.id}>
+                <label className="row">
+                  {!full && (
+                    <>
+                      <input
+                        type="checkbox"
+                        checked={take.includes(r.id)}
+                        onChange={(e) =>
+                          allow(
+                            e.target.checked
+                              ? [...take, r.id]
+                              : take.filter((id) => id !== r.id),
+                          )
+                        }
+                      />
+                    </>
+                  )}{" "}
+                  {full ? "Replacing with" : "Use incoming"} {r.kind} ·{" "}
                   {masked ? r.id.slice(0, 8) : r.v.title} · {r.updated} over
-                  local {review.local.find((x) => x.id === r.id)?.updated}
+                  local {originals.get(r.id)?.updated}
                 </label>
-              ))}
+                <Comparison
+                  key={String(masked)}
+                  local={originals.get(r.id)!}
+                  incoming={r}
+                />
+              </article>
+            ))}
             {plan.warnings.map((text) => (
               <p key={text} role="status">
                 {text}

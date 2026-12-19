@@ -1,3 +1,4 @@
+import { useRecordCount } from "./database/store";
 import { useClock, useBackupStatus } from "./modules/backupStatus";
 import { CalendarSession } from "./modules/Calendar";
 import { canonical, identityPath } from "../design/v1.mjs";
@@ -80,26 +81,42 @@ function Overview() {
   const theme = canonical(usePref("theme", "Dark"));
   const { ids, hidden } = useLayout();
   const backup = useBackupStatus(useClock());
+  const empty = useRecordCount() === 0 && backup.state === "empty";
   const focus = usePref("focus") === "true";
   return (
     <>
       <Daily />
-      {backup.enabled && !backup.hidden && (
-        <section aria-label="Browser backup">
-          <small>Stored in this browser</small>
-          <p>{backup.title}</p>
-          <Link
-            to={
-              backup.state === "pending"
-                ? "/app/settings#transfer"
-                : "/app/settings#recovery"
-            }
-          >
-            {backup.state === "pending"
-              ? "Verify downloaded file"
-              : "Back up this browser"}
-          </Link>
+      {empty ? (
+        <section aria-label="Getting started">
+          <h2>This browser has no local records</h2>
+          <p>
+            Signing in opens your hosted gallery. Tasks, notes and finances stay
+            on each device.
+          </p>
+          <div className="row">
+            <button onClick={() => capture("Task")}>Start here</button>
+            <Link to="/app/settings#transfer">Import an encrypted backup</Link>
+          </div>
         </section>
+      ) : (
+        backup.enabled &&
+        !backup.hidden && (
+          <section aria-label="Browser backup">
+            <small>Stored in this browser</small>
+            <p>{backup.title}</p>
+            <Link
+              to={
+                backup.state === "pending"
+                  ? "/app/settings#transfer"
+                  : "/app/settings#recovery"
+              }
+            >
+              {backup.state === "pending"
+                ? "Verify downloaded file"
+                : "Back up this browser"}
+            </Link>
+          </section>
+        )
       )}
       <Shortcuts hidden={hidden} />
       {!focus && (

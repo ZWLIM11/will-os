@@ -1,5 +1,10 @@
 # WILL OS
 
+## V3.2-C · Reviewed transfers (local)
+
+Deletion tracking is experimental and opt-in. Keep it local, capped, separate from backups and disabled on erase. See docs/RECOVERY.md.
+
+
 ## V3.2-B · Matched backup evidence (local)
 
 Use backupStatus.ts for every reminder. Keep optional preferences compatible and verification separate from test restores.

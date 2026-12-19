@@ -1,3 +1,5 @@
+import { remember, key } from "./deletion";
+import { pref } from "../app/prefs";
 import Dexie, { type Table } from "dexie";
 import { useLiveQuery } from "dexie-react-hooks";
 import { z } from "zod";
@@ -68,6 +70,9 @@ export const snapshot = z
   .refine((p) => new Set(p.rows.map((r) => r.id)).size === p.rows.length);
 const db = new Dexie("will-local-demo") as Dexie & { rows: Table<Row, string> };
 db.version(1).stores({ rows: "id,kind,updated" });
+export function useRecordCount() {
+  return useLiveQuery(() => db.rows.count(), []);
+}
 export function useRows(kind?: Kind | Kind[]) {
   return useLiveQuery(
     async () => {
@@ -134,6 +139,7 @@ export async function undoCreate(record: Pick<Row, "id" | "updated">) {
     if (!current || current.updated !== record.updated)
       throw Error("Record changed");
     await db.rows.delete(record.id);
+    Dexie.currentTransaction!.on("complete", () => remember([current]));
   });
 }
 export async function remove(r: Row) {
@@ -148,12 +154,17 @@ export async function remove(r: Row) {
         alert("Archive the project or remove its linked records first.");
         return;
       }
-      if (r.kind === "note")
-        await db.rows
+      const deleted = [r];
+      if (r.kind === "note") {
+        const revisions = await db.rows
           .where({ kind: "revision" })
           .filter((x) => x.v.source === r.id)
-          .delete();
+          .toArray();
+        deleted.push(...revisions);
+        await db.rows.bulkDelete(revisions.map((row) => row.id));
+      }
       await db.rows.delete(r.id);
+      Dexie.currentTransaction!.on("complete", () => remember(deleted));
     });
 }
 export function sameValues(a: Values, b: Values) {
@@ -183,10 +194,13 @@ export async function applyRecovery(
   result: Row[],
   writes: Row[],
   replaceAll: boolean,
+  historySnapshot?: string,
 ) {
   await db.transaction("rw", db.rows, async () => {
     if (!sameRows(expected, await db.rows.toArray()))
       throw Error("Concurrent change");
+    if (historySnapshot !== undefined && pref(key) !== historySnapshot)
+      throw Error("History changed");
     if (replaceAll) await db.rows.clear();
     await db.rows.bulkPut(writes);
     if (!sameRows(result, await db.rows.toArray()))
@@ -355,7 +369,11 @@ export async function undoCompletion(change: {
       (r): r is Row => !!r,
     );
     if (!sameRows(expected, latest)) throw Error("Task or successor changed");
-    if (change.next) await db.rows.delete(change.next.id);
+    const next = change.next;
+    if (next) {
+      await db.rows.delete(next.id);
+      Dexie.currentTransaction!.on("complete", () => remember([next]));
+    }
     await save("agenda", change.before.v, change.before.id);
   });
 }

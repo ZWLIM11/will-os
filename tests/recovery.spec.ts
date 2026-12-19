@@ -184,3 +184,67 @@ test("complete recovery replaces only after matching checkpoint and explicit con
   await expect(page.getByText("Merged successfully")).toBeVisible();
   expect(await records(page)).toEqual(expect.arrayContaining([finance, note]));
 });
+
+test("empty device, private comparison and repeated import after local deletion", async ({
+  page,
+}) => {
+  test.setTimeout(60000);
+  page.on("dialog", (d) => d.accept());
+  await page.setViewportSize({ width: 390, height: 740 });
+  await page.goto("/app");
+  await page.getByText("Start here", { exact: true }).click();
+  await expect(page.getByRole("dialog").getByLabel("Title")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.getByText("Import an encrypted backup").click();
+  await page.getByLabel("Remember deletions").check();
+  const local = {
+    ...note,
+    v: { ...note.v, body: "private laptop paragraph", title: "Local version" },
+  };
+  await records(page, [local, finance]);
+  await page.reload();
+  await expect(page.getByText("note (1)", { exact: true })).toBeVisible();
+  await open(page, [note], true);
+  await expect(
+    page.getByText("Changed fields", { exact: false }),
+  ).toBeVisible();
+  await expect(page.getByText(local.v.body)).toHaveCount(0);
+  await page.getByText("Reveal changed values").click();
+  await expect(page.getByText(local.v.body)).toBeVisible();
+  await expect(page.getByText(note.v.body)).toBeVisible();
+  await expect(page.getByLabel("Use incoming note")).not.toBeChecked();
+  await page.getByText("Discard transfer").click();
+  await page.goto("/app/vault");
+  await page.getByText("Delete", { exact: true }).click();
+  await expect.poll(() => records(page)).toEqual([finance]);
+  const history = await page.evaluate(() =>
+    localStorage.getItem("will.deletionHistory"),
+  );
+  expect(history).toContain(note.id);
+  expect(history).not.toContain(local.v.title);
+  await page.goto("/app/settings#transfer");
+  await page.getByText("finance (1)", { exact: true }).waitFor();
+  for (let i = 0; i < 2; i++) {
+    await open(page, [note], true);
+    await expect(
+      page.getByLabel("Restore previously deleted note"),
+    ).not.toBeChecked();
+    await expect(page.getByText("Confirm merge")).toBeDisabled();
+    if (!i) {
+      await page.getByLabel("Replace the entire").check();
+      await expect(page.getByText(/Approve each previously/)).toBeVisible();
+      await page.getByText("Discard transfer").click();
+    }
+  }
+  await page.getByLabel("Restore previously deleted note").check();
+  await page.getByText("Confirm merge").click();
+  await page.getByText("Merged successfully").waitFor();
+  await open(page, [note], true);
+  await expect(page.getByText("Confirm merge")).toBeDisabled();
+  expect(await records(page)).toEqual(expect.arrayContaining([finance, note]));
+  await page.getByText("Discard transfer").click();
+  await page.getByLabel("Remember deletions").uncheck();
+  expect(
+    await page.evaluate(() => localStorage.getItem("will.deletionHistory")),
+  ).toBe("");
+});

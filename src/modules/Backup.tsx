@@ -1,3 +1,4 @@
+import { key } from "../database/deletion";
 import {
   describe,
   generated,
@@ -182,12 +183,19 @@ export function Backup() {
             if (
               (await verify("Erase local records")) &&
               confirm(
-                "Permanently delete all records on this origin? Settings remain.",
+                "Permanently delete all records and deletion history on this origin? Settings remain.",
               )
             ) {
               try {
                 await applyRecovery(rows, [], [], true);
-                report("Records cleared");
+                try {
+                  set(key, "");
+                  report("Records cleared");
+                } catch {
+                  report(
+                    "Records cleared. Clear deletion history manually in Settings.",
+                  );
+                }
               } catch {
                 report("Records changed. Review them before clearing.");
               }

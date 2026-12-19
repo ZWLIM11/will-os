@@ -613,3 +613,26 @@ it("keeps historical, partial and unmatched backup evidence separate", () => {
     expect(backupState(info, "", "", String(days), now).state).toBe("pending");
   }
 });
+
+import { history } from "../src/database/deletion";
+it("expires deletion markers at 90 days and only restores selected IDs", () => {
+  const id = crypto.randomUUID(),
+    created = new Date().toISOString(),
+    row: Row = {
+      id,
+      kind: "note",
+      updated: created,
+      v: { title: "example", body: "synthetic", date: created.slice(0, 10) },
+    };
+  const marker = JSON.stringify([{ id, kind: row.kind, at: 0 }]);
+  expect(history(marker, 90 * 86400000)).toEqual([]);
+  expect(history(marker, 90 * 86400000 - 1)).toHaveLength(1);
+  const image = { version: 1 as const, created, rows: [row] };
+  expect(planRecovery([], image, ["note"], [], false, [id]).writes).toEqual([]);
+  expect(planRecovery([], image, ["note"], [id], false, [id]).writes).toEqual([
+    row,
+  ]);
+  expect(
+    planRecovery([row], image, ["note"], [id], false, [id]).writes,
+  ).toEqual([]);
+});

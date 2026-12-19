@@ -1,5 +1,10 @@
 # WILL OS · V3 continuity (legacy checklist 33/39)
 
+## V3.2-C · Reviewed transfers (local)
+
+Passed 17 Chrome tests and, after erase cleanup, lint, types, 45 unit tests, security, all builds, both dry runs and 5 recovery browser tests. History is best effort across concurrent writes or a crash. No schema migration. Disable in Settings to clear markers. Next implement D gallery receipts and Codex diagnostics.
+
+
 ## V3.2-B · Matched backup evidence (local)
 
 Passed lint, types, 44 unit tests, security, all builds, both Worker dry runs and 16 Chrome tests after correcting the verification clock and ambiguous legacy label. No browser can confirm a cancelled or later deleted file exists. Roll back B independently and ignore optional preferences. Next implement C in Transfer and Overview.

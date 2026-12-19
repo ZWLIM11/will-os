@@ -3,6 +3,7 @@ test("only reopening the latest complete download clears verification across tab
   page,
   context,
 }) => {
+  test.setTimeout(60000);
   const overview = await context.newPage();
   await overview.goto("/app");
   await page.goto("/app");

@@ -84,13 +84,19 @@ export function planRecovery(
   selected: Kind[],
   take: string[],
   replaceAll = false,
+  deleted: readonly string[] = [],
 ) {
   const incoming = replaceAll
     ? image.rows
     : image.rows.filter((r) => selected.includes(r.kind));
   if (replaceAll && !isComplete(image)) throw Error("Complete image required");
-  const { additions, conflicts } = reconcile(local, incoming);
+  const { additions: missing, conflicts } = reconcile(local, incoming);
   const approved = new Set(take);
+  const flagged = new Set(deleted);
+  const revivals = missing.filter((r) => flagged.has(r.id));
+  const additions = missing.filter(
+    (r) => !flagged.has(r.id) || approved.has(r.id),
+  );
   const updates = conflicts.filter((r) => replaceAll || approved.has(r.id));
   const writes = replaceAll ? incoming : [...additions, ...updates];
   const next = new Map((replaceAll ? [] : local).map((r) => [r.id, r]));
@@ -104,6 +110,8 @@ export function planRecovery(
   const errors = new Set<string>();
   for (const [id, message] of problems)
     if (changed.has(id) || existing.get(id) !== message) errors.add(message);
+  if (replaceAll && additions.length !== missing.length)
+    errors.add("Approve each previously deleted record or use merge");
   if (result.length > 30000)
     errors.add("The combined workspace exceeds 30,000 records.");
   const counts = kinds
@@ -125,6 +133,7 @@ export function planRecovery(
     .filter((c) => c.local || c.file);
   return {
     counts,
+    revivals,
     conflicts,
     writes,
     result,

@@ -1,5 +1,10 @@
 # WILL OS releases
 
+## V3.2-C · Reviewed transfers (local)
+
+Added empty-browser guidance, masked field differences and optional 90-day deletion tracking with separate restore consent.
+
+
 ## V3.2-B · Matched backup evidence (local)
 
 Unified backup scheduling, cross-tab updates and exact encrypted file checks. Settings separates full, partial and checkpoint evidence and detects changed record versions.
