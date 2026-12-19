@@ -1,5 +1,10 @@
 # WILL OS
 
+## V3.2-E · Recovery rehearsal and release decision (local)
+
+Local V3.2 milestones A through D are complete. E is limited to disposable profiles until real device acceptance. Follow docs/V32_READINESS.md. The standalone rehearsal must stay outside app builds. Generate it with npm run rehearsal:v32. Real enrollment, destructive changes, sync, Google access, payment and release each need separate authority.
+
+
 ## V3.2-D · Gallery recovery and Codex devices (local)
 
 Owner receipts accept both [operation, target] and [operation, target, source]. Preserve stable retry IDs, private staging and separate publishing. Keep phone planning offline and check uncertain turns without resending.

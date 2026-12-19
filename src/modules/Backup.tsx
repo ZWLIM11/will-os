@@ -43,6 +43,27 @@ export function Backup() {
   return (
     <section id="recovery">
       <h2>Recovery center</h2>
+      <details>
+        <summary>Lost a device or moving to a new one?</summary>
+        <h3>Account access</h3>
+        <p>
+          Sign in on a trusted device. In Session &amp; Devices, revoke a lost
+          device if listed. This stops its hosted session. Records already
+          stored there remain readable.
+        </p>
+        <h3>Local records</h3>
+        <p>
+          This browser stores records without a separate vault lock. Your site
+          password cannot recover a missing database. Keep your device locked
+          when away.
+        </p>
+        <h3>Restore a backup</h3>
+        <p>
+          Open your encrypted file in the transfer section below with its
+          separate passphrase. Check the date, categories and changes before
+          confirming. Recover gallery drafts separately in Gallery.
+        </p>
+      </details>
       <h3>Local inventory · {rows.length} records</h3>
       <p>
         IndexedDB · unencrypted · {quota}. Browser clearing can erase your work.

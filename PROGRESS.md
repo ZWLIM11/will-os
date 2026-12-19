@@ -1,5 +1,14 @@
 # WILL OS · V3 continuity (legacy checklist 33/39)
 
+## V3.2-E · Recovery rehearsal and release decision (local)
+
+Feature branch feature/v3.2. A 81ab4a2, B a6e59b1, C 522d4ee, D 8748cd6. E adds device-loss guidance, improved small-screen dialog handling, large-text keyboard and accessibility checks, a test-only offline device check and the readiness decision in docs/V32_READINESS.md. Existing production and Me-Myself untouched.
+
+Validation passed lint, typecheck, secret and unsafe sink checks, 46 unit tests, all builds, both Cloudflare dry runs and npm audit with zero reported vulnerabilities. After correcting ambiguous transfer help, npm run verify passed 55 Chrome tests. Edge passed 12 targeted tests. The additional attachment masking, suppressed download and snooze test passed in both browsers, totaling 56 Chrome and 13 Edge. Test-only benchmark identifiers absent from dist. No live model, account or upload used.
+
+Hold live migration and sync. Physical phone, native screen reader, on-screen keyboard, battery, process memory, free space, real fallback and device loss remain unverified. Roll back E by reverting its UI and test tools. No data migration. Exact next action — run npm run rehearsal:v32 and open test-results/WILL_OS_V32_DEVICE_CHECK.html locally in disposable profiles on the actual phone and laptop, record three runs per device following docs/V32_READINESS.md. No production push authorized.
+
+
 ## V3.2-D · Gallery recovery and Codex devices (local)
 
 Passed lint, types, 46 unit tests, security, all builds, two Worker dry runs, 3 connected and 3 Codex Chrome tests. Corrected dropped-response simulation to use browser resolution of codex.localhost. npm audit found zero vulnerabilities. No live provider or uploads. Roll back the UI independently, retain receipt support. Next run E in synthetic profiles and record physical-device limits.

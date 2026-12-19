@@ -662,3 +662,35 @@ dialog nav button {
   border: 1px solid var(--line);
   border-radius: 12px;
 }
+
+dialog[open] {
+  overflow: auto;
+  overflow-wrap: anywhere;
+  overscroll-behavior: contain;
+  scroll-padding-block: 1rem;
+}
+@media (max-width: 660px) {
+  dialog[open] {
+    max-height: min(85dvh, calc(100dvh - 2rem));
+  }
+  dialog button,
+  #transfer button,
+  #recovery button {
+    white-space: normal;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    min-height: 44px;
+  }
+  dialog :focus-visible,
+  main :is(input, textarea, select):focus-visible {
+    scroll-margin-block: 15dvh;
+  }
+  #transfer article,
+  #transfer label,
+  #transfer dd {
+    overflow-wrap: anywhere;
+  }
+  #transfer dd {
+    margin-inline-start: 0.8em;
+  }
+}

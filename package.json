@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "rehearsal:v32": "node scripts/device-check.mjs",
     "build:companion": "pwsh.exe -NoProfile -File windows/Install-Codex.ps1",
     "install:companion": "pwsh.exe -NoProfile -File windows/Install-Codex.ps1 -Install",
     "codex:local": "npm run build:private && node server/companion.mjs",

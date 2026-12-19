@@ -356,11 +356,13 @@ function Connection({ history }: { history: Row[] }) {
           ? "Available · Level A. Tasks, prompts, file import and reviews stay local."
           : provider === "Hosted agent"
             ? "Disabled · Level C requires a separate security and billing decision."
-            : local
-              ? "Local pairing active. Use Run Codex to submit a reviewed request."
-              : desktop
-                ? "Run Codex connects to WILL OS Codex in the Windows tray. Sign in on this PC to use it."
-                : "Start the manual companion with Start-Codex.cmd, then open Run Codex."}
+            : handheld()
+              ? "Run on your paired Windows PC. Plan tasks and edit prompts here."
+              : local
+                ? "Local pairing active. Use Run Codex to submit a reviewed request."
+                : desktop
+                  ? "Run Codex connects to WILL OS Codex in the Windows tray. Sign in on this PC to use it."
+                  : "Start the manual companion with Start-Codex.cmd, then open Run Codex."}
       </p>
       <p>
         Check usage in Codex. A WILL OS login does not extend a ChatGPT session.

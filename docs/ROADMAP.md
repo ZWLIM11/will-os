@@ -151,3 +151,5 @@ See [V2 release review](V2_RELEASE.md) for the test boundaries, deployment seque
 V3.1 trust research is tracked in [the V3 task register](ROADMAP_V3.md). The legacy count is unchanged.
 
 V3.2 follows the [review](V32_REVIEW.md) in order. Track evidence in [V3 roadmap](ROADMAP_V3.md) and PROGRESS.md. The original phase fraction remains historical.
+
+V3.2 A–D are implemented locally. E has an offline rehearsal and a [physical acceptance checklist](V32_READINESS.md). Hold live migration.

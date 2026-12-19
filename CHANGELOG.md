@@ -1,5 +1,10 @@
 # WILL OS releases
 
+## V3.2-E · Recovery rehearsal and release decision (local)
+
+Added a standalone offline rehearsal for 1,001 synthetic records, a 2 MiB attachment, preferences and a draft. Tested recovery, interrupted rotation and phone-size keyboard navigation. Physical acceptance remains open. No new live vault or sync.
+
+
 ## V3.2-D · Gallery recovery and Codex devices (local)
 
 Photo recovery resolves receipts against the current catalogue, flags missing copies and requests manual checks for history gaps. Phone planning stays local. Check last turn reads status without resending.

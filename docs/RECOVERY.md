@@ -21,7 +21,7 @@ Excluded from the file
 
 1. Settings → Recovery center. Review the local counts. For a complete image retain all categories including empty ones. Generate an encrypted file with a unique passphrase of 12 or more characters. Generation does not prove that a download finished.
 2. Open the downloaded file under Merge from another device with the same passphrase. Verify version, creation time and coverage. File verification checks authenticated decryption and schema. It does not prove provenance or completeness of user-supplied data. Review relationship warnings and discard the preview if only checking the file.
-3. Use merge for ordinary transfers. Review categories and individual conflicts. Keep local by default. Duplicate IDs are never cloned. A merge can bring back deleted records. Import referenced categories together. Missing optional photos, receipts, successor tasks or subscriptions produce warnings and retain the source ID. Resolve invalid required references on the source before retrying. A fresh preview is required after concurrent changes.
+3. Use merge for ordinary transfers. Review categories and individual conflicts. Keep local by default. Duplicate IDs are never cloned. A merge can bring back records absent from the optional local deletion history. See the V3.2 transfer prototype below. Import referenced categories together. Missing optional photos, receipts, successor tasks or subscriptions produce warnings and retain the source ID. Resolve invalid required references on the source before retrying. A fresh preview is required after concurrent changes.
 4. Only a version 2 file declaring every category offers replacement. Inspect removal counts, download the current encrypted checkpoint and reopen it for content comparison. Type REPLACE and confirm the operation only with authorization. The separate erase control is intentionally destructive. It is never part of transfer.
 5. The transaction compares current content against preview, writes and checks exact IDs, values, timestamps and counts before commit. Quota failure or interruption aborts the transaction. If the browser closes around commit, reopen and compare inventory to the checkpoint before retrying. No plaintext staging files. Last recovery records successful application, not a full device recovery guarantee.
 
@@ -43,6 +43,8 @@ The file uses the same KDF, salt, IV and GCM envelope as local backups, with aut
 ## Journal extensions
 
 Agenda completedOn is the chosen local calendar day. Legacy completions fall back to the due date. Linked journal entries store optional sourceIds and sourceTimes as matching lists, and retain approved text after source deletion. Missing sources are advisory. Daily, Monday–Sunday and calendar month reports use journal dates. Saved report copies are journal records excluded from recompilation. Old readers may include saved reports in their aggregations. Keep a verified current backup and use the current reader when recovering. No schema migration.
+
+See [the V3.2 recovery decision](V32_READINESS.md) for device loss, the offline benchmark and outstanding physical acceptance.
 
 ## V3.2 local verification
 

@@ -3,7 +3,10 @@ import { reader, sample, stage, type Vault } from "./vaultModel";
 import { kinds } from "../src/database/store";
 import { seal, unseal } from "../src/database/crypto";
 
-const name = "test-vault-only";
+const bench = document.documentElement.dataset.benchmark === "true";
+const name = bench
+  ? "test-vault-bench-" + crypto.randomUUID()
+  : "test-vault-only";
 const view = reader();
 const channel = new BroadcastChannel(name);
 let epoch = 0;
@@ -79,8 +82,11 @@ async function commit(candidate: Vault, abort: boolean, attempt = epoch) {
     };
   });
 }
-export async function create(normal: string, offline: string) {
-  const source = sample();
+export async function create(
+  normal: string,
+  offline: string,
+  source = sample(),
+) {
   const copy = await unseal(
     await seal(source.records.rows, normal, [...kinds]),
     normal,
@@ -161,4 +167,25 @@ export async function importCiphertext(
   await check.unlock(candidate, "offline", paper);
   check.lock();
   return commit(candidate, false);
+}
+
+export async function finishBenchmark() {
+  if (!bench) throw Error("Fixture only");
+  const current = await active();
+  const db = await store;
+  db.close();
+  channel.close();
+  await new Promise<void>((resolve, reject) => {
+    const request = indexedDB.deleteDatabase(name);
+    request.onsuccess = () => resolve();
+    request.onerror = request.onblocked = () =>
+      reject(Error("Fixture cleanup failed"));
+  });
+  if (!current) throw Error("Incomplete");
+  return (
+    current.payload.byteLength +
+    current.iv.byteLength +
+    current.normal.size +
+    current.offline.size
+  );
 }

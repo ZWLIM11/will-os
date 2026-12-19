@@ -4,6 +4,8 @@
 
 Follow docs/V32_REVIEW.md in milestones A through E. The owner requested all improvements in order. Preserve V3.1, its public boundary and the separate portfolio. Complete local work on synthetic data. Require separate approval for production, real factors, migration, provider access, paid services and automatic sync.
 
+Read docs/V32_READINESS.md before device validation. Use npm run rehearsal:v32 for disposable synthetic data only. The vault prototype stays outside all app builds.
+
 ## V3.1 decisions · 15 December 2026
 
 Windows laptop and phone first. Design for whole private workspace encryption and plan for later automatic sync. Use docs/V31_TRUST.md and disposable tests before considering a real change. Keep manual encrypted transfer and existing login until separate approval.

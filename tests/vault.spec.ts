@@ -1,3 +1,5 @@
+import { deviceCheck } from "../scripts/device-check.mjs";
+import { pathToFileURL } from "node:url";
 import { test, expect, type Page } from "@playwright/test";
 import { build } from "vite";
 import { randomUUID } from "node:crypto";
@@ -106,6 +108,21 @@ test("disposable vault survives interrupted storage, locks peer tabs and transfe
         offline,
       ),
     ).toEqual(source);
+    await phone.evaluate(() =>
+      window.dispatchEvent(
+        new PageTransitionEvent("pagehide", { persisted: true }),
+      ),
+    );
+    expect(await phone.evaluate(() => window.vaultFixture.locked())).toBe(true);
+    await expect(
+      phone.evaluate((key) => window.vaultFixture.open("offline", key), normal),
+    ).rejects.toThrow();
+    expect(
+      await phone.evaluate(
+        (key) => window.vaultFixture.open("offline", key),
+        offline,
+      ),
+    ).toEqual(source);
     await phone.clock.fastForward(301000);
     expect(await phone.evaluate(() => window.vaultFixture.locked())).toBe(true);
     expect(
@@ -121,6 +138,13 @@ test("disposable vault survives interrupted storage, locks peer tabs and transfe
       ),
     ).toBe(true);
     await expect(read(page)).rejects.toThrow();
+    // A prior independent copy is unaffected by rotation on the original computer.
+    expect(
+      await phone.evaluate(
+        (key) => window.vaultFixture.open("offline", key),
+        offline,
+      ),
+    ).toEqual(source);
     expect(
       await page.evaluate(
         (key) => window.vaultFixture.open("normal", key),
@@ -138,4 +162,31 @@ test("disposable vault survives interrupted storage, locks peer tabs and transfe
     await phone.close();
     await peer.close();
   }
+});
+
+test("standalone device check verifies a large synthetic backup entirely offline", async ({
+  page,
+}, info) => {
+  test.setTimeout(60000);
+  const path = info.outputPath("device-check.html");
+  await deviceCheck(path);
+  const remote: string[] = [];
+  page.on("request", (r) => {
+    if (!r.url().startsWith("file:")) remote.push(r.url());
+  });
+  page.on("pageerror", (e) => console.log(e.name, e.message.slice(0, 110)));
+  await page.setViewportSize({ width: 360, height: 700 });
+  await page.goto(pathToFileURL(path).href);
+  await page.getByRole("button", { name: "Run offline check" }).click();
+  const result = page.getByRole("status");
+  await expect(result).toContainText("Passed · 1,001", { timeout: 35000 });
+  console.log((await result.innerText()).replaceAll("\n", " / "));
+  expect(remote).toEqual([]);
+  expect(
+    await page.evaluate(async () =>
+      (await indexedDB.databases()).filter((d) =>
+        d.name?.startsWith("test-vault-bench-"),
+      ),
+    ),
+  ).toEqual([]);
 });
