@@ -24,7 +24,7 @@ The browser stores existing optional file evidence. The new comparison is tempor
 
 ## Reproduce locally
 
-Use an isolated checkout with the locked dependencies and Chrome. Run `npm run verify`. The visual test uses fictional tasks in a disposable browser. It writes screenshots only when you set a destination. After building, use these commands from the repository in PowerShell.
+Use an isolated checkout with the locked dependencies and Chrome. Run `npm run verify`. The keyboard and accessibility matrix in `tests/overview-access.spec.ts` checks both surfaces at six widths across four themes, including enlarged text. It runs axe at 390 and 1440 px. The visual test uses fictional tasks in a disposable browser. It writes screenshots only when you set a destination. After building, use these commands from the repository in PowerShell.
 
 ```powershell
 $env:V33_EVIDENCE = "test-results/layout"
@@ -32,6 +32,17 @@ npx --no-install playwright test overview-visual.spec.ts
 ```
 
 Save the images outside Playwright’s results folder before another run. The comparison for this review used the V3.2 code at 8108b4c and the local A build with the same synthetic fixture. Each run produces Overview and Recovery images at 390 × 844 and 1440 × 960. On the laptop, check the position of the recovery column. On the phone, check the order of urgent and quiet states. Repeat with enlarged text, keyboard navigation, four themes and bilingual titles. Inspect the [device review and rollback steps](RECOVERY.md#v33-local-verification) before any release.
+
+## Repeat the browser checks
+
+Run the focused Edge checks after the Chrome suite finishes. Both use the same loopback test ports. Keep the test command separate from the development server.
+
+```powershell
+$env:WILL_BROWSER = "edge"
+npx --no-install playwright test sanctuary.spec.ts transfer-evidence.spec.ts backup-status.spec.ts daily.spec.ts continuity.spec.ts private.spec.ts
+```
+
+Use a fresh shell for the default Chrome checks. The [progress log](../PROGRESS.md) records the tested build, outcomes and any diagnostics. Browser emulation and the offline exercise provide technical evidence only. Neither is a personal recovery record.
 
 ## Changed areas
 
@@ -41,7 +52,14 @@ Save the images outside Playwright’s results folder before another run. The co
 | Status, guidance and actions | `src/modules/backupStatus.ts`, `Backup.tsx`, `Settings.tsx`, `Transfer.tsx`, `src/app/Session.tsx`, `prefs.ts` |
 | Snapshot, comparison and inventory | `src/database/store.ts`, `src/database/recovery.ts` |
 | Tests | `tests/sanctuary.spec.ts`, `overview-visual.spec.ts` and existing session, daily, alert, transfer, private and shell tests |
+| Offline verification | `tests/vaultBrowser.ts` and `tests/vault.spec.ts` handle blocked cleanup and a failed deletion acknowledgement in the disposable exercise |
 | Documentation | Root guides and trackers, both master plan copies, the [documentation index](README.md), plans, recovery, operations and V3 roadmaps |
+
+## Validation summary
+
+- The final local run passed lint, strict TypeScript, 46 unit tests, source scanning, all builds, 74 Chrome tests and both Cloudflare dry runs. Focused Edge coverage passed 21 tests.
+- The four themes passed the two-screen matrix at 320, 390, 768, 960, 1024 and 1440 px with default and enlarged text. The keyboard checks restored focus for each capture action. The standalone comparison loaded all eight synthetic images.
+- The offline exercise initially hung when cleanup failed after channel closure. The fix passed three repeats of the three vault tests. Local HTTPS diagnostics from workerd are recorded in the progress log. No live endpoint was tested.
 
 ## Remaining gates
 

@@ -27,7 +27,7 @@ Excluded from the file
 
 ## Compatibility and rollback
 
-The legacy v1 reader and existing key derivation are unchanged. Random 16-byte salt, 12-byte IV, PBKDF2 SHA-256 at 600,000 iterations and AES-256-GCM. The authenticated JSON contains version, created and rows. Version 2 adds coverage. Clear JSON is limited to 50,000,000 bytes and 30,000 rows. The old app rejects v2. Keep a v1 copy before rolling the application back. No IndexedDB schema migration or origin move occurs. Roll back the app independently of data. Use the tested current reader on a disposable profile to verify the pre-change checkpoint, then merge or deliberately replace using the current reader. Never rely on a code revert to reverse a write.
+The legacy v1 reader and existing key derivation are unchanged. Random 16-byte salt, 12-byte IV, PBKDF2 SHA-256 at 600,000 iterations and AES-256-GCM. The authenticated JSON contains version, created and rows. Version 2 adds coverage. Clear JSON is limited to 50,000,000 bytes and 30,000 rows. Only builds predating the v2 reader need a v1 copy. The V3.2 rollback target already supports v2 files. No IndexedDB schema migration or origin move occurs. Roll back the app independently of data. Use the tested current reader on a disposable profile to verify the pre-change checkpoint, then merge or deliberately replace using the current reader. Never rely on a code revert to reverse a write.
 
 ## PhotoLibrary recovery · separate encrypted files
 

@@ -18,7 +18,7 @@ A personal workspace for daily tasks, finances, notes, reports and photography. 
 
 ## V3.3 development
 
-Milestone A puts tasks and backup status together on Overview. Recovery distinguishes the last file check, current record comparison and last import. See the [Sanctuary plan](docs/plans/WILL_OS_V3_3_SANCTUARY.md), [progress](PROGRESS.md) and [release notes](CHANGELOG.md) for scope and evidence. A branch preview can differ from production.
+Milestone A puts tasks and backup status together on Overview. Recovery distinguishes the last file check, current record comparison and last import. See the [review checklist](docs/V33_REVIEW.md), [Sanctuary plan](docs/plans/WILL_OS_V3_3_SANCTUARY.md), [progress](PROGRESS.md) and [release notes](CHANGELOG.md) for scope and evidence. A branch preview can differ from production.
 
 ## Run locally
 

@@ -1,12 +1,18 @@
 # WILL OS · V3 continuity (legacy checklist 33/39)
 
-## V3.3 Sanctuary · milestone A · local candidate
+## V3.3 Sanctuary · milestone A · verified locally
 
 Branch feature/v3.3-sanctuary continues 8108b4c and includes the V3.2 release record. Commit 0ac767d grouped previous plans and added the new brief and documentation index. Overview, recovery actions, snapshot comparisons, stale-result handling, device guidance and rollback notes implemented. No production, personal data, paid provider, schema, public site or Me-Myself changes.
 
 V3.2 code passed the 3 targeted baseline checks. Captured synthetic before/after Overview and Recovery at 390 and 1440. Initial targeted runs passed 27 and 9 checks. First full browser run passed 65/66. The offline lock test had an ambiguous locator after the new status messages appeared. Scoped it to the lock message and asserted the export field disappears and sign-in returns. Added quota and replacement-baseline coverage. Full rerun passed lint, type checking, 46 unit tests, security scan, builds and all 68 Chrome browser tests. Both Cloudflare dry runs passed. Local workerd printed CertificateUnknown diagnostics during synthetic HTTPS testing. The local owner flow passed. No remote checks.
 
-Next finish Edge verification and preserve the keyboard and responsive matrix in the test suite. Physical review and any independent personal restore remain outside this pass. See [review checklist](docs/V33_REVIEW.md). Stop before B and any release.
+Checkpoint dea861d passed 21 Edge tests. The offline review loaded eight screenshots and the keyboard check passed 20 successive capture cycles. The expanded Chrome suite passed 72/73, including keyboard and theme checks. A synthetic offline exercise hung after sending a message on a closed BroadcastChannel during cleanup. Fixed the test-only lifetime and added a failed-acknowledgement regression. Saved the fixture fix at cdba9b3.
+
+Final validation on feature/v3.3-sanctuary passed. Three repeats of tests/vault.spec.ts passed 9/9. npm run verify passed lint, strict TypeScript, 46 unit tests, secret and unsafe sink scanning, the legacy tracker consistency check, all builds and 74 Chrome tests. npm run check:cloudflare exited successfully for both dry runs. No tests skipped. The Vite dependency directive warnings, local workerd certificate diagnostics and Wrangler CLI notice did not block validation. No TLS settings or deployment tools were changed.
+
+The new automated accessibility matrix passed 96 combinations of screen, theme, viewport and font size, including 16 axe checks. The documentation check resolved 115 relative links. The standalone local comparison is in ../V33-evidence/Sanctuary-review.html outside Git. The [review checklist](docs/V33_REVIEW.md) explains how to reproduce the synthetic layouts and roll back. No personal restore was attempted.
+
+**Next action** — Review the 390 and 1440 px screenshot pairs with the owner. When device access is authorized, use the isolated physical phone and Windows laptop checklist in [Recovery](docs/RECOVERY.md#v33-local-verification). Record native picker, keyboard, screen reader and offline findings. Keep the personal restore, B–D, account changes, push, merge and deployment separate until requested. No outstanding local A test failures.
 
 ## V3.2 release · 19 December 2026 UTC
 
