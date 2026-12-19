@@ -1,3 +1,11 @@
+import {
+  describe,
+  generated,
+  useChanged,
+  useBackupStatus,
+  useClock,
+  fullCoverage,
+} from "./backupStatus";
 import { useFresh } from "../app/Session";
 import { useState, useEffect } from "react";
 import { useRows, download, applyRecovery, kinds } from "../database/store";
@@ -11,7 +19,12 @@ export function Backup() {
     [pwd, change] = useState(""),
     [msg, report] = useState(""),
     [quota, show] = useState("");
-  const verified = usePref("fileVerified", "Never"),
+  const status = useBackupStatus(useClock()),
+    changed = useChanged(rows, status.info?.signature),
+    historical = usePref("fileVerified"),
+    other = usePref("otherVerification"),
+    checkpoint = usePref("checkpointVerified"),
+    legacy = usePref("fullBackup"),
     recovered = usePref("recovered", "Never");
   const last = usePref("backup", "Never");
   useEffect(() => {
@@ -27,7 +40,7 @@ export function Backup() {
       );
   }, [rows.length]);
   return (
-    <section>
+    <section id="recovery">
       <h2>Recovery center</h2>
       <h3>Local inventory · {rows.length} records</h3>
       <p>
@@ -36,9 +49,51 @@ export function Backup() {
         · {last}
       </p>
       <p>
-        Last file verified · {verified}
+        <strong>{status.title}</strong>
         <br />
-        Last recovery verified · {recovered}
+        {status.info ? (
+          <>
+            {status.info.records} records · {fullCoverage} categories ·
+            Generated {status.info.created}
+            <br />
+            {status.verified && (
+              <>
+                Matching file checked {status.verified}
+                <br />
+              </>
+            )}
+            {changed}
+          </>
+        ) : (
+          legacy && (
+            <>
+              Previous export · {legacy}. Reopen your complete file to check it.
+            </>
+          )
+        )}
+      </p>
+      <p>Last successful import · {recovered}</p>
+      <p>
+        {other && (
+          <>
+            Other file checked · {other}
+            <br />
+          </>
+        )}
+        {checkpoint && (
+          <>
+            Replacement checkpoint checked · {checkpoint}
+            <br />
+          </>
+        )}
+        {historical && (
+          <>
+            Earlier check without file identity · {historical}
+            <br />
+          </>
+        )}
+        Checking a file does not test a full restore or guarantee the file is
+        still available.
       </p>
       <p>
         Keep a verified encrypted copy and your original photos separately.
@@ -91,17 +146,24 @@ export function Backup() {
         onClick={async () => {
           try {
             if (!(await verify("Export encrypted backup"))) return;
-            download(
-              "backup.will",
-              await seal(
-                rows.filter((r) => chosen.includes(r.kind)),
-                pwd,
-                chosen,
-              ),
-            );
-            set("backup", new Date().toISOString());
-            if (chosen.length === kinds.length)
-              set("fullBackup", new Date().toISOString());
+            const selected = rows.filter((r) => chosen.includes(r.kind));
+            const file = await seal(selected, pwd, chosen);
+            const created = new Date().toISOString();
+            const info =
+              chosen.length === kinds.length
+                ? await describe(file, selected, created)
+                : null;
+            download("backup.will", file);
+            try {
+              if (info) generated(info);
+              set("backup", created);
+            } catch {
+              report(
+                "Download requested. Status could not be stored. Check the saved file.",
+              );
+              change("");
+              return;
+            }
             change("");
             report("Encrypted file generated. Verify the download.");
           } catch {

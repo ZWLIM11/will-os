@@ -1,3 +1,5 @@
+import { inspected } from "./backupStatus";
+import { useLocation } from "react-router-dom";
 import { useState, useMemo } from "react";
 import { useFresh } from "../app/Session";
 import { set, usePref } from "../app/prefs";
@@ -15,6 +17,7 @@ import {
 type Review = { image: BackupImage; local: Row[] };
 export function Transfer({ rows }: { rows: Row[] }) {
   const verify = useFresh();
+  const target = useLocation().hash;
   const masked = usePref("privacy", "true") === "true";
   const [review, open] = useState<Review>(),
     [pass, edit] = useState(""),
@@ -58,6 +61,7 @@ export function Transfer({ rows }: { rows: Row[] }) {
         if (!isComplete(image) || !sameRows(review.local, image.rows))
           throw Error();
         stage("verified");
+        stamp("checkpointVerified");
         report("Checkpoint matches this workspace.");
       } else {
         const included = kinds.filter((k) =>
@@ -67,8 +71,14 @@ export function Transfer({ rows }: { rows: Row[] }) {
         reset();
         open({ image, local: rows });
         select(included);
-        report("File verified. No records changed.");
-        stamp("fileVerified");
+        try {
+          const detail = await inspected(file, image, rows);
+          report("File verified. No records changed. " + detail);
+        } catch {
+          report(
+            "File verified. No records changed. Could not record the verification.",
+          );
+        }
       }
     } catch {
       report(
@@ -180,7 +190,7 @@ export function Transfer({ rows }: { rows: Row[] }) {
     );
   }
   return (
-    <details>
+    <details id="transfer" open={target === "#transfer" || undefined}>
       <summary>Merge from another device or verify a backup</summary>
       <p>
         Open a trusted .will file here. Merge keeps unrelated records.

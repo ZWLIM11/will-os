@@ -43,3 +43,9 @@ The file uses the same KDF, salt, IV and GCM envelope as local backups, with aut
 ## Journal extensions
 
 Agenda completedOn is the chosen local calendar day. Legacy completions fall back to the due date. Linked journal entries store optional sourceIds and sourceTimes as matching lists, and retain approved text after source deletion. Missing sources are advisory. Daily, Monday–Sunday and calendar month reports use journal dates. Saved report copies are journal records excluded from recompilation. Old readers may include saved reports in their aggregations. Keep a verified current backup and use the current reader when recovering. No schema migration.
+
+## V3.2 local verification
+
+Overview, Settings and Notifications use the same 7, 14, 30 or 60 day schedule. Generating a full export requests a download. It cannot confirm the file was saved. Reopen the exact encrypted file to match its SHA-256 fingerprint. A partial, older or legacy file check and a replacement checkpoint stay separate. With no tracked fingerprint, a complete reopened image matching all current records can establish a baseline. Legacy timestamps alone do not prove coverage. Settings compares record IDs and update times, which cannot detect edits that preserve both.
+
+Only optional browser preferences hold the fingerprint, count, dates and version digest. Clearing them loses that evidence. Snoozing or dismissing hides a reminder and leaves the evidence intact. Reopening proves readability at that time only. Rehearse a restore in an isolated profile and keep original photos separately.

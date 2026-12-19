@@ -1,3 +1,4 @@
+import { useBackupStatus, useClock } from "./backupStatus";
 import { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import { Bell, Star } from "lucide-react";
@@ -92,17 +93,12 @@ export function Alerts() {
     rows = useRows(["agenda", "finance", "inventory", "codexTask"]);
   const masked = usePref("privacy", "true") === "true",
     read = usePref("read").split(","),
-    dismissed = usePref("dismiss").split(","),
-    backup = usePref("fullBackup");
+    dismissed = usePref("dismiss").split(",");
   const tasks = usePref("taskAlerts", "true") === "true",
     renewals = usePref("billAlerts", "true") === "true",
-    storage = usePref("backupAlerts", "true") === "true",
     codex = usePref("codexAlerts", "true") === "true";
-  const [now, tick] = useState(Date.now);
-  useEffect(() => {
-    const t = setInterval(() => tick(Date.now()), 60000);
-    return () => clearInterval(t);
-  }, []);
+  const now = useClock(),
+    backup = useBackupStatus(now);
   const zone = usePref("zone", "Asia/Kuala_Lumpur");
   const today = day(new Date(now), zone);
   const horizon = Number(usePref("reminderDays", "7"));
@@ -117,8 +113,6 @@ export function Alerts() {
     .filter((k) => k.startsWith(today + "/"));
   const warranties =
     usePref("warrantyAlerts", renewals ? "true" : "false") === "true";
-  const backupDays = Number(usePref("backupDays", "30"));
-  const interval = [7, 14, 30, 60].includes(backupDays) ? backupDays : 30;
   const alerts = [...rows]
     .sort((a, b) =>
       (a.v.warranty || a.v.date).localeCompare(b.v.warranty || b.v.date),
@@ -174,19 +168,11 @@ export function Alerts() {
         },
       ];
     });
-  if (
-    storage &&
-    (!backup ||
-      !Number.isFinite(Date.parse(backup)) ||
-      Date.parse(backup) > now ||
-      now - Date.parse(backup) >= interval * 86400000)
-  )
+  if (backup.enabled)
     alerts.push({
-      key: "backup" + backup,
-      title: backup
-        ? "Check your complete backup · " + interval + "-day reminder"
-        : "No complete encrypted export recorded",
-      route: "/app/settings",
+      key: backup.key,
+      title: backup.title,
+      route: "/app/settings#recovery",
     });
   if (!navigator.onLine)
     alerts.push({

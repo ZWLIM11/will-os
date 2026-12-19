@@ -38,3 +38,7 @@ WILL OS 69af6c6 deployed. Public and signed-out checks passed. Owner acceptance 
 ## V3.2-A · Report draft protection (local)
 
 Choose Save a copy, Discard edits or Keep editing before replacing a modified journal report.
+
+## V3.2-B · Matched backup evidence (local)
+
+Unified backup scheduling, cross-tab updates and exact encrypted file checks. Settings separates full, partial and checkpoint evidence and detects changed record versions.

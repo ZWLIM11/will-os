@@ -1,5 +1,10 @@
 import { useSyncExternalStore } from "react";
 const listeners = new Set<() => void>();
+if (typeof window !== "undefined")
+  window.addEventListener("storage", (e) => {
+    if (e.key === null || e.key.startsWith("will."))
+      listeners.forEach((fn) => fn());
+  });
 export function pref(key: string, fallback = "") {
   return localStorage.getItem("will." + key) ?? fallback;
 }

@@ -590,3 +590,26 @@ it("fails closed on broader grants, malformed events, expired grants and late re
   });
   await expect(client.list()).rejects.toThrow("Cancelled");
 });
+
+import { backupState } from "../src/modules/backupStatus";
+it("keeps historical, partial and unmatched backup evidence separate", () => {
+  const id = "1".repeat(64),
+    now = Date.now(),
+    at = new Date(now).toISOString();
+  const proof = JSON.stringify({ id, at });
+  expect(backupState("", proof, at, "7", now).state).toBe("pending");
+  expect(backupState("bad", "bad", "", "7", now).state).toBe("empty");
+  for (const days of [7, 14, 30, 60]) {
+    const info = JSON.stringify({
+      id,
+      created: new Date(now - days * 86400000).toISOString(),
+      signature: id,
+      records: 1,
+    });
+    expect(backupState(info, proof, "", String(days), now - 1).state).toBe(
+      "verified",
+    );
+    expect(backupState(info, proof, "", String(days), now).state).toBe("due");
+    expect(backupState(info, "", "", String(days), now).state).toBe("pending");
+  }
+});

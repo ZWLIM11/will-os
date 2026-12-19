@@ -1,3 +1,4 @@
+import { useClock, useBackupStatus } from "./modules/backupStatus";
 import { CalendarSession } from "./modules/Calendar";
 import { canonical, identityPath } from "../design/v1.mjs";
 import { Suspense, lazy, useEffect, useRef, useState } from "react";
@@ -78,25 +79,28 @@ import { useLayout } from "./app/prefs";
 function Overview() {
   const theme = canonical(usePref("theme", "Dark"));
   const { ids, hidden } = useLayout();
-  const lastExport = usePref("fullBackup"),
-    alertBackup = usePref("backupAlerts", "true") === "true";
-  const [today] = useState(Date.now);
+  const backup = useBackupStatus(useClock());
   const focus = usePref("focus") === "true";
   return (
     <>
       <Daily />
-      {alertBackup &&
-        (!lastExport || today - Date.parse(lastExport) > 30 * 86400000) && (
-          <section>
-            <Link to="/app/settings">Back up this browser</Link>
-            <p>
-              {lastExport
-                ? "Last complete export · " + lastExport
-                : "No complete export recorded here."}{" "}
-              Save and verify an encrypted file in Settings.
-            </p>
-          </section>
-        )}
+      {backup.enabled && !backup.hidden && (
+        <section aria-label="Browser backup">
+          <small>Stored in this browser</small>
+          <p>{backup.title}</p>
+          <Link
+            to={
+              backup.state === "pending"
+                ? "/app/settings#transfer"
+                : "/app/settings#recovery"
+            }
+          >
+            {backup.state === "pending"
+              ? "Verify downloaded file"
+              : "Back up this browser"}
+          </Link>
+        </section>
+      )}
       <Shortcuts hidden={hidden} />
       {!focus && (
         <section className="hero">

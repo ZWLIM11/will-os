@@ -1,5 +1,10 @@
 # WILL OS · V3 continuity (legacy checklist 33/39)
 
+## V3.2-B · Matched backup evidence (local)
+
+Passed lint, types, 44 unit tests, security, all builds, both Worker dry runs and 16 Chrome tests after correcting the verification clock and ambiguous legacy label. No browser can confirm a cancelled or later deleted file exists. Roll back B independently and ignore optional preferences. Next implement C in Transfer and Overview.
+
+
 ## V3.2-A · Report draft protection (local)
 
 Guarded period, date, saved-report, weekly review and clear actions. Browser unload warning is best effort. No plaintext autosave. Lint, types, 43 unit tests, security, builds, both dry runs and eight regression checks passed. First draft tests had ambiguous button matches. Both passed after using role locators, including quota failure. Rollback by reverting the journal UI. Next action — B, match backup status to file verification.

@@ -1,5 +1,10 @@
 # WILL OS
 
+## V3.2-B · Matched backup evidence (local)
+
+Use backupStatus.ts for every reminder. Keep optional preferences compatible and verification separate from test restores.
+
+
 ## V3.2-A · Report draft protection (local)
 
 Use feature/v3.2 from main 69af6c6 with release evidence 6821513. The owner requested all milestones in docs/V32_REVIEW.md sequentially. Keep draft edits in memory and preserve the original date if saving fails. No deployment, live accounts, purchases or real migrations.
