@@ -1,5 +1,13 @@
 # WILL OS · V3 continuity (legacy checklist 33/39)
 
+## V3.3 Sanctuary · milestone A · local candidate
+
+Branch feature/v3.3-sanctuary continues 8108b4c and includes the V3.2 release record. Commit 0ac767d grouped previous plans and added the new brief and documentation index. Overview, recovery actions, snapshot comparisons, stale-result handling, device guidance and rollback notes implemented. No production, personal data, paid provider, schema, public site or Me-Myself changes.
+
+V3.2 code passed the 3 targeted baseline checks. Captured synthetic before/after Overview and Recovery at 390 and 1440. Initial targeted runs passed 27 and 9 checks. First full browser run passed 65/66. The offline lock test had an ambiguous locator after the new status messages appeared. Scoped it to the lock message and asserted the export field disappears and sign-in returns. Added quota and replacement-baseline coverage. Full rerun passed lint, type checking, 46 unit tests, security scan, builds and all 68 Chrome browser tests. Both Cloudflare dry runs passed. Local workerd printed CertificateUnknown diagnostics during synthetic HTTPS testing. The local owner flow passed. No remote checks.
+
+Next finish Edge verification and preserve the keyboard and responsive matrix in the test suite. Physical review and any independent personal restore remain outside this pass. See [review checklist](docs/V33_REVIEW.md). Stop before B and any release.
+
 ## V3.2 release · 19 December 2026 UTC
 
 The owner approved this release. GitHub main advanced from 69af6c6 to 8ec19107b4227bd43d2696ce431c2db9d45dca0f. Workers Builds reported success for that commit. Cloudflare served version 163691ed-6272-48f5-8c1d-c6da9521935c at 100% of traffic. Signed-out smoke checks passed on 19 December 2026 UTC. The script-free homepage and password login returned 200, /app redirected to /login with 303, and /api/session and /api/gallery/owner returned 401. No production sign-in, uploads or data migration performed. Me-Myself unchanged. Next run the offline physical-device checklist in docs/V32_READINESS.md. Actual phone validation, fallback and native accessibility remain open.

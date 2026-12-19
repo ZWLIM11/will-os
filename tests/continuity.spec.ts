@@ -55,9 +55,13 @@ test("in-app reminders support snooze, independent preferences and local midnigh
   await expect(dialog.getByLabel("Warranty deadlines")).toBeChecked();
   await dialog.getByText("Snooze until tomorrow").click();
   await expect(dialog.getByText("Show snoozed (1)")).toBeVisible();
-  await expect(dialog.getByText(/No complete encrypted export/)).toHaveCount(0);
+  await expect(
+    dialog.getByText(/This browser has no local records/),
+  ).toHaveCount(0);
   await page.clock.fastForward(181000);
-  await expect(dialog.getByText(/No complete encrypted export/)).toBeVisible();
+  await expect(
+    dialog.getByText(/This browser has no local records/),
+  ).toBeVisible();
 });
 
 test("simulated calendar selection is tab-only, masked on Overview and revocable without egress", async ({
@@ -76,7 +80,7 @@ test("simulated calendar selection is tab-only, masked on Overview and revocable
   const feed = page.getByRole("region", { name: "Selected calendar events" });
   await expect(feed).toContainText("Private event");
   await expect(feed).not.toContainText("Sample planning");
-  await page.getByLabel("Mask private previews").click();
+  await page.getByRole("button", { name: /^(Show|Hide) previews$/ }).click();
   await expect(feed).toContainText("Sample planning session");
   await expect(feed).not.toContainText("Sample check-in");
   await feed.getByText("Manage calendar events").click();

@@ -1,7 +1,21 @@
-import { useEffect, useState } from "react";
+import {
+  createContext,
+  useContext,
+  useRef,
+  useSyncExternalStore,
+  useEffect,
+  useState,
+} from "react";
 import { z } from "zod";
 import { day, pref, set, usePref } from "../app/prefs";
-import { kinds, sameRows, type Row } from "../database/store";
+import {
+  subscribeWorkspace,
+  workspaceRevision,
+  workspaceIndex,
+  kinds,
+  sameRows,
+  type Row,
+} from "../database/store";
 import type { BackupImage } from "../database/crypto";
 import { isComplete } from "../database/recovery";
 
@@ -26,7 +40,7 @@ async function hash(data: ArrayBuffer) {
     n.toString(16).padStart(2, "0"),
   ).join("");
 }
-export function versions(rows: Row[]) {
+export function versions(rows: Pick<Row, "id" | "updated">[]) {
   return hash(
     new TextEncoder().encode(
       JSON.stringify(
@@ -49,18 +63,30 @@ export function generated(info: z.infer<typeof full>) {
   set("fullEvidence", JSON.stringify(info));
   set("fullBackup", info.created);
 }
-export async function inspected(file: Blob, image: BackupImage, rows: Row[]) {
+export async function inspected(
+  file: Blob,
+  image: BackupImage,
+  rows: Row[],
+  current: () => boolean,
+  compare: (raw: string, at: string, equal: boolean) => void,
+  alive: () => boolean,
+) {
   const at = new Date().toISOString();
   if (isComplete(image)) {
     const id = await hash(await file.arrayBuffer());
+    if (!alive()) return "";
     // Older exports have no fingerprint. Adopt only exact complete matches before any tracked export exists.
-    if (!pref("fullEvidence") && sameRows(rows, image.rows)) {
+    const equal = sameRows(rows, image.rows);
+    const fresh = current();
+    if (!pref("fullEvidence") && fresh && equal) {
       const info = await describe(file, image.rows, image.created);
-      if (!pref("fullEvidence")) generated(info);
+      if (current()) generated(info);
     }
     const latest = parse(full, pref("fullEvidence"));
+    if (!alive()) return "";
     if (latest?.id === id) {
       set("matchedFull", JSON.stringify({ id, at }));
+      if (fresh) compare(pref("fullEvidence"), at, equal);
       return "Latest full export verified.";
     }
   }
@@ -94,45 +120,212 @@ export function backupState(
         : overdue
           ? "due"
           : "verified";
-  const title =
-    state === "empty"
-      ? "No complete encrypted export recorded"
-      : state === "pending"
-        ? "Full export · verification pending"
-        : state === "due"
-          ? "Full backup due · " + days + "-day reminder"
-          : "Full export verified";
   return {
     info,
+    legacy,
+    overdue,
+    dueAt: Number.isFinite(age)
+      ? new Date(now - age + days * 86400000).toISOString()
+      : undefined,
+    invalid: !!(
+      (raw && !info) ||
+      (match && !evidence) ||
+      (!info && legacy && !Number.isFinite(Date.parse(legacy)))
+    ),
     verified,
     state,
     days,
-    title,
     key: "backup-" + (info?.id || legacy) + "-" + state + "-" + days,
   };
 }
-export function useBackupStatus(now: number) {
-  const value = backupState(
-    usePref("fullEvidence"),
-    usePref("matchedFull"),
-    usePref("fullBackup"),
-    usePref("backupDays", "30"),
-    now,
-  );
+type Comparison = { raw: string; revision: number; equal: boolean; at: string };
+type IndexRead = {
+  revision: number;
+  raw: string;
+  count: number;
+  signature?: string;
+  error?: boolean;
+};
+export function recoveryAction(
+  state: ReturnType<typeof backupState>,
+  reading?: IndexRead,
+  comparison?: Comparison,
+) {
+  const { info, verified, overdue } = state;
+  if (!reading) return "loading";
+  if (reading.error || state.invalid) return "error";
+  if (!info)
+    return state.legacy ? "unknown" : reading.count ? "missing" : "empty";
+  if (
+    reading.count !== info.records ||
+    reading.signature !== info.signature ||
+    comparison?.equal === false
+  )
+    return "different";
+  if (!verified) return "pending";
+  if (!comparison) return "unknown";
+  return overdue ? "due" : "matched";
+}
+const labels = {
+  loading: ["Checking this browser…", "", ""],
+  error: ["Backup status unavailable", "Review recovery", "recovery"],
+  empty: [
+    "This browser has no local records",
+    "Import an encrypted backup",
+    "transfer",
+  ],
+  missing: ["No full export recorded here", "Create full backup", "export"],
+  different: [
+    "Local records differ from the export",
+    "Create updated backup",
+    "export",
+  ],
+  pending: [
+    "Download requested · file unchecked",
+    "Check exported file",
+    "transfer",
+  ],
+  unknown: ["Current contents unconfirmed", "Compare with file", "transfer"],
+  due: ["Backup reminder due", "Create full backup", "export"],
+  matched: [
+    "File checked · records matched",
+    "View recovery details",
+    "recovery",
+  ],
+} as const;
+export function useRecoveryModel() {
+  const now = useClock(),
+    raw = usePref("fullEvidence"),
+    match = usePref("matchedFull"),
+    legacy = usePref("fullBackup"),
+    interval = usePref("backupDays", "30");
+  const state = backupState(raw, match, legacy, interval, now);
+  const zone = usePref("zone", "Asia/Kuala_Lumpur");
+  const revision = useSyncExternalStore(subscribeWorkspace, workspaceRevision);
+  const [reading, update] = useState<IndexRead>();
+  const [result, show] = useState<Comparison>();
+  const [checking, wait] = useState(false);
+  const generation = useRef(0);
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      generation.current++;
+    };
+  }, []);
+  useEffect(() => {
+    let active = true;
+    async function read() {
+      try {
+        const index = await workspaceIndex(!!raw);
+        const signature = raw ? await versions(index.rows) : undefined;
+        if (active) update({ revision, raw, count: index.count, signature });
+      } catch {
+        if (active) update({ revision, raw, count: 0, error: true });
+      }
+    }
+    void read();
+    return () => {
+      active = false;
+    };
+  }, [revision, raw]);
+  useEffect(() => {
+    show((previous) =>
+      previous?.raw === raw && previous.revision === revision
+        ? previous
+        : undefined,
+    );
+  }, [raw, revision]);
+  const current =
+    reading?.revision === revision && reading.raw === raw ? reading : undefined;
+  const comparison =
+    result?.raw === raw &&
+    result.revision === revision &&
+    result.at === state.verified
+      ? result
+      : undefined;
+  const mode = checking
+    ? "loading"
+    : recoveryAction(state, current, comparison);
+  const [title, action, target] = labels[mode];
   const alerts = usePref("backupAlerts", "true") === "true";
-  const dismissed = usePref("dismiss").split(",").includes(value.key);
+  const enabled =
+    alerts &&
+    mode !== "matched" &&
+    mode !== "loading" &&
+    (mode !== "unknown" || state.overdue || (!!state.legacy && !state.info));
+  const key =
+    mode === "different"
+      ? "backup-" + state.info?.id + "-different-" + state.days
+      : state.key;
+  const dismissed = usePref("dismiss").split(",").includes(key);
   const snoozed = usePref("snoozed")
     .split(",")
-    .includes(
-      day(new Date(now), usePref("zone", "Asia/Kuala_Lumpur")) +
-        "/" +
-        value.key,
+    .includes(day(new Date(now), zone) + "/" + key);
+  const hidden = dismissed || snoozed;
+  function format(stamp?: string, short = false) {
+    if (!stamp || !Number.isFinite(Date.parse(stamp))) return "Not recorded";
+    return (
+      new Date(stamp).toLocaleString(
+        "en-GB",
+        short
+          ? { day: "numeric", month: "short", timeZone: zone }
+          : { dateStyle: "medium", timeStyle: "medium", timeZone: zone },
+      ) + (short ? "" : " · " + zone)
     );
+  }
+  async function inspect(
+    file: Blob,
+    image: BackupImage,
+    rows: Row[],
+    snapshot: number,
+  ) {
+    if (!mounted.current) return "";
+    const ticket = ++generation.current;
+    const alive = () => mounted.current && ticket === generation.current;
+    wait(true);
+    try {
+      return await inspected(
+        file,
+        image,
+        rows,
+        () =>
+          alive() &&
+          workspaceRevision() === snapshot &&
+          pref("fullEvidence") === raw,
+        (baseline, at, equal) => {
+          if (alive() && snapshot === workspaceRevision())
+            show({ raw: baseline, at, equal, revision: snapshot });
+        },
+        alive,
+      );
+    } finally {
+      if (alive()) wait(false);
+    }
+  }
   return {
-    ...value,
-    enabled: alerts && value.state !== "verified",
-    hidden: dismissed || snoozed,
+    ...state,
+    mode,
+    title,
+    action,
+    target,
+    enabled,
+    key,
+    hidden,
+    format,
+    inspect,
+    comparison,
+    count: current?.error ? undefined : current?.count,
   };
+}
+export const RecoveryContext = createContext<ReturnType<
+  typeof useRecoveryModel
+> | null>(null);
+export function useBackupStatus() {
+  const value = useContext(RecoveryContext);
+  if (!value) throw Error("Missing recovery context");
+  return value;
 }
 export function useClock() {
   const [now, tick] = useState(Date.now);
@@ -146,25 +339,5 @@ export function useClock() {
     };
   }, []);
   return Math.max(now, Date.now());
-}
-export function useChanged(rows: Row[], signature?: string) {
-  const [current, update] = useState("");
-  useEffect(() => {
-    let stale = false;
-    if (signature)
-      void versions(rows)
-        .then((s) => {
-          if (!stale) update(s);
-        })
-        .catch(() => update(""));
-    return () => {
-      stale = true;
-    };
-  }, [rows, signature]);
-  return !signature || !current
-    ? ""
-    : signature === current
-      ? "Record versions match this export."
-      : "Local records differ from this export.";
 }
 export const fullCoverage = kinds.length;

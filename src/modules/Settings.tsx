@@ -28,7 +28,7 @@ export default function Settings() {
         <Toggle name="compact" label="Compact tables" />
         <Toggle name="motion" label="Reduce motion" />
       </section>
-      <section>
+      <section id="devices">
         <h2>Account & privacy</h2>
         <Account />
         <p>
@@ -39,7 +39,7 @@ export default function Settings() {
           masking does not encrypt data.
         </p>
         <p>
-          WILL OS 2.0 · {navigator.onLine ? "Online" : "Offline"}. Workspace
+          WILL OS 3.3 · {navigator.onLine ? "Online" : "Offline"}. Workspace
           records are stored in this browser. Gallery Manager saves selected
           copies to Cloudflare. Check the Codex Command Center for your
           connection status.{" "}

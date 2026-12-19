@@ -70,28 +70,65 @@ export const snapshot = z
   .refine((p) => new Set(p.rows.map((r) => r.id)).size === p.rows.length);
 const db = new Dexie("will-local-demo") as Dexie & { rows: Table<Row, string> };
 db.version(1).stores({ rows: "id,kind,updated" });
-export function useRecordCount() {
-  return useLiveQuery(() => db.rows.count(), []);
+// Every Dexie commit, including peer writes that retain timestamps, invalidates the in-memory comparison.
+let revision = 0;
+const watchers = new Set<() => void>();
+function invalidate() {
+  revision++;
+  watchers.forEach((fn) => fn());
+}
+Dexie.on("storagemutated", invalidate);
+if (typeof window !== "undefined")
+  window.addEventListener("pageshow", (e) => {
+    if (e.persisted) invalidate();
+  });
+export function subscribeWorkspace(fn: () => void) {
+  watchers.add(fn);
+  return () => {
+    watchers.delete(fn);
+  };
+}
+export const workspaceRevision = () => revision;
+export const readWorkspace = () => db.rows.toArray();
+export function workspaceIndex(includeVersions: boolean) {
+  return db.transaction("r", db.rows, async () => {
+    const count = await db.rows.count();
+    const rows: Pick<Row, "id" | "updated">[] = [];
+    if (includeVersions) {
+      await db.rows.orderBy("updated").eachKey((stamp, cursor) => {
+        rows.push({ id: cursor.primaryKey, updated: String(stamp) });
+      });
+      if (rows.length !== count) throw Error("Incomplete index");
+    }
+    return { count, rows };
+  });
+}
+async function queryRows(kind?: Kind | Kind[]) {
+  const data = await (
+    Array.isArray(kind)
+      ? db.rows.where("kind").anyOf(kind)
+      : kind
+        ? db.rows.where({ kind })
+        : db.rows
+  ).toArray();
+  return data.sort(
+    (a, b) =>
+      b.v.date.localeCompare(a.v.date) || b.updated.localeCompare(a.updated),
+  );
 }
 export function useRows(kind?: Kind | Kind[]) {
-  return useLiveQuery(
-    async () => {
-      const data = await (
-        Array.isArray(kind)
-          ? db.rows.where("kind").anyOf(kind)
-          : kind
-            ? db.rows.where({ kind })
-            : db.rows
-      ).toArray();
-      return data.sort(
-        (a, b) =>
-          b.v.date.localeCompare(a.v.date) ||
-          b.updated.localeCompare(a.updated),
-      );
-    },
-    [JSON.stringify(kind)],
-    [],
-  );
+  return useLiveQuery(() => queryRows(kind), [JSON.stringify(kind)], []);
+}
+// Presentation surfaces need to distinguish an empty table from a failed read.
+export function useRowRead(kind?: Kind | Kind[]) {
+  const read = useLiveQuery(async () => {
+    try {
+      return { rows: await queryRows(kind), failed: false };
+    } catch {
+      return { rows: [], failed: true };
+    }
+  }, [JSON.stringify(kind)]);
+  return { rows: read?.rows ?? [], failed: read?.failed, loading: !read };
 }
 export async function save(
   kind: Kind,
@@ -173,18 +210,21 @@ export function sameValues(a: Values, b: Values) {
     keys.length === Object.keys(b).length && keys.every((k) => a[k] === b[k])
   );
 }
+export function sameRow(a: Row, b: Row) {
+  return (
+    a.id === b.id &&
+    a.updated === b.updated &&
+    a.kind === b.kind &&
+    sameValues(a.v, b.v)
+  );
+}
 export function sameRows(a: Row[], b: Row[]) {
   const byId = new Map(a.map((r) => [r.id, r]));
   return (
     a.length === b.length &&
     b.every((r) => {
       const x = byId.get(r.id);
-      return (
-        x &&
-        x.updated === r.updated &&
-        x.kind === r.kind &&
-        sameValues(x.v, r.v)
-      );
+      return x && sameRow(x, r);
     })
   );
 }

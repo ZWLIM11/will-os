@@ -1,5 +1,5 @@
-import { useRecordCount } from "./database/store";
-import { useClock, useBackupStatus } from "./modules/backupStatus";
+import "./overview.css";
+import { useRecoveryModel, RecoveryContext } from "./modules/backupStatus";
 import { CalendarSession } from "./modules/Calendar";
 import { canonical, identityPath } from "../design/v1.mjs";
 import { Suspense, lazy, useEffect, useRef, useState } from "react";
@@ -16,7 +16,6 @@ import {
 } from "lucide-react";
 import { apps, phase, type Entry } from "./app/registry";
 
-import { Landscape } from "./components/Landscape";
 import { set, usePref } from "./app/prefs";
 
 import { OwnerButton, privateBuild } from "./app/Session";
@@ -74,62 +73,21 @@ function Cards({ list }: { list: Entry[] }) {
   );
 }
 import { Daily } from "./modules/Daily";
-import { Shortcuts, Pin, Alerts } from "./modules/Controls";
+import { Pin, Alerts } from "./modules/Controls";
 import { capture, captures, CaptureTools } from "./modules/Capture";
 import { useLayout } from "./app/prefs";
 function Overview() {
   const theme = canonical(usePref("theme", "Dark"));
   const { ids, hidden } = useLayout();
-  const backup = useBackupStatus(useClock());
-  const empty = useRecordCount() === 0 && backup.state === "empty";
   const focus = usePref("focus") === "true";
   return (
     <>
       <Daily />
-      {empty ? (
-        <section aria-label="Getting started">
-          <h2>This browser has no local records</h2>
-          <p>
-            Signing in opens your hosted gallery. Tasks, notes and finances stay
-            on each device.
-          </p>
-          <div className="row">
-            <button onClick={() => capture("Task")}>Start here</button>
-            <Link to="/app/settings#transfer">Import an encrypted backup</Link>
-          </div>
-        </section>
-      ) : (
-        backup.enabled &&
-        !backup.hidden && (
-          <section aria-label="Browser backup">
-            <small>Stored in this browser</small>
-            <p>{backup.title}</p>
-            <Link
-              to={
-                backup.state === "pending"
-                  ? "/app/settings#transfer"
-                  : "/app/settings#recovery"
-              }
-            >
-              {backup.state === "pending"
-                ? "Verify downloaded file"
-                : "Back up this browser"}
-            </Link>
-          </section>
-        )
-      )}
-      <Shortcuts hidden={hidden} />
       {!focus && (
-        <section className="hero">
-          <Landscape />
-          <small>01 &nbsp; / &nbsp; IDENTITY</small>
-          <h2>Me, Myself & I.</h2>
-          <p>Your public portfolio, projects and collections.</p>
-          <a
-            className="primary"
-            href={identityPath("", theme)}
-            rel="noopener noreferrer"
-          >
+        <section className="portfolio-line">
+          <h2>Portfolio</h2>
+          <Link to="/app/archive/gallery">Manage gallery</Link>
+          <a href={identityPath("", theme)} rel="noopener noreferrer">
             Open Me-Myself <ArrowUpRight />
           </a>
         </section>
@@ -283,19 +241,24 @@ function LocalResults({ query, hidden }: { query: string; hidden: string[] }) {
 }
 function Shell() {
   const records = usePref("searchRecords") === "true";
-  const hash = useLocation().hash;
+  const { hash, key: locationKey } = useLocation();
   useEffect(() => {
     if (!hash) return;
     let tries = 0;
     const timer = setInterval(() => {
       const el = document.getElementById(hash.slice(1));
       if (el) {
+        if (["devices", "transfer", "export", "recovery"].includes(el.id)) {
+          if (el instanceof HTMLDetailsElement) el.open = true;
+          el.tabIndex = -1;
+          el.focus({ preventScroll: true });
+        }
         el.scrollIntoView();
         clearInterval(timer);
       } else if (++tries > 30) clearInterval(timer);
     }, 100);
     return () => clearInterval(timer);
-  }, [hash]);
+  }, [hash, locationKey]);
   const path = useLocation().pathname.replace(/\/$/, "") || "/app";
   const app = apps.find((a) => a.route === path);
   const search = useRef<HTMLDialogElement>(null),
@@ -508,7 +471,10 @@ function Shell() {
             <Gear />
           </Link>
         </header>
-        <main id="main">
+        <main
+          id="main"
+          className={app?.id === "home" ? "today-page" : undefined}
+        >
           <div className="between">
             <div className="row">
               <small>THE SANCTUARY &nbsp; / &nbsp; {app?.label}</small>
@@ -528,9 +494,7 @@ function Shell() {
             </small>
           </div>
           <h1 tabIndex={-1}>
-            {app?.id === "home"
-              ? "Welcome, Will."
-              : app?.label || "Page unavailable"}
+            {app?.id === "home" ? "Today" : app?.label || "Page unavailable"}
           </h1>
           <Boundary key={path}>
             <Suspense fallback={<p role="status">Loading workspace…</p>}>
@@ -539,7 +503,7 @@ function Shell() {
           </Boundary>
           <footer className="between">
             <small>
-              WILL OS &nbsp; / &nbsp; 2.0{" "}
+              WILL OS &nbsp; / &nbsp; 3.3{" "}
               {privateBuild ? "private workspace" : "local demo"}
             </small>
             <small>MY WORLD. REDEFINED. &nbsp; MMXXVI</small>
@@ -551,10 +515,13 @@ function Shell() {
 }
 
 export default function Workspace() {
+  const model = useRecoveryModel();
   return (
     <BrowserRouter>
       <CalendarSession>
-        <Shell />
+        <RecoveryContext.Provider value={model}>
+          <Shell />
+        </RecoveryContext.Provider>
       </CalendarSession>
     </BrowserRouter>
   );

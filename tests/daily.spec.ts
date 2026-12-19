@@ -3,7 +3,7 @@ test("daily review is explicit, editable, stable after source deletion and safe 
   page,
 }) => {
   await page.goto("/app");
-  await page.getByLabel("Mask private previews").click();
+  await page.getByRole("button", { name: /^(Show|Hide) previews$/ }).click();
   const task = page.getByRole("button", { name: "Task", exact: true });
   await task.press("Enter");
   const form = page.getByRole("dialog");

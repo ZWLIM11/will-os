@@ -1,27 +1,26 @@
+import { Link } from "react-router-dom";
 import { key } from "../database/deletion";
 import {
   describe,
   generated,
-  useChanged,
   useBackupStatus,
-  useClock,
   fullCoverage,
 } from "./backupStatus";
 import { useFresh } from "../app/Session";
 import { useState, useEffect } from "react";
-import { useRows, download, applyRecovery, kinds } from "../database/store";
+import { useRowRead, download, applyRecovery, kinds } from "../database/store";
 import { seal } from "../database/crypto";
 import { usePref, set } from "../app/prefs";
 import { Transfer } from "./Transfer";
 export function Backup() {
   const verify = useFresh();
-  const rows = useRows(),
+  const { rows, failed, loading } = useRowRead(),
+    [busy, setBusy] = useState(false),
     [chosen, choose] = useState([...kinds]),
     [pwd, change] = useState(""),
     [msg, report] = useState(""),
     [quota, show] = useState("");
-  const status = useBackupStatus(useClock()),
-    changed = useChanged(rows, status.info?.signature),
+  const status = useBackupStatus(),
     historical = usePref("fileVerified"),
     other = usePref("otherVerification"),
     checkpoint = usePref("checkpointVerified"),
@@ -30,7 +29,7 @@ export function Backup() {
   const last = usePref("backup", "Never");
   useEffect(() => {
     navigator.storage
-      ?.estimate()
+      ?.estimate?.()
       .then((s) =>
         show(
           Math.round((s.usage || 0) / 1e6) +
@@ -38,101 +37,185 @@ export function Backup() {
             Math.round((s.quota || 0) / 1e6) +
             " MB",
         ),
-      );
+      )
+      .catch(() => show(""));
   }, [rows.length]);
   return (
     <section id="recovery">
-      <h2>Recovery center</h2>
-      <details>
-        <summary>Lost a device or moving to a new one?</summary>
-        <h3>Account access</h3>
-        <p>
-          Sign in on a trusted device. In Session &amp; Devices, revoke a lost
-          device if listed. This stops its hosted session. Records already
-          stored there remain readable.
-        </p>
-        <h3>Local records</h3>
-        <p>
-          This browser stores records without a separate vault lock. Your site
-          password cannot recover a missing database. Keep your device locked
-          when away.
-        </p>
-        <h3>Restore a backup</h3>
-        <p>
-          Open your encrypted file in the transfer section below with its
-          separate passphrase. Check the date, categories and changes before
-          confirming. Recover gallery drafts separately in Gallery.
-        </p>
-      </details>
-      <h3>Local inventory · {rows.length} records</h3>
-      <p>
-        IndexedDB · unencrypted · {quota}. Browser clearing can erase your work.
-        Signing in elsewhere does not copy these records. Last export generated
-        · {last}
-      </p>
-      <p>
-        <strong>{status.title}</strong>
-        <br />
-        {status.info ? (
-          <>
-            {status.info.records} records · {fullCoverage} categories ·
-            Generated {status.info.created}
-            <br />
-            {status.verified && (
-              <>
-                Matching file checked {status.verified}
-                <br />
-              </>
-            )}
-            {changed}
-          </>
-        ) : (
-          legacy && (
-            <>
-              Previous export · {legacy}. Reopen your complete file to check it.
-            </>
-          )
+      <div className="recovery-heading">
+        <div>
+          <h2>Recovery center</h2>
+          <p>
+            This browser only · Local records unencrypted · Automatic sync off
+          </p>
+        </div>
+        <Link to="/app/settings#devices">Lost a device?</Link>
+      </div>
+      <div className="evidence">
+        <div role="status">
+          <strong>{status.title}</strong>
+          {status.mode === "matched" && (
+            <p>Matched at {status.format(status.comparison?.at)}</p>
+          )}
+          {status.mode === "error" && (
+            <p>
+              Check browser storage and your saved file. Evidence may be
+              incomplete.
+            </p>
+          )}
+          {status.mode === "unknown" && (
+            <p>
+              Reopen your full file to compare the actual records. This
+              comparison lasts only in this open workspace.
+            </p>
+          )}
+        </div>
+        {status.action && status.target !== "recovery" && (
+          <Link
+            className="primary"
+            onClick={() => {
+              if (status.target === "export") choose([...kinds]);
+            }}
+            to={"/app/settings#" + status.target}
+          >
+            {status.action}
+          </Link>
         )}
-      </p>
-      <p>Last successful import · {recovered}</p>
-      <p>
+      </div>
+      <dl className="evidence-list">
+        <div>
+          <dt>Full export generated</dt>
+          <dd>
+            {status.format(status.info?.created || legacy)}
+            {status.info && (
+              <span>
+                {status.info.records} records · {fullCoverage} categories
+              </span>
+            )}
+          </dd>
+        </div>
+        <div>
+          <dt>Exact file reopened</dt>
+          <dd>{status.format(status.verified)}</dd>
+        </div>
+        <div>
+          <dt>Backup reminder · every {status.days} days</dt>
+          <dd>
+            {(status.info || legacy) && status.overdue ? "Due · " : ""}
+            {status.dueAt ? status.format(status.dueAt) : "No full export date"}
+          </dd>
+        </div>
+        <div>
+          <dt>Last successful import</dt>
+          <dd>{status.format(recovered)}</dd>
+        </div>
+        <div>
+          <dt>Restore rehearsal</dt>
+          <dd>No restore test recorded here</dd>
+        </div>
+        <div>
+          <dt>Local inventory</dt>
+          <dd>
+            {status.count === undefined
+              ? status.mode === "error"
+                ? "Unavailable"
+                : "Checking…"
+              : status.count + " records"}
+            {quota && <span>{quota} browser storage</span>}
+          </dd>
+        </div>
+      </dl>
+      <details>
+        <summary>Other checks and downloads</summary>
+        <p>Last export request · {status.format(last)}</p>
         {other && (
-          <>
-            Other file checked · {other}
-            <br />
-          </>
+          <p>
+            Other file checked · {other.split(" · ")[0]} ·{" "}
+            {status.format(other.split(" · ")[1])}
+          </p>
         )}
         {checkpoint && (
-          <>
-            Replacement checkpoint checked · {checkpoint}
-            <br />
-          </>
+          <p>Replacement checkpoint checked · {status.format(checkpoint)}</p>
         )}
         {historical && (
-          <>
-            Earlier check without file identity · {historical}
-            <br />
-          </>
+          <p>
+            Earlier check without file identity · {status.format(historical)}
+          </p>
         )}
-        Checking a file does not test a full restore or guarantee the file is
-        still available.
-      </p>
+        <p>
+          Opening a file checks readability at that time. It cannot prove the
+          file is still available or a restore succeeded.
+        </p>
+      </details>
+      <details>
+        <summary>How to recover after losing a device</summary>
+        <ol>
+          <li>
+            Keep a verified encrypted file somewhere accessible without this
+            device. Keep the passphrase separately.
+          </li>
+          <li>
+            Sign in on a trusted device and review{" "}
+            <Link to="/app/settings#devices">Session &amp; Devices</Link>.
+            Revoking a session leaves local records on the missing device.
+          </li>
+          <li>
+            Reopen your file, review the date and compare categories before
+            confirming any changes. Changes made after this backup on a lost
+            device are unknown.
+          </li>
+          <li>
+            Rehearse recovery in a disposable profile. Keep original photos
+            separately. A .willphotos file covers up to ten processed gallery
+            copies.
+          </li>
+        </ol>
+      </details>
+      <details>
+        <summary>What a full workspace backup covers</summary>
+        <p>
+          A complete .will file covers all {fullCoverage} categories, including
+          empty categories, local attachments and saved planning records. Limit
+          30,000 records and 50,000,000 bytes before encryption.
+        </p>
+        <p>
+          Keep separate copies of spreadsheet sources and originals.
+          Preferences, tab drafts, deletion history, verification evidence,
+          unsaved previews, sign-in, hosted gallery and the companion
+          installation are outside this export.
+        </p>
+      </details>
+      {failed && (
+        <p role="alert">
+          Local records unavailable. Check storage before exporting.
+        </p>
+      )}
+      <h3 id="export" tabIndex={-1}>
+        Export this browser
+      </h3>
       <p>
-        Keep a verified encrypted copy and your original photos separately.
-        Excludes hosted gallery photos and drafts, account secrets, device
-        preferences, unsaved drafts, source spreadsheets and live Codex
-        sessions. Local archive files and saved Codex planning records are
-        included when selected. Limit 30,000 records and 50 MB before
-        encryption.
+        {chosen.length === kinds.length
+          ? "Full workspace"
+          : "Partial selection"}{" "}
+        · {chosen.length} of {kinds.length} categories
       </p>
+      {chosen.length !== kinds.length && (
+        <button onClick={() => choose([...kinds])}>
+          Select all categories
+        </button>
+      )}{" "}
       <button
-        onClick={async () =>
-          report(
-            (await navigator.storage?.persist())
-              ? "Persistence granted"
-              : "Persistence unavailable",
-          )
-        }
+        onClick={async () => {
+          try {
+            report(
+              (await navigator.storage?.persist?.())
+                ? "Persistence granted"
+                : "Persistence unavailable",
+            );
+          } catch {
+            report("Persistence unavailable");
+          }
+        }}
       >
         Request persistent storage
       </button>
@@ -164,9 +247,23 @@ export function Backup() {
         />
       </label>
       <button
-        disabled={pwd.length < 12 || !rows.some((r) => chosen.includes(r.kind))}
+        disabled={
+          busy ||
+          loading ||
+          failed ||
+          pwd.length < 12 ||
+          status.count === undefined ||
+          rows.length !== status.count ||
+          (!rows.some((r) => chosen.includes(r.kind)) &&
+            !(
+              status.info &&
+              chosen.length === kinds.length &&
+              status.count === 0
+            ))
+        }
         onClick={async () => {
           try {
+            setBusy(true);
             if (!(await verify("Export encrypted backup"))) return;
             const selected = rows.filter((r) => chosen.includes(r.kind));
             const file = await seal(selected, pwd, chosen);
@@ -190,18 +287,22 @@ export function Backup() {
             report("Encrypted file generated. Verify the download.");
           } catch {
             report("Backup failed. Check size (50 MB maximum).");
+          } finally {
+            setBusy(false);
           }
         }}
       >
         Export encrypted backup
       </button>
       <p role="status">{msg}</p>
-      <Transfer rows={rows} />
+      <Transfer />
       <details>
         <summary>Danger zone</summary>
         <button
           onClick={async () => {
             if (
+              !failed &&
+              !loading &&
               (await verify("Erase local records")) &&
               confirm(
                 "Permanently delete all records and deletion history on this origin? Settings remain.",

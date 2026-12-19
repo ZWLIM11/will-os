@@ -1,11 +1,13 @@
+import { Shortcuts } from "./Controls";
+import { RecoverySummary } from "./RecoverySummary";
 import { CalendarOverview } from "./Calendar";
 import { completionDate, completed } from "./activity";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Plus, ArrowUpRight } from "lucide-react";
-import { useRows, type Row } from "../database/store";
+import { Plus, Check, ArrowUpRight } from "lucide-react";
+import { useRowRead, type Row } from "../database/store";
 import { day, usePref, set } from "../app/prefs";
-import { capture, captures } from "./Capture";
+import { capture } from "./Capture";
 import { cash, rm, net } from "./money";
 import { useLayout } from "../app/prefs";
 import { complete, undoCompletion } from "../database/store";
@@ -33,6 +35,7 @@ function useWidgets() {
     .filter((i) => !!widgets[i]);
   return {
     order,
+    profile,
     save: (ids: number[]) => set(key, ids.join(",")),
     reset: () => set(key, defaults.join(",")),
   };
@@ -135,7 +138,7 @@ function Week({ today, rows }: { today: string; rows: Row[] }) {
 }
 export function Daily() {
   const [change, remember] = useState<Awaited<ReturnType<typeof complete>>>();
-  const { order } = useWidgets(),
+  const { order, profile } = useWidgets(),
     { hidden } = useLayout(),
     [now, clock] = useState(new Date()),
     zone = usePref("zone", "Asia/Kuala_Lumpur"),
@@ -146,13 +149,7 @@ export function Daily() {
     const interval = setInterval(() => clock(new Date()), 30000);
     return () => clearInterval(interval);
   }, []);
-  const hour = Number(
-    now.toLocaleTimeString("en-GB", {
-      hour: "2-digit",
-      timeZone: zone,
-    }),
-  );
-  const rows = useRows([
+  const { rows, failed, loading } = useRowRead([
     "agenda",
     "note",
     "finance",
@@ -165,7 +162,11 @@ export function Daily() {
     due = agenda.filter((r) => r.v.date === today),
     active = agenda
       .filter((r) => r.v.status !== "Done")
-      .sort((a, b) => (a.v.date + a.v.time).localeCompare(b.v.date + b.v.time));
+      .sort((a, b) =>
+        (a.v.date + (a.v.time || "24:00")).localeCompare(
+          b.v.date + (b.v.time || "24:00"),
+        ),
+      );
   const spending = rows.filter(
       (r) =>
         r.kind === "finance" &&
@@ -200,15 +201,24 @@ export function Daily() {
   const finished = completed(agenda, today, today);
   const cards = [
     <>
-      <h3>
-        {due.length
-          ? `${due.filter((r) => r.v.status === "Done").length} of ${due.length} complete today`
-          : "No tasks due today"}
-      </h3>
-      <p>
-        {active.filter((r) => r.v.date < today).length} overdue · {today}
-      </p>
-      <p>{finished.length} completed today</p>
+      <div className="agenda-counts">
+        {due.length > 0 && (
+          <span>
+            {due.filter((r) => r.v.status === "Done").length} of {due.length}{" "}
+            complete today
+          </span>
+        )}
+        {active.some((r) => r.v.date < today) && (
+          <span>{active.filter((r) => r.v.date < today).length} overdue</span>
+        )}
+        {finished.length > 0 && <span>{finished.length} completed today</span>}
+      </div>
+      {!active.some((r) => r.v.date <= today) && (
+        <div className="between">
+          Nothing due today
+          <button onClick={() => capture("Task")}>Add task</button>
+        </div>
+      )}
       <CalendarOverview />
       {change && (
         <button
@@ -226,13 +236,15 @@ export function Daily() {
           Undo completion
         </button>
       )}
-      {active.slice(0, 4).map((r) => (
-        <div className="between" key={r.id}>
+      {active.slice(0, 5).map((r) => (
+        <div className="today-task" key={r.id}>
           <Link to={"/app/life/calendar#" + r.id}>
-            {r.v.date < today ? "Overdue · " : ""}
-            {r.v.priority === "High" ? "High priority · " : ""}
-            {r.v.date === today ? "Today" : r.v.date} {r.v.time} ·{" "}
-            {masked ? "Private task" : r.v.title}
+            <span>{masked ? "Private task" : r.v.title}</span>
+            <span className="due-date">
+              {r.v.date < today ? "Overdue · " : ""}
+              {r.v.priority === "High" ? "High priority · " : ""}
+              {r.v.date === today ? "Today" : r.v.date} {r.v.time}
+            </span>
           </Link>
           <button
             onClick={() =>
@@ -241,12 +253,12 @@ export function Daily() {
                 .catch(() => alert("Could not update task."))
             }
           >
-            Done
+            <Check /> Done
           </button>
         </div>
       ))}
       <Link to="/app/life/calendar">
-        {active.length ? "Edit in calendar" : "Plan your day"} <ArrowUpRight />
+        View all tasks <ArrowUpRight />
       </Link>
     </>,
     <>
@@ -306,17 +318,26 @@ export function Daily() {
   ];
   return (
     <>
-      <div className="between">
-        <p>
-          Good {hour < 12 ? "morning" : hour < 18 ? "afternoon" : "evening"} ·{" "}
+      <div className="today-head">
+        <div>
           {now.toLocaleDateString("en-GB", {
             dateStyle: "full",
             timeZone: zone,
-          })}{" "}
-          {zone}
-        </p>
-        <div className="row">
-          {(Object.keys(captures) as (keyof typeof captures)[]).map((k) => (
+          })}
+        </div>
+        <select
+          className="today-profile"
+          aria-label="Profile"
+          value={profile}
+          onChange={(e) => set("profile", e.target.value)}
+        >
+          {["Personal", "Professional", "Developer"].map((label) => (
+            <option key={label}>{label}</option>
+          ))}
+        </select>
+
+        <div className="capture-list">
+          {(["Task", "Expense", "Note", "Journal"] as const).map((k) => (
             <button key={k} onClick={() => capture(k)}>
               <Plus />
               {k}
@@ -324,31 +345,54 @@ export function Daily() {
           ))}
         </div>
       </div>
-      <div className="daily">
-        {order
-          .filter(
-            (i) =>
-              !hidden.includes(
-                ["calendar", "finance", "vault", "projects", "finance", "-"][i],
-              ),
-          )
-          .map((i) => (
-            <section key={i} className={i === 0 || i === 5 ? "wide" : ""}>
-              <h2>
-                <small>{widgets[i]}</small>
-              </h2>
-              {cards[i]}
-            </section>
-          ))}
+      <div className="today-grid">
+        <div className="today-side">
+          <RecoverySummary />
+          <Shortcuts hidden={hidden} />
+        </div>
+        <div className="daily">
+          {loading ? (
+            <p role="status">Loading today’s records…</p>
+          ) : failed ? (
+            <p role="alert">
+              Could not read local records. Check this browser’s storage.
+            </p>
+          ) : (
+            order
+              .filter(
+                (i) =>
+                  !hidden.includes(
+                    [
+                      "calendar",
+                      "finance",
+                      "vault",
+                      "projects",
+                      "finance",
+                      "-",
+                    ][i],
+                  ),
+              )
+              .map((i) => (
+                <section key={i} className={i === 0 ? "next-up" : ""}>
+                  <h2>{i === 0 ? "Next up" : widgets[i]}</h2>
+                  {cards[i]}
+                </section>
+              ))
+          )}
+        </div>
       </div>
-      <p>
+      <p className="daily-foot">
         <Link to="/app/work/journal">Review today in Journal →</Link>
         <br />
         Local records · {zone} ·{" "}
         {updated
           ? "Last change " +
             new Date(updated).toLocaleString("en-GB", { timeZone: zone })
-          : "No activity yet"}
+          : failed
+            ? "Unavailable"
+            : loading
+              ? "Checking…"
+              : "No activity yet"}
       </p>
     </>
   );

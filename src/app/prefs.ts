@@ -6,7 +6,13 @@ if (typeof window !== "undefined")
       listeners.forEach((fn) => fn());
   });
 export function pref(key: string, fallback = "") {
-  return localStorage.getItem("will." + key) ?? fallback;
+  try {
+    return localStorage.getItem("will." + key) ?? fallback;
+  } catch {
+    if (["fullEvidence", "matchedFull", "fullBackup"].includes(key))
+      return "unavailable";
+    return fallback;
+  }
 }
 export function set(key: string, value: string) {
   localStorage.setItem("will." + key, value);

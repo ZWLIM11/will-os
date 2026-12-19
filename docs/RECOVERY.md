@@ -46,11 +46,19 @@ Agenda completedOn is the chosen local calendar day. Legacy completions fall bac
 
 See [the V3.2 recovery decision](V32_READINESS.md) for device loss, the offline benchmark and outstanding physical acceptance.
 
-## V3.2 local verification
+## V3.3 local verification
 
-Overview, Settings and Notifications use the same 7, 14, 30 or 60 day schedule. Generating a full export requests a download. It cannot confirm the file was saved. Reopen the exact encrypted file to match its SHA-256 fingerprint. A partial, older or legacy file check and a replacement checkpoint stay separate. With no tracked fingerprint, a complete reopened image matching all current records can establish a baseline. Legacy timestamps alone do not prove coverage. Settings compares record IDs and update times, which cannot detect edits that preserve both.
+Open **Overview → This browser only** or **Settings → Recovery**. Local workspace records are unencrypted. Automatic sync is off. Signing in on a second device cannot tell you how many records were on a missing laptop. Use device controls (`#devices`) to revoke hosted access. This leaves local copies on that device intact.
 
-Only optional browser preferences hold the fingerprint, count, dates and version digest. Clearing them loses that evidence. Snoozing or dismissing hides a reminder and leaves the evidence intact. Reopening proves readability at that time only. Rehearse a restore in an isolated profile and keep original photos separately.
+1. Wait for the browser read. A read error calls for review. An empty browser with no export offers import or a fresh start. A nonempty one without an export offers creation. In Settings use `#export` for a new full backup. Keep the file and its passphrase safe separately. A download request cannot confirm a saved file.
+2. In `#transfer` reopen the actual encrypted file. Preview validates and compares without importing records. Cancel before confirming any import. A SHA-256 match identifies the tracked file. If no fingerprint exists, only a complete eligible file matching the current snapshot can establish one. A partial, legacy or different older file, a replacement checkpoint and a gallery archive stay separate.
+3. A count or ID/time digest difference is evidence of change. Equal metadata leaves content unconfirmed. A current comparison checks every record, including attachment bytes, regardless of row order. Confirmed differences take priority over a past check, even after deleting the last record. Create an updated export in that case.
+4. A fresh match lasts only in this workspace session. After reload, peer writes or baseline changes, compare again if needed. An overdue match offers creation. With uncertain content, compare first. File creation, reopening, due date, last import and restore practice appear separately under `#recovery`. Import and preview cannot prove an independent restore.
+5. Choose 7, 14, 30 or 60 days. Times use the configured zone, initially Asia/Kuala_Lumpur. Snooze lasts until local midnight. Dismissal applies to the reminder key. Disabling reminders keeps the status available. Clearing browser preferences loses optional evidence such as file fingerprints, version digests and dates.
+
+**Device review** — In isolated test profiles on a Windows laptop and a physical phone, use synthetic records. Check capture, masking, keyboard focus, screen reader announcements, enlarged text, saving and reopening files, task switching and offline recovery. Rehearse a restore in a separate empty profile. Keep original photos separately. Never erase the source profile as a test.
+
+**Rollback** — Stop changes and retain all backups. Run the previous V3.2 build from 8ec1910 in a separate local checkout and disposable profile. No schema or file conversion is needed. Its ID/time checks can miss edits, so independently verify contents before relying on a file. Never clear site data to roll back the interface.
 
 ## V3.2 transfer prototype
 

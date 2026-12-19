@@ -25,7 +25,7 @@ test("only reopening the latest complete download clears verification across tab
     current = await save();
   await page.getByLabel("finance (0)", { exact: true }).uncheck();
   const partial = await save();
-  const prompt = overview.getByText("Verify downloaded file");
+  const prompt = overview.getByText("Check exported file");
   await expect(prompt).toBeVisible();
   await page.getByText("Merge from another device").click();
   async function inspect(path: string, password = pass) {
@@ -41,7 +41,7 @@ test("only reopening the latest complete download clears verification across tab
   }
   await inspect(current);
   await expect(
-    page.getByText("Full export verified", { exact: true }),
+    page.getByText("File checked · records matched", { exact: true }),
   ).toBeVisible();
   await expect(prompt).toHaveCount(0);
   await overview.getByRole("button", { name: "Note", exact: true }).click();
@@ -63,7 +63,7 @@ test("Overview and notifications agree for each schedule and dismissal", async (
     [30, 29],
   ]) {
     await page.evaluate(
-      ([days, age]) => {
+      async ([days, age]) => {
         const id = "a".repeat(64);
         localStorage.setItem("will.backupDays", String(days));
         localStorage.setItem(
@@ -71,8 +71,16 @@ test("Overview and notifications agree for each schedule and dismissal", async (
           JSON.stringify({
             id,
             created: new Date(Date.now() - age * 86400000).toISOString(),
-            records: 1,
-            signature: id,
+            records: 0,
+            signature: Array.from(
+              new Uint8Array(
+                await crypto.subtle.digest(
+                  "SHA-256",
+                  new TextEncoder().encode("[]"),
+                ),
+              ),
+              (v) => v.toString(16).padStart(2, "0"),
+            ).join(""),
           }),
         );
         localStorage.setItem(
@@ -83,18 +91,27 @@ test("Overview and notifications agree for each schedule and dismissal", async (
       [days, age],
     );
     await page.reload();
-    await page.getByText("Welcome, Will.").waitFor();
+    await page.getByRole("heading", { level: 1, name: "Today" }).waitFor();
     const due = age >= days ? 1 : 0;
+    const region = page.getByRole("region", { name: "Recovery status" });
     await expect(
-      page.getByRole("region", { name: "Browser backup" }),
-    ).toHaveCount(due);
+      region.getByText("Current contents unconfirmed"),
+    ).toBeVisible();
+    await expect(region.getByText(/Backup reminder due/)).toHaveCount(due);
     await page.getByRole("button", { name: /Notifications/ }).click();
     const dialog = page.getByRole("dialog", { name: "Notifications" });
-    await expect(dialog.getByText(/Full backup due/)).toHaveCount(due);
+    await expect(dialog.getByText(/Current contents unconfirmed/)).toHaveCount(
+      due,
+    );
     if (due) await dialog.getByText("Dismiss", { exact: true }).click();
     await page.keyboard.press("Escape");
     await expect(
-      page.getByRole("region", { name: "Browser backup" }),
-    ).toHaveCount(0);
+      region.getByText("Current contents unconfirmed"),
+    ).toBeVisible();
+    await page.getByRole("button", { name: /Notifications/ }).click();
+    await expect(dialog.getByText(/Current contents unconfirmed/)).toHaveCount(
+      0,
+    );
+    await page.keyboard.press("Escape");
   }
 });

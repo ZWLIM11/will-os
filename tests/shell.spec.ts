@@ -40,7 +40,7 @@ for (const width of [360, 390, 768, 1024, 1440])
   test("shell " + width, async ({ page }) => {
     await page.setViewportSize({ width, height: 840 });
     await page.goto("/app");
-    await expect(page.locator("h1")).toContainText("Will");
+    await expect(page.locator("h1")).toHaveText("Today");
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth),
     ).toBeLessThanOrEqual(width);

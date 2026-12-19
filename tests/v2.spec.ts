@@ -18,7 +18,7 @@ test("daily captures persist, recover opted-in drafts and support undo", async (
   await page.goto("/app");
   await expect(page.getByText("0 of 1 complete today")).toBeVisible();
   await expect(page.getByText("Write synthetic recap")).toHaveCount(0);
-  await page.getByLabel("Mask private previews").click();
+  await page.getByRole("button", { name: /^(Show|Hide) previews$/ }).click();
   await expect(page.getByText(/Write synthetic recap/)).toBeVisible();
   await page.getByRole("button", { name: "Done", exact: true }).click();
   await expect(page.getByText("1 of 1 complete today")).toBeVisible();
@@ -70,7 +70,9 @@ test("recurrence creates one successor and note history restores an edit", async
 
 test("palette, profile pins, alerts and silver theme", async ({ page }) => {
   await page.goto("/app");
-  await expect(page.getByText("Welcome, Will.")).toBeVisible();
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Today" }),
+  ).toBeVisible();
   await page.keyboard.press("Control+k");
   await page
     .getByRole("textbox", { name: "Search", exact: true })
@@ -163,7 +165,7 @@ test("inventory, media progress, manual coordinates and summaries stay local", a
   await page.getByText("Save record").click();
   await expect(page.getByText("Practice book")).toBeVisible();
   await page.goto("/app/life/inventory");
-  await page.getByLabel("Mask private previews").click();
+  await page.getByRole("button", { name: /^(Show|Hide) previews$/ }).click();
   await page.getByText("Add possession").click();
   await page.getByLabel("Title").fill("Fixture camera");
   await page.getByLabel("Purchase price").fill("32.20");

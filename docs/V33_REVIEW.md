@@ -1,0 +1,48 @@
+# Sanctuary 3.3 · Overview and recovery review
+
+[Plan](plans/WILL_OS_V3_3_SANCTUARY.md) · [Recovery guide](RECOVERY.md) · [Validation log](../PROGRESS.md)
+
+Milestone A is a local candidate. The previous release is V3.2. No service, database version, export format, paid dependency or account setting changes. The public site and Me-Myself are outside this change.
+
+## What to inspect
+
+Open Overview. In the default Personal profile, check today’s tasks, the four capture buttons and the recovery action. Switch profiles to see your selected widgets. Turn on masking before sharing the screen. In Settings, check the exact file date and import history separately. Look for these outcomes in an isolated practice profile.
+
+| Evidence in this browser | Expected action |
+| --- | --- |
+| Read or comparison in progress | Wait without an empty-state prompt |
+| Read failure or malformed evidence | Review recovery |
+| Empty, no export history | Import an encrypted backup or start a task |
+| Local records and no full export | Create full backup |
+| Confirmed addition, deletion or change | Create updated backup, even if the file was checked |
+| Download requested, exact file unchecked | Check exported file |
+| Legacy history, reloaded workspace or uncertain contents | Compare with file |
+| Current match past the scheduled interval | Create full backup |
+| Current match within the interval | View recovery details |
+
+The browser stores existing optional file evidence. The new comparison is temporary. Reordering records has no effect. Changing the body of a note or attachment while retaining the ID and timestamp matters. If another tab saves while the comparison runs, the old result cannot certify the new data. Preview writes no workspace rows. A matching file might later be lost or deleted.
+
+## Reproduce locally
+
+Use an isolated checkout with the locked dependencies and Chrome. Run `npm run verify`. The visual test uses fictional tasks in a disposable browser. It writes screenshots only when you set a destination. After building, use these commands from the repository in PowerShell.
+
+```powershell
+$env:V33_EVIDENCE = "test-results/layout"
+npx --no-install playwright test overview-visual.spec.ts
+```
+
+Save the images outside Playwright’s results folder before another run. The comparison for this review used the V3.2 code at 8108b4c and the local A build with the same synthetic fixture. Each run produces Overview and Recovery images at 390 × 844 and 1440 × 960. On the laptop, check the position of the recovery column. On the phone, check the order of urgent and quiet states. Repeat with enlarged text, keyboard navigation, four themes and bilingual titles. Inspect the [device review and rollback steps](RECOVERY.md#v33-local-verification) before any release.
+
+## Changed areas
+
+| Area | Files |
+| --- | --- |
+| Overview and navigation | `src/Workspace.tsx`, `src/overview.css`, `src/modules/Daily.tsx`, `Capture.tsx`, `Controls.tsx`, `RecoverySummary.tsx` |
+| Status, guidance and actions | `src/modules/backupStatus.ts`, `Backup.tsx`, `Settings.tsx`, `Transfer.tsx`, `src/app/Session.tsx`, `prefs.ts` |
+| Snapshot, comparison and inventory | `src/database/store.ts`, `src/database/recovery.ts` |
+| Tests | `tests/sanctuary.spec.ts`, `overview-visual.spec.ts` and existing session, daily, alert, transfer, private and shell tests |
+| Documentation | Root guides and trackers, both master plan copies, the [documentation index](README.md), plans, recovery, operations and V3 roadmaps |
+
+## Remaining gates
+
+A physical phone and Windows laptop still need independent checks. Simulated screens cannot establish native picker behavior, keyboard occlusion or actual offline restore readiness. A real recovery rehearsal requires its own authorization. A release also needs separate approval. Steps B through D are listed in the [task register](ROADMAP_V3.md).

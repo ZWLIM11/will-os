@@ -1,5 +1,12 @@
 # WILL OS releases
 
+## V3.3 Sanctuary · A · unreleased
+
+- Overview puts today's tasks, quick capture and a compact recovery summary first. Keep using your profile, widgets and shortcuts.
+- Recovery now distinguishes requesting a download, reopening the exact file and comparing records. A comparison includes attachment contents and expires when the browser reloads or the workspace changes.
+- Jump to export, import, comparison or device help from Overview. Reminder settings leave the underlying history visible. Device revocation explains which records stay on the device.
+- The repository now opens with a shorter guide and a [documentation index](docs/README.md).
+
 ## V3.2 release · 19 December 2026 UTC
 
 Released V3.2 at 8ec1910 through the existing main branch Cloudflare integration. Verified the deployed commit and signed-out routes. The offline rehearsal remains outside production.

@@ -1,6 +1,6 @@
 import { Comparison } from "./Comparison";
 import { history, key, remember } from "../database/deletion";
-import { inspected } from "./backupStatus";
+import { useBackupStatus } from "./backupStatus";
 import { useLocation } from "react-router-dom";
 import { useState, useMemo, useEffect } from "react";
 import { useFresh } from "../app/Session";
@@ -8,6 +8,8 @@ import { set, usePref } from "../app/prefs";
 import { unseal, seal, type BackupImage } from "../database/crypto";
 import { planRecovery, isComplete } from "../database/recovery";
 import {
+  readWorkspace,
+  workspaceRevision,
   applyRecovery,
   sameRows,
   kinds,
@@ -17,7 +19,8 @@ import {
 } from "../database/store";
 
 type Review = { image: BackupImage; local: Row[]; log: string };
-export function Transfer({ rows }: { rows: Row[] }) {
+export function Transfer() {
+  const status = useBackupStatus();
   const verify = useFresh();
   const log = usePref(key);
   useEffect(() => {
@@ -89,13 +92,15 @@ export function Transfer({ rows }: { rows: Row[] }) {
         const included = kinds.filter((k) =>
           image.rows.some((r) => r.kind === k),
         );
+        const snapshot = workspaceRevision();
+        const rows = await readWorkspace();
         planRecovery(rows, image, included, []);
         reset();
         history(log);
         open({ image, local: rows, log });
         select(included);
         try {
-          const detail = await inspected(file, image, rows);
+          const detail = await status.inspect(file, image, rows, snapshot);
           report("File verified. No records changed. " + detail);
         } catch {
           report(
@@ -219,7 +224,11 @@ export function Transfer({ rows }: { rows: Row[] }) {
     );
   }
   return (
-    <details id="transfer" open={target === "#transfer" || undefined}>
+    <details
+      tabIndex={-1}
+      id="transfer"
+      open={target === "#transfer" || undefined}
+    >
       <summary>Merge from another device or verify a backup</summary>
       <p>
         Open a trusted .will file here. Merge keeps unrelated records. Items
@@ -255,8 +264,9 @@ export function Transfer({ rows }: { rows: Row[] }) {
           <>
             <h3>Review before importing</h3>
             <p>
-              Version {review.image.version} · {review.image.created} ·{" "}
-              {review.image.rows.length} records
+              Version {review.image.version} ·{" "}
+              {status.format(review.image.created)} · {review.image.rows.length}{" "}
+              records
             </p>
             <p>
               {isComplete(review.image)
@@ -323,6 +333,10 @@ export function Transfer({ rows }: { rows: Row[] }) {
                   )}
                   <p>
                     Local {c.local} · File {c.file}
+                  </p>
+                  <p>
+                    In this file only {c.incomingOnly} · In this browser only{" "}
+                    {c.localOnly} · Different {c.different} · Same {c.same}
                   </p>
                   <small>
                     Add {c.add} · Update {c.update} · Conflicts {c.conflicts} ·

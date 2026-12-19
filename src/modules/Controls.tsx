@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 import { Bell, Star } from "lucide-react";
 import { apps, type Entry } from "../app/registry";
 import { pref, day, set, usePref } from "../app/prefs";
-import { useRows } from "../database/store";
+import { useRowRead } from "../database/store";
 import { Choice, Toggle } from "../components/UI";
 function list(key: string) {
   return pref(key).split(",").filter(Boolean);
@@ -72,10 +72,16 @@ export function Pin({ app }: { app?: Entry }) {
   useEffect(() => {
     if (!app || app.id === "home") return;
     const k = "recent." + profile;
-    set(
-      k,
-      [app.id, ...list(k).filter((id) => id !== app.id)].slice(0, 6).join(","),
-    );
+    try {
+      set(
+        k,
+        [app.id, ...list(k).filter((id) => id !== app.id)]
+          .slice(0, 6)
+          .join(","),
+      );
+    } catch {
+      /* Optional history must not prevent navigation when storage is unavailable. */
+    }
   }, [app, profile]);
   return app && app.id !== "home" ? (
     <button
@@ -90,7 +96,12 @@ export function Pin({ app }: { app?: Entry }) {
 export function Alerts() {
   const [visible, mount] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null),
-    rows = useRows(["agenda", "finance", "inventory", "codexTask"]);
+    { rows, failed, loading } = useRowRead([
+      "agenda",
+      "finance",
+      "inventory",
+      "codexTask",
+    ]);
   const masked = usePref("privacy", "true") === "true",
     read = usePref("read").split(","),
     dismissed = usePref("dismiss").split(",");
@@ -98,7 +109,7 @@ export function Alerts() {
     renewals = usePref("billAlerts", "true") === "true",
     codex = usePref("codexAlerts", "true") === "true";
   const now = useClock(),
-    backup = useBackupStatus(now);
+    backup = useBackupStatus();
   const zone = usePref("zone", "Asia/Kuala_Lumpur");
   const today = day(new Date(now), zone);
   const horizon = Number(usePref("reminderDays", "7"));
@@ -137,7 +148,9 @@ export function Alerts() {
       if (!due || due > until) return [];
       const type =
         kind === "agenda" && tasks && v.status !== "Done"
-          ? v.type || "Task"
+          ? masked
+            ? "Task"
+            : v.type || "Task"
           : kind === "finance" && renewals && v.type === "Subscription"
             ? "Renewal"
             : kind === "inventory" && warranties
@@ -172,7 +185,7 @@ export function Alerts() {
     alerts.push({
       key: backup.key,
       title: backup.title,
-      route: "/app/settings#recovery",
+      route: "/app/settings#" + backup.target,
     });
   if (!navigator.onLine)
     alerts.push({
@@ -216,7 +229,13 @@ export function Alerts() {
                 Show snoozed ({pending.length - active.length})
               </button>
             )}
-            {!pending.length && <p>All caught up.</p>}
+            {failed ? (
+              <p role="alert">Local reminders unavailable.</p>
+            ) : (
+              !loading &&
+              backup.mode !== "loading" &&
+              !pending.length && <p>All caught up.</p>
+            )}
             {active.map((a) => (
               <article key={a.key}>
                 <Link

@@ -96,12 +96,15 @@ export function CaptureTools() {
         <Plus />
       </button>
       <button
-        title={masked ? "Show private previews" : "Hide private previews"}
-        aria-label="Mask private previews"
-        aria-pressed={masked}
+        title={masked ? "Show previews" : "Hide previews"}
+        aria-label={masked ? "Show previews" : "Hide previews"}
+
         onClick={() => set("privacy", String(!masked))}
       >
         {masked ? <EyeOff /> : <Eye />}
+        <span className="mask-label">
+          {masked ? "Show previews" : "Hide previews"}
+        </span>
       </button>
       <dialog
         ref={dialog}

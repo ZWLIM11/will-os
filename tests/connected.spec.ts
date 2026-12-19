@@ -152,12 +152,14 @@ test("combined site protects setup, private files and owner sessions in local wo
     );
     await page.getByRole("button").click();
     expect((await result).status()).toBe(303);
-    await expect(page.getByText("Welcome, Will.")).toBeVisible();
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Today" }),
+    ).toBeVisible();
     for (const entry of apps) {
       const loaded = await page.goto(origin + entry.route);
       expect(loaded?.status()).toBe(200);
       await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-        entry.id === "home" ? "Welcome, Will." : entry.label,
+        entry.id === "home" ? "Today" : entry.label,
       );
       await expect(page.getByText("Loading workspace…")).toHaveCount(0);
       await expect(page.locator("main")).not.toContainText("Unable to load");
@@ -273,7 +275,9 @@ test("combined site protects setup, private files and owner sessions in local wo
     ).toBe(401);
     await page.getByLabel("Password").fill(phrase);
     await page.getByRole("button").click();
-    await expect(page.getByText("Welcome, Will.")).toBeVisible();
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Today" }),
+    ).toBeVisible();
     const secondary = await browser.newContext({ ignoreHTTPSErrors: true });
     try {
       const next = randomBytes(23).toString("hex");
@@ -289,9 +293,11 @@ test("combined site protects setup, private files and owner sessions in local wo
       await page.goto(origin + "/app/settings");
       await expect(page.getByText("Other", { exact: true })).toBeVisible();
       await page.getByRole("button", { name: "Revoke", exact: true }).click();
+      await expect(page.getByText(/This ends hosted access/)).toBeVisible();
       await page.getByLabel("Current owner password").fill(phrase);
       await page.getByRole("button", { name: "Verify and continue" }).click();
       await expect(page.getByRole("dialog")).toHaveCount(0);
+      await expect(page.getByText(/Hosted access revoked/)).toBeVisible();
       expect(
         (await secondary.request.get(origin + "/api/session")).status(),
       ).toBe(401);

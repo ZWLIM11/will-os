@@ -22,13 +22,11 @@ test("attachment comparison hides raw files and a suppressed download stays unve
   const inspect = async (row: Row) => {
     const data = await seal([row], pass, ["document"]);
     await page.getByLabel("Transfer passphrase").fill(pass);
-    await page
-      .getByLabel("Open transfer")
-      .setInputFiles({
-        name: "example.will",
-        mimeType: "application/octet-stream",
-        buffer: Buffer.from(await data.arrayBuffer()),
-      });
+    await page.getByLabel("Open transfer").setInputFiles({
+      name: "example.will",
+      mimeType: "application/octet-stream",
+      buffer: Buffer.from(await data.arrayBuffer()),
+    });
   };
   await inspect(documentRow);
   page.once("dialog", (d) => d.accept());
@@ -53,16 +51,17 @@ test("attachment comparison hides raw files and a suppressed download stays unve
   await page.getByLabel("Backup passphrase").fill(pass);
   await page.getByText("Export encrypted backup").click();
   await expect(
-    page.getByText("Full export · verification pending", { exact: true }),
+    page.getByText("Download requested · file unchecked", { exact: true }),
   ).toBeVisible();
   await page.goto("/app");
-  await expect(page.getByText("Verify downloaded file")).toBeVisible();
+  await expect(page.getByText("Check exported file")).toBeVisible();
   await page.getByRole("button", { name: /Notifications/ }).click();
   const notices = page.getByRole("dialog", { name: "Notifications" });
   await notices.getByText("Snooze until tomorrow").click();
-  await expect(page.getByText("Verify downloaded file")).toHaveCount(0);
+  await expect(page.getByText("Check exported file")).toHaveCount(1);
+  await expect(notices.getByText(/file unchecked/)).toHaveCount(0);
   await notices.getByText("Show snoozed (1)").click();
-  await expect(page.getByText("Verify downloaded file")).toHaveCount(1);
+  await expect(notices.getByText(/file unchecked/)).toBeVisible();
   expect(
     await page.evaluate(() => localStorage.getItem("will.matchedFull")),
   ).toBeNull();

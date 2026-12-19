@@ -139,6 +139,12 @@ function ChallengeForm({
         }}
       >
         <h2 id="confirm-title">{challenge.title}</h2>
+        {challenge.action === "revoke" && (
+          <p>
+            This ends hosted access for the selected session or sessions. Files
+            and local records remain on those devices.
+          </p>
+        )}
         <label>
           {paired ? "Local pairing code" : "Current owner password"}
           <input
@@ -459,6 +465,13 @@ export function Account() {
   if (!session)
     return <>Local demo · No signed-in account. Use synthetic records only.</>;
   const { current, minutes, logout, verify } = session;
+  async function revoke(title: string, target: string) {
+    report("");
+    if (await verify(title, "revoke", target))
+      report(
+        "Hosted access revoked. Local files and records remain on the device.",
+      );
+  }
   return (
     <>
       <h3>Security · Session &amp; Devices</h3>
@@ -473,7 +486,8 @@ export function Account() {
       </div>
       <p>
         Locks at {time(current.expires)} · {Math.floor(minutes / 60)}h{" "}
-        {minutes % 60}m left. Sign-out leaves this browser’s records in place.
+        {minutes % 60}m left. Sign-out and revocation end hosted access. Files
+        and local records remain on the device.
       </p>
       {current.absolute ? (
         <p>
@@ -497,9 +511,7 @@ export function Account() {
             {time(d.expires)}
           </p>
           {d.active && d.id !== current.id && (
-            <button
-              onClick={() => verify("Revoke " + d.label + "?", "revoke", d.id)}
-            >
+            <button onClick={() => revoke("Revoke " + d.label + "?", d.id)}>
               Revoke
             </button>
           )}
@@ -508,11 +520,7 @@ export function Account() {
       <div className="row">
         <button onClick={logout}>Sign out of The Sanctuary</button>
         {current.devices?.some((d) => d.active && d.id !== current.id) && (
-          <button
-            onClick={() =>
-              verify("Revoke all other devices?", "revoke", "others")
-            }
-          >
+          <button onClick={() => revoke("Revoke all other devices?", "others")}>
             Revoke all other devices
           </button>
         )}

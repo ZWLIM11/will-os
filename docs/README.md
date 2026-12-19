@@ -16,7 +16,7 @@
 | --- | --- |
 | Repository instructions | [AGENTS.md](../AGENTS.md) · [Master plan](../WILL_OS_MASTER_PLAN.md) |
 | Implementation | [Architecture](ARCHITECTURE.md) · [Design system](DESIGN_SYSTEM.md) · [Security](SECURITY.md) |
-| V3.3 | [Sanctuary specification](plans/WILL_OS_V3_3_SANCTUARY.md) · [Milestone evidence](ROADMAP_V3.md) |
+| V3.3 | [Sanctuary specification](plans/WILL_OS_V3_3_SANCTUARY.md) · [Review checklist](V33_REVIEW.md) · [Task register](ROADMAP_V3.md) |
 | V3.2 | [Review](V32_REVIEW.md) · [Device readiness checklist](V32_READINESS.md) |
 | V3.1 | [Trust decisions](V31_TRUST.md) · [Calendar simulation](V31_CALENDAR.md) |
 | V3 history | [Original brief](plans/WILL_OS_V3_REVIEW_BRIEF.md) · [Continuity plan](plans/WILL_OS_V3_CONTINUITY_PLAN.md) · [Sequence](V3_ROADMAP.md) · [Acceptance](V3_ACCEPTANCE.md) |

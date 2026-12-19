@@ -1,4 +1,4 @@
-import { kinds, reconcile, type Row, type Kind } from "./store";
+import { sameRow, kinds, reconcile, type Row, type Kind } from "./store";
 import type { BackupImage } from "./crypto";
 
 export function isComplete(image: BackupImage) {
@@ -114,6 +114,16 @@ export function planRecovery(
     errors.add("Approve each previously deleted record or use merge");
   if (result.length > 30000)
     errors.add("The combined workspace exceeds 30,000 records.");
+  const localById = new Map(local.map((r) => [r.id, r]));
+  const incomingIds = new Set(image.rows.map((r) => r.id));
+  const unchanged = new Set(
+    image.rows
+      .filter((r) => {
+        const prev = localById.get(r.id);
+        return prev && sameRow(prev, r);
+      })
+      .map((r) => r.id),
+  );
   const counts = kinds
     .map((kind) => {
       const count = (rows: Row[]) => rows.filter((r) => r.kind === kind).length;
@@ -121,6 +131,18 @@ export function planRecovery(
         update = count(updates);
       return {
         kind,
+        incomingOnly: image.rows.filter(
+          (r) => r.kind === kind && !localById.has(r.id),
+        ).length,
+        localOnly: local.filter(
+          (r) => r.kind === kind && !incomingIds.has(r.id),
+        ).length,
+        different: image.rows.filter(
+          (r) => r.kind === kind && localById.has(r.id) && !unchanged.has(r.id),
+        ).length,
+        same: image.rows.filter(
+          (r) => r.kind === kind && localById.has(r.id) && unchanged.has(r.id),
+        ).length,
         local: count(local),
         file: count(image.rows),
         add,

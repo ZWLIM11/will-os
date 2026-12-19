@@ -35,7 +35,9 @@ test("owner login, file isolation, sign-out, expiry and cross-tab lock", async (
     const signIn = async () => {
       await page.getByLabel("Owner passphrase").fill(phrase);
       await page.getByRole("button").click();
-      await expect(page.getByText("Welcome, Will.")).toBeVisible();
+      await expect(
+        page.getByRole("heading", { level: 1, name: "Today" }),
+      ).toBeVisible();
     };
     await signIn();
     await expect(
@@ -100,7 +102,9 @@ test("owner login, file isolation, sign-out, expiry and cross-tab lock", async (
     await signIn();
     clock += 31 * 60000;
     await page.goto(origin + "/app");
-    await expect(page.getByText("Welcome, Will.")).toBeVisible();
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Today" }),
+    ).toBeVisible();
     clock += 85 * 60000;
     await page.goto(origin + "/app");
     await expect(page.getByRole("alert")).toContainText("Workspace locks in");
@@ -137,7 +141,13 @@ test("owner login, file isolation, sign-out, expiry and cross-tab lock", async (
     await page.getByRole("button", { name: "Verify and continue" }).click();
     expect((await ready).suggestedFilename()).toBe("backup.will");
     await context.setOffline(true);
-    await expect(page.getByRole("status")).toContainText("locked");
+    await expect(
+      page.getByRole("status").filter({ hasText: "Your workspace is locked." }),
+    ).toBeVisible();
+    await expect(page.getByLabel("Backup passphrase")).toHaveCount(0);
+    await expect(
+      page.getByRole("link", { name: "Sign in again" }),
+    ).toBeVisible();
     await context.setOffline(false);
     expect((await request.get("http://127.0.0.1:4275/app")).status()).toBe(403);
   } finally {
