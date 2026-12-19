@@ -1,5 +1,16 @@
 # V3 task register
 
+## [V3.3 Sanctuary](plans/WILL_OS_V3_3_SANCTUARY.md)
+
+| Step | Scope | Gate |
+| --- | --- | --- |
+| A | Overview, file identity, current contents, reminders and device guidance | Local synthetic checks and [device review](RECOVERY.md). See [progress](../PROGRESS.md). |
+| B | Capture and editor safety | Future scope. Check draft loss and mobile navigation. |
+| C | Transfers and retries | Future scope. Check conflicts, deletion decisions and ambiguous results. |
+| D | Independent recovery and vault readiness | Future scope. Rehearse recovery before any migration. |
+
+## Earlier V3 milestones
+
 Use the [sequence and dependencies](V3_ROADMAP.md) and [evidence log](../PROGRESS.md). Status applies only to the local feature branch. The original brief is historical. The old phase checklist is unrelated to these gates.
 
 | ID | Evidence and scope | Remaining gate |

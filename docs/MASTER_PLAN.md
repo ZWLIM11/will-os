@@ -1,5 +1,9 @@
 # WILL OS — Master Product & Engineering Plan
 
+## V3.3 · The Sanctuary
+
+Use `docs/plans/WILL_OS_V3_3_SANCTUARY.md` for the private Overview and recovery update. Milestone A preserves existing navigation, reader formats and approval boundaries. B–D remain subsequent work. Follow `docs/RECOVERY.md` for evidence semantics and `PROGRESS.md` for the current checkpoint.
+
 ## V3.2 · daily reliability and device continuity
 
 Follow docs/V32_REVIEW.md in milestones A through E. The owner requested all improvements in order. Preserve V3.1, its public boundary and the separate portfolio. Complete local work on synthetic data. Require separate approval for production, real factors, migration, provider access, paid services and automatic sync.
@@ -13,7 +17,7 @@ Windows laptop and phone first. Design for whole private workspace encryption an
 
 ## V3 Continuity · 14 December 2026
 
-[Continuity plan](WILL_OS_V3_CONTINUITY_PLAN.md) extends V2. Follow docs/V3_ROADMAP.md in order. Retain the newer Me-Myself release 2ef0ea2, including its simplified motion and local Ivory palette. Keep approval gates for production, private data, real providers, model turns and cost. The original six-phase fraction is historical.
+The continuity plan in `docs/plans/WILL_OS_V3_CONTINUITY_PLAN.md` extends V2. Follow docs/V3_ROADMAP.md in order. Retain the newer Me-Myself release 2ef0ea2, including its simplified motion and local Ivory palette. Keep approval gates for production, private data, real providers, model turns and cost. The original six-phase fraction is historical.
 
 
 > **System name:** WILL OS  
