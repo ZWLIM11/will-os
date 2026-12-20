@@ -1,5 +1,9 @@
 # WILL OS
 
+## V3.3 release · 20 December 2026 UTC
+
+V3.3 shipped to the existing WILL OS Worker from GitHub main at de7b17a. This release supersedes the earlier local-only and branch-only instructions for A through D. Future production releases, account enrollment, migration, automatic sync and plaintext retirement still require separate approval. Carry this release record into the next development branch.
+
 ## V3.3 recovery decision
 
 Hold production migration, sync, new enrollment and plaintext retirement. For the synthetic laptop-loss exercise follow [the recovery guide](docs/V33_RECOVERY.md) and use npm run rehearsal:v33 after all Playwright runs. The standalone output belongs outside dist and outside public hosting. Keep test material, operation IDs, personal records and credentials out of commits. Only test isolated profiles. Re-run tests/loss.spec.ts and tests/vault.spec.ts when changing the fixture. Record actual phone acceptance separately from browser emulation.

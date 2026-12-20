@@ -1,5 +1,11 @@
 # WILL OS · V3 continuity (legacy checklist 33/39)
 
+## V3.3 release · 20 December 2026 UTC
+
+The owner authorized merging V3.3 and deploying the existing WILL OS site. GitHub main fast-forwarded from 8ec1910 to [de7b17a](https://github.com/ZWLIM11/will-os/commit/de7b17a72733e90d9ca093bdf22d1807ad5821a0). Workers Builds reported success for that exact commit. Cloudflare routed 100% of traffic to version 856284cc-722a-47da-a902-25b7fd7bc809 at 10:36 UTC. Five signed-out checks passed. The script-free homepage and existing password form returned 200, /app redirected to /login with 303, and /api/session and /api/gallery/owner returned 401. No production sign-in, private records, uploads, account changes, migration or Me-Myself deployment.
+
+Next use the [physical recovery checklist](docs/V33_RECOVERY.md#reproduce-in-isolation) in a disposable phone profile with synthetic files only. Log any local HTML restrictions. Native accessibility, independent file custody and physical recovery remain unverified. Keep migration on hold.
+
 ## V3.3 · Sanctuary branch review · 20 December 2026
 
 **Scope** — The owner requested a GitHub push to preserve the work. Keep [feature/v3.3-sanctuary](https://github.com/ZWLIM11/will-os/tree/feature/v3.3-sanctuary) separate from main. Publication to this branch carries no approval for production, migration, enrollment or paid services.

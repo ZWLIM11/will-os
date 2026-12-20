@@ -1,34 +1,38 @@
 # WILL OS releases
 
-## V3.3 Sanctuary · Safe retries and Undo · unreleased
+## V3.3 release · 20 December 2026 UTC
+
+Released Sanctuary milestones A through D and the two follow-ups at [de7b17a](https://github.com/ZWLIM11/will-os/commit/de7b17a72733e90d9ca093bdf22d1807ad5821a0) through the existing GitHub to Cloudflare integration. Signed-out checks passed. The recovery practice kit stays offline. No live vault migration or Me-Myself deployment.
+
+## V3.3 Sanctuary · Safe retries and Undo · 20 December 2026
 
 - A failed optional audit write now rolls back the Codex save. Retrying no longer creates an extra copy after this failure.
 - Undo preserves a capture or recurring task when a journal, note revision or another task links to it. The editor distinguishes a linked item from a changed item or storage failure.
 
-## V3.3 Sanctuary · Command Center follow-up · unreleased
+## V3.3 Sanctuary · Command Center follow-up · 20 December 2026
 
 - Keep unsaved plans when a switch is cancelled. A failed save returns focus to the plan. Repeated taps save only once.
 - Keep other tabs in their current mode. Explain when the browser cannot remember the planning preference.
 - Keep a submitted prompt and attachments read-only while checking an uncertain turn. Confirm before replacing an unsent prompt with a template or saved task.
 
-## V3.3 Sanctuary · D · unreleased
+## V3.3 Sanctuary · D · 20 December 2026
 
 - Added an offline practice kit that verifies independent recovery after closing the original browser profile. It uses a synthetic encrypted copy and a separate practice proof. The kit stays outside the application builds.
 - Added explicit checks for rejected proofs, interrupted imports, stale writes, field and attachment equality, journal references, preferences and a sample draft. Leaving the recovery check mid-run now cancels the result. Live storage and sign-in remain unchanged.
 
-## V3.3 Sanctuary · C · unreleased
+## V3.3 Sanctuary · C · 20 December 2026
 
 - Compare a note’s title and body separately and preview the combined note. File-only records now have a review list and an explicit warning about incomplete deletion history.
 - Check uncertain gallery operations alongside the affected preview. A removed copy requires a new private staging decision.
 - Plan on a phone or choose Plan only on this device. Save here adds a local task. A missing turn receipt requires a separate decision before another review and approval.
 
-## V3.3 Sanctuary · B · unreleased
+## V3.3 Sanctuary · B · 20 December 2026
 
 - Expense capture starts with the MYR amount. Task and Note can carry compatible text when switching. Expense and Journal text stay separate. Details expand when needed.
 - Unsaved edits get a leave warning on supported routes. Reports offer a dated local copy. Undo checks the full record for concurrent changes.
 - Try the optional phone bar in Settings → Workspace. The existing menu remains the default.
 
-## V3.3 Sanctuary · A · unreleased
+## V3.3 Sanctuary · A · 20 December 2026
 
 - Overview puts today's tasks, quick capture and a compact recovery summary first. Keep using your profile, widgets and shortcuts.
 - Recovery now distinguishes requesting a download, reopening the exact file and comparing records. A comparison includes attachment contents and expires when the browser reloads or the workspace changes.
