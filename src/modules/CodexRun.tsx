@@ -1,4 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { PendingTurn } from "../app/turn";
+import { day } from "../app/prefs";
+import { useContext, useEffect, useRef, useState } from "react";
 import {
   Check,
   Copy,
@@ -19,7 +21,7 @@ import {
 import { useFresh, useCodexDesktop } from "../app/Session";
 import { pcClient } from "./pcClient";
 import { Files, Patch, type Source } from "./CodexFiles";
-import { download, type Values, type Row } from "../database/store";
+import { save, download, type Values, type Row } from "../database/store";
 import { redact } from "./codexModel";
 import "./codex.css";
 
@@ -54,28 +56,40 @@ export function handheld() {
     (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)
   );
 }
-export function PhonePlan({ tasks }: { tasks: Row[] }) {
+export function PhonePlan({
+  tasks,
+  project,
+}: {
+  tasks: Row[];
+  project: Values;
+}) {
+  const [saved, mark] = useState(false);
+  const [saving, busy] = useState(false);
   const [draft, write] = useState(""),
     [message, say] = useState("");
   return (
-    <section>
+    <section className="queue-review">
       <h2>Run on your paired Windows PC</h2>
       <p>
-        Plan projects and edit prompts here. This draft stays in this tab. Use
-        Tasks for local storage. Nothing runs or transfers automatically.
+        Edit a plan here. Save here adds an unencrypted draft to this browser’s
+        Tasks. Nothing runs or transfers automatically.
       </p>
       {tasks.length > 0 && (
         <label>
           Start from a task
           <select
+            disabled={saving}
             value=""
             onChange={(e) => {
               const row = tasks.find((r) => r.id === e.target.value);
               if (
                 row &&
                 (!draft || confirm("Replace this draft with the task request?"))
-              )
+              ) {
                 write(row.v.request || row.v.title);
+                mark(false);
+                say("");
+              }
             }}
           >
             <option value="" disabled>
@@ -93,13 +107,45 @@ export function PhonePlan({ tasks }: { tasks: Row[] }) {
         Coding prompt
         <textarea
           rows={7}
+          readOnly={saving}
+          autoComplete="off"
           value={draft}
           onChange={(e) => {
+            mark(false);
             write(e.target.value);
             say("");
           }}
         />
       </label>
+      <button
+        disabled={saving || saved || !draft.trim()}
+        onClick={async () => {
+          if (redact(draft) !== draft) {
+            say("Remove sensitive content before saving.");
+            return;
+          }
+          busy(true);
+          try {
+            await save("codexTask", {
+              project: project.key,
+              branch: project.branch || "",
+              date: day(),
+              status: "Draft",
+              priority: "Normal",
+              title: "Coding plan · " + day(),
+              request: draft,
+            });
+            mark(true);
+            say("Saved in Tasks on this browser. Nothing was sent.");
+          } catch {
+            say("Could not save this plan. Your text is still here.");
+          } finally {
+            busy(false);
+          }
+        }}
+      >
+        Save here
+      </button>
       <button
         disabled={!draft.trim()}
         onClick={async () => {
@@ -198,7 +244,9 @@ export default function CodexRun({
     [error, warn] = useState(""),
     [copied, copy] = useState(false);
   const sequence = useRef(0);
-  const [uncertain, check] = useState("");
+  const pending = useContext(PendingTurn)!;
+  const [uncertain, check] = useState(pending.current);
+  const [unexpected, missing] = useState(false);
   const branch = project.branch || "";
   const running = active(job);
   const same = !job || (job.project === project.title && job.branch === branch);
@@ -211,6 +259,8 @@ export default function CodexRun({
   const [approvedPreview, rememberPreview] = useState("");
   const reviewKey = JSON.stringify([job?.id ?? null, requestText]);
   const canStart =
+    !uncertain &&
+    !unexpected &&
     approvedPreview === reviewKey &&
     ready &&
     !waiting &&
@@ -227,16 +277,21 @@ export default function CodexRun({
           fresh?.id === uncertain ||
           fresh?.history?.some((t) => t.id === uncertain)
         ) {
+          missing(false);
           write("");
           attach([]);
           report("Turn found. Review the result below.");
-        } else
+          pending.current = "";
+          check("");
+        } else {
+          missing(true);
+          rememberPreview("");
           report(
-            "The last request was not found. Review the current conversation before deciding whether to run again.",
+            "We cannot confirm whether it ran. Starting a new turn could duplicate work.",
           );
-        check("");
+        }
       }
-      setJob(fresh);
+      setJob(fresh?.id ? fresh : null);
       setReady(true);
       warn("");
     } catch (e) {
@@ -253,12 +308,17 @@ export default function CodexRun({
     };
   }, []);
   useEffect(() => {
-    if (!running || waiting || !ready) return;
+    if (uncertain || !running || waiting || !ready) return;
     const timer = setTimeout(() => void refresh(), 600);
     return () => clearTimeout(timer);
-  }, [job, running, waiting, ready]);
+  }, [job, running, waiting, ready, uncertain]);
   async function act(action: "start" | "stop" | "clear") {
-    if (waiting || (action === "start" && !canStart)) return;
+    if (
+      waiting ||
+      (action === "clear" && uncertain) ||
+      (action === "start" && !canStart)
+    )
+      return;
     wait(true);
     warn("");
     report("");
@@ -278,21 +338,27 @@ export default function CodexRun({
           }
         : { action, id: job?.id };
     try {
+      if (action === "start" && payload.id) pending.current = payload.id;
       let next;
       try {
         next = await send(payload);
       } catch (e) {
         if (!(e instanceof Error) || e.message !== "428" || action !== "start")
           throw e;
+        pending.current = "";
         // A 428 is issued before processing any part of a turn.
         if (
           !(await verify("Confirm this Codex turn")) ||
           current !== sequence.current
         )
           return;
+        pending.current = payload.id!;
         next = await send(payload);
       }
       if (current !== sequence.current) return;
+      if (action === "start" && next?.id !== payload.id)
+        throw Error("unconfirmed");
+      if (action === "start") pending.current = "";
       setJob(next);
       setReady(true);
       if (action !== "stop") {
@@ -323,7 +389,10 @@ export default function CodexRun({
         warn(
           "Turn outcome unknown. Check last turn before approving another request. Nothing will be resent automatically.",
         );
-      } else warn(errorText(e, desktop));
+      } else {
+        if (action === "start") pending.current = "";
+        warn(errorText(e, desktop));
+      }
       if (!(e instanceof Error) || !["400", "422", "413"].includes(e.message))
         setReady(false);
       preview(false);
@@ -394,11 +463,13 @@ export default function CodexRun({
     rememberPreview(reviewKey);
     preview(true);
   }
-  const heading = !ready
-    ? error
-      ? "Disconnected"
-      : "Connecting to PC"
-    : (job?.status ?? "Ready for review");
+  const heading = uncertain
+    ? "Outcome unknown"
+    : !ready
+      ? error
+        ? "Disconnected"
+        : "Connecting to PC"
+      : (job?.status ?? "Ready for review");
   const follow = job?.followUp && same;
   return (
     <div className="codex-live">
@@ -416,7 +487,7 @@ export default function CodexRun({
               ? "Check last turn"
               : "Refresh status"}
           </button>
-          {job && !running && (
+          {job && !running && !uncertain && (
             <button
               disabled={waiting || review}
               onClick={() => void act("clear")}
@@ -438,7 +509,7 @@ export default function CodexRun({
       <div className="code-side">
         <small>Workspace</small>
         <button
-          disabled={running || waiting || review}
+          disabled={running || waiting || review || !!uncertain}
           onClick={() => {
             if (
               (prompt.trim() || files.length || job) &&
@@ -506,6 +577,37 @@ export default function CodexRun({
         </div>
       </div>
       <div className="code-main">
+        {uncertain && (
+          <section className="queue-review">
+            <strong>Outcome unknown</strong>
+            <p>
+              Check last turn only reads the companion’s status. No prompt will
+              be sent.
+            </p>
+            {unexpected && (
+              <button
+                disabled={running || waiting}
+                onClick={() => {
+                  if (
+                    confirm(
+                      "The previous request may already have run. Prepare a separate new turn for manual review?",
+                    )
+                  ) {
+                    rememberPreview("");
+                    pending.current = "";
+                    check("");
+                    missing(false);
+                    report(
+                      "Review the request again before approving a new turn.",
+                    );
+                  }
+                }}
+              >
+                Prepare a separate turn
+              </button>
+            )}
+          </section>
+        )}
         {error && <p role="alert">{error}</p>}
         {ready && job?.note.startsWith("Sign in") && (
           <p role="status">Sign in to Codex with ChatGPT on the paired PC.</p>
@@ -826,7 +928,7 @@ export default function CodexRun({
         <p className="code-hint">
           {running
             ? "Keep this tab open. The turn stops after two minutes or 30 seconds without a status check."
-            : "Each run checks your Codex sign-in and allowance. This chat clears after 10 minutes of inactivity."}
+            : "The companion uses ChatGPT sign-in. Check usage in your account. This chat clears after 10 minutes of inactivity."}
         </p>
         {desktop && (
           <details>

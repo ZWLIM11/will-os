@@ -40,8 +40,12 @@ test("attachment comparison hides raw files and a suppressed download stays unve
   await expect(page.getByText("Changed fields · file")).toBeVisible();
   await expect(page.getByText(/application\/pdf/)).toHaveCount(0);
   await page.getByText("Reveal changed values").click();
-  await expect(page.getByText("application/pdf · 5 bytes")).toBeVisible();
-  await expect(page.getByText("application/pdf · 6 bytes")).toBeVisible();
+  await expect(
+    page.getByText("application/pdf · 5 bytes").first(),
+  ).toBeVisible();
+  await expect(
+    page.getByText("application/pdf · 6 bytes").first(),
+  ).toBeVisible();
   expect(await page.locator("#transfer").innerText()).not.toContain("JVBER");
   await expect(page.getByLabel("Use incoming document")).not.toBeChecked();
   await page.getByText("Discard transfer").click();

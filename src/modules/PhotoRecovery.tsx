@@ -1,3 +1,4 @@
+import { Thumb, CatalogueCheck } from "./PhotoCheck";
 import { restoreStatus } from "./restoreStatus";
 import { useEffect, useRef, useState } from "react";
 import { useFresh } from "../app/Session";
@@ -7,12 +8,14 @@ import { exportPhotos, openPhotos } from "./photoBackup";
 type Photos = Awaited<ReturnType<typeof openPhotos>>["photos"];
 export default function PhotoRecovery({
   library,
+  check,
   locked,
   wait,
   empty,
   stage,
 }: {
   library: Library;
+  check: () => void;
   locked: boolean;
   wait: (b: boolean) => void;
   empty: boolean;
@@ -167,11 +170,15 @@ export default function PhotoRecovery({
             {checked.photos.map((p, i) => {
               const state = restoreStatus(library, checked.revision, p.id);
               return (
-                <article key={p.id}>
+                <article className="queue-review" key={p.id}>
+                  <Thumb image={p.prepared.thumb} />
                   <strong>
                     Photo {i + 1} · {p.title}
                   </strong>
                   <p>{state}</p>
+                  {state === "Needs a catalogue check" && (
+                    <CatalogueCheck library={library} check={check} />
+                  )}
                   {state === "Needs a catalogue check" && (
                     <p>
                       History may be incomplete. Use Check catalogue and compare
@@ -186,6 +193,13 @@ export default function PhotoRecovery({
                           state === "Needs a catalogue check" &&
                           !confirm(
                             "Have you checked the current gallery for a matching photo? Another copy could be a duplicate.",
+                          )
+                        )
+                          return;
+                        if (
+                          state === "Previously restored, now missing" &&
+                          !confirm(
+                            "Create a new private copy of this removed photo? It will have a new operation ID and will not be published.",
                           )
                         )
                           return;

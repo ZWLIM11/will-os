@@ -60,9 +60,11 @@ Open **Overview → This browser only** or **Settings → Recovery**. Local work
 
 **Rollback** — Stop changes and retain all backups. Run the previous V3.2 build from 8ec1910 in a separate local checkout and disposable profile. No schema or file conversion is needed. Its ID/time checks can miss edits, so independently verify contents before relying on a file. Never clear site data to roll back the interface.
 
-## V3.2 transfer prototype
+## V3.3 reviewed transfers
 
-On an empty browser, Start here opens quick capture. Import an encrypted backup opens a read-only preview until confirmation. Keep local versions by default. Reveal values only in private. A changed attachment shows its type and size. This is whole-record selection, not a field-by-field merge.
+On an empty browser, Start here opens quick capture. Import an encrypted backup opens a read-only preview until confirmation. Keep local versions by default. Reveal values only in private. A changed attachment shows its type and size. Whole-record selection defaults to this browser. For a note, expand Reveal changed values and select individual backup title or body fields to combine. Check the resulting note. Combined notes preserve local metadata and get a fresh update time. Selecting the entire incoming record replaces that field choice. Other types stay on whole-record review. Without shared ancestry WILL OS cannot attribute individual edits to a device.
+
+Review file-only records before committing. Uncheck items that should stay out. The confirmation calls out uncertain deletion history. A matching unexpired deletion marker defaults to keeping the record deleted. A full replacement uses the complete file, requires separate approval for each flagged restoration, and retains the checkpoint and REPLACE safeguards. Rollback of the interface cannot undo an import. Keep an independent verified checkpoint.
 
 In Settings, expand Merge from another device and enable Remember deletions before removing records. This experimental browser preference is off by default. It retains up to 500 IDs, kinds and deletion times for 90 days. Expired entries are ignored and pruned on opening Settings or recording a deletion. Turning it off or erasing local records clears it. It records committed individual deletions, associated note revisions and capture or recurrence undo. Full replacement and automatic revision pruning are excluded. It cannot reconstruct past deletions or travel with a backup. Older and partial files follow the same review rules. Merge never interprets absence as a request to delete.
 

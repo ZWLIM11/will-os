@@ -1,3 +1,4 @@
+import { PendingTurn } from "./app/turn";
 import "./overview.css";
 import "./editor.css";
 import { useEditGuard } from "./app/edits";
@@ -555,11 +556,14 @@ function Shell() {
 
 function RoutedWorkspace() {
   const model = useRecoveryModel();
+  const pendingTurn = useRef("");
   return (
     <>
       <CalendarSession>
         <RecoveryContext.Provider value={model}>
-          <Shell />
+          <PendingTurn.Provider value={pendingTurn}>
+            <Shell />
+          </PendingTurn.Provider>
         </RecoveryContext.Provider>
       </CalendarSession>
     </>

@@ -210,8 +210,12 @@ test("empty device, private comparison and repeated import after local deletion"
   ).toBeVisible();
   await expect(page.getByText(local.v.body)).toHaveCount(0);
   await page.getByText("Reveal changed values").click();
-  await expect(page.getByText(local.v.body)).toBeVisible();
-  await expect(page.getByText(note.v.body)).toBeVisible();
+  await expect(
+    page.locator(".field-review").getByText(local.v.body).first(),
+  ).toBeVisible();
+  await expect(
+    page.locator(".field-review").getByText(note.v.body).first(),
+  ).toBeVisible();
   await expect(page.getByLabel("Use incoming note")).not.toBeChecked();
   await page.getByText("Discard transfer").click();
   await page.goto("/app/vault");
@@ -247,4 +251,88 @@ test("empty device, private comparison and repeated import after local deletion"
   expect(
     await page.evaluate(() => localStorage.getItem("will.deletionHistory")),
   ).toBe("");
+});
+
+test("note fields combine explicitly and uncertain incoming rows can be left out", async ({
+  page,
+}) => {
+  const older = make("note", {
+    title: "Laptop heading",
+    body: "Laptop body",
+    folder: "Local folder",
+  });
+  const other = {
+    ...older,
+    v: {
+      ...older.v,
+      title: "Phone heading",
+      body: "Phone body",
+      folder: "Other folder",
+    },
+  };
+  const missing = make("note", {
+    title: "Unconfirmed origin",
+    body: "Do not import",
+  });
+  await records(page, [older, finance]);
+  await open(page, [other, missing], true);
+  await page.getByText("Reveal changed values").click();
+  const result = page
+    .locator("section")
+    .filter({ has: page.getByRole("heading", { name: "Resulting note" }) })
+    .last();
+  await expect(result).toContainText("Laptop heading");
+  await expect(result).toContainText("Laptop body");
+  await page.getByLabel("Use backup body").check();
+  await expect(result).toContainText("Phone body");
+  await expect(result).toContainText("Laptop heading");
+  await page.getByLabel("Use backup title").check();
+  await expect(result).toContainText("Phone heading");
+  await page.getByLabel("Use backup title").uncheck();
+  await page.getByText(/deletion history uncertain/).click();
+  await page.getByLabel(/Include note/).uncheck();
+  await page.setViewportSize({ width: 320, height: 650 });
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(320);
+  expect(await records(page)).toHaveLength(2);
+  page.once("dialog", (d) => d.accept());
+  await page.getByText("Confirm merge").click();
+  await page.getByText("Merged successfully").waitFor();
+  const rows = await records(page);
+  expect(rows).toHaveLength(2);
+  expect(rows.find((r) => r.id === older.id)?.v).toEqual({
+    ...older.v,
+    body: "Phone body",
+  });
+  expect(rows).toContainEqual(finance);
+  await open(page, [other], true);
+  await expect(page.getByText("Confirm merge")).toBeDisabled();
+});
+test("expired and disabled deletion history trigger a review before inclusion", async ({
+  page,
+}) => {
+  for (const tracking of [
+    "",
+    JSON.stringify([
+      { id: note.id, kind: "note", at: Date.now() - 91 * 86400000 },
+    ]),
+  ]) {
+    await page.evaluate(
+      (t) => localStorage.setItem("will.deletionHistory", t),
+      tracking,
+    );
+    await page.goto("/app/settings#transfer");
+    await open(page, [note], true);
+    await expect(page.getByText(/deletion history uncertain/)).toBeVisible();
+    const warning = page.waitForEvent("dialog").then(async (d) => {
+      const message = d.message();
+      await d.dismiss();
+      return message;
+    });
+    await page.getByText("Confirm merge").click();
+    expect(await warning).toContain("uncertain deletion history");
+    expect(await records(page)).toHaveLength(0);
+    await page.getByText("Discard transfer").click();
+  }
 });

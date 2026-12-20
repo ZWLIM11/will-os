@@ -1,5 +1,9 @@
 # WILL OS · V3 continuity (legacy checklist 33/39)
 
+## V3.3 C · local verification
+
+B committed at 35b14f4. Implemented field choices and incoming-only review, thumbnail checks, a planning override and a status-only turn lookup. Initial C gate passed 46 unit and 29 browser tests plus both dry runs. Extended gate passed lint, strict types, 46 unit tests, security, builds, 31 browser checks and two dry runs. A separate browser test confirmed the explicit planning override stays local. Includes active, expired and disabled deletion history, stale and repeated merge, simulated lost receipts, same-ID retry and missing Codex status without another run. Next carry out D’s independent synthetic loss exercise and record a go/hold recommendation. No real data, uploads, model turns or publication.
+
 ## V3.3 Sanctuary · local continuation B → C → D
 
 Owner extended local scope beyond A. Branch feature/v3.3-sanctuary at 61188f5 before B. Recorded a synthetic signed-in baseline and implemented capture, record and report guards and an optional navigation preview. B local checks passed. Lint, typecheck, 46 unit checks, security, builds, both dry runs and overlapping focused suites of 28, 24 and 14 browser tests passed. Fixed an ambiguous test dismissal and the wrapping navigation preview, then repeated the Back and menu checks twice (4/4). All 80 paired synthetic captures saved exactly once. See docs/V33_REVIEW.md for timing limits. Expense dropped one action. Task timing did not improve. Phone hardware remains unverified. Next implement C reviewed transfers and status-first retries. No real accounts, push, release or migration.

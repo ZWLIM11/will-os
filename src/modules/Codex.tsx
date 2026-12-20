@@ -443,9 +443,13 @@ export default function Codex() {
     .sort((a, b) => b.updated.localeCompare(a.updated));
   const tasks = related.filter((r) => r.kind === "codexTask");
   const active = project.state !== "Archived";
+  const planning = usePref("codexPlanning") === "true" || handheld();
   const live = (desktop || local) && page === "Run Codex";
   return (
     <>
+      {!handheld() && (
+        <Toggle name="codexPlanning" label="Plan only on this device" />
+      )}
       {live ? (
         <div className="code-project">
           <label>
@@ -584,8 +588,8 @@ export default function Codex() {
         ) : !active ? (
           <p>Archived project. Restore it under Projects to work here.</p>
         ) : page === "Run Codex" ? (
-          handheld() ? (
-            <PhonePlan tasks={tasks} />
+          planning ? (
+            <PhonePlan key={key} tasks={tasks} project={project} />
           ) : local || desktop ? (
             <CodexRun project={project} tasks={tasks} />
           ) : (

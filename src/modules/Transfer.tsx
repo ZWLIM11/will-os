@@ -6,7 +6,12 @@ import { useState, useMemo, useEffect } from "react";
 import { useFresh } from "../app/Session";
 import { set, usePref } from "../app/prefs";
 import { unseal, seal, type BackupImage } from "../database/crypto";
-import { planRecovery, isComplete } from "../database/recovery";
+import { IncomingReview } from "./IncomingReview";
+import {
+  planRecovery,
+  isComplete,
+  type NoteChoice,
+} from "../database/recovery";
 import {
   readWorkspace,
   workspaceRevision,
@@ -32,6 +37,8 @@ export function Transfer() {
     [pass, edit] = useState(""),
     [msg, report] = useState(""),
     [busy, lock] = useState(false);
+  const [choices, compose] = useState(new Map<string, NoteChoice>()),
+    [skipped, skip] = useState(new Set<string>());
   const [selected, select] = useState<Kind[]>([]),
     [take, allow] = useState<string[]>([]),
     [full, replace] = useState(false);
@@ -54,13 +61,22 @@ export function Transfer() {
   const plan = useMemo(
     () =>
       review
-        ? planRecovery(review.local, review.image, selected, take, full, [
-            ...past.keys(),
-          ])
+        ? planRecovery(
+            review.local,
+            review.image,
+            selected,
+            take,
+            full,
+            [...past.keys()],
+            choices,
+            skipped,
+          )
         : null,
-    [review, selected, take, full, past],
+    [review, selected, take, full, past, choices, skipped],
   );
   function reset() {
+    compose(new Map());
+    skip(new Set());
     open(undefined);
     edit("");
     select([]);
@@ -92,11 +108,11 @@ export function Transfer() {
         const included = kinds.filter((k) =>
           image.rows.some((r) => r.kind === k),
         );
+        history(log);
         const snapshot = workspaceRevision();
         const rows = await readWorkspace();
         planRecovery(rows, image, included, []);
         reset();
-        history(log);
         open({ image, local: rows, log });
         select(included);
         try {
@@ -139,17 +155,25 @@ export function Transfer() {
     !full || (checkpoint === "verified" && confirmText === "REPLACE");
   async function commit() {
     if (!review || !plan || !ready || plan.errors.length || busy) return;
+    const untracked = plan.uncertain.filter(
+      (r) => full || !skipped.has(r.id),
+    ).length;
+    const notice = untracked
+      ? untracked +
+        " file-only records have uncertain deletion history. They may bring back deleted items. Include them?\n\n"
+      : "";
     if (
       !confirm(
-        full
-          ? "Replace all local records and remove " +
+        notice +
+          (full
+            ? "Replace all local records and remove " +
               plan.removed.length +
               " unmatched records?"
-          : "Add " +
+            : "Add " +
               plan.additions.length +
               " and update " +
               plan.updates.length +
-              " selected records?",
+              " selected records?"),
       )
     )
       return;
@@ -287,6 +311,8 @@ export function Transfer() {
                   type="checkbox"
                   checked={full}
                   onChange={(e) => {
+                    compose(new Map());
+                    skip(new Set());
                     replace(e.target.checked);
                     stage("start");
                     type("");
@@ -323,7 +349,15 @@ export function Transfer() {
                               ? [...selected, c.kind]
                               : selected.filter((k) => k !== c.kind),
                           );
-                          allow([]);
+                          if (!e.target.checked) {
+                            const ids = new Set(
+                              review.image.rows
+                                .filter((r) => r.kind === c.kind)
+                                .map((r) => r.id),
+                            );
+                            allow(take.filter((id) => !ids.has(id)));
+                            if (c.kind === "note") compose(new Map());
+                          }
                         }}
                       />
                       Merge {c.kind}
@@ -345,6 +379,25 @@ export function Transfer() {
                 </article>
               ))}
             </div>
+            <p role="status">
+              Planned changes · {plan.additions.length} additions ·{" "}
+              {plan.updates.length} updates · {plan.removed.length} removals
+            </p>
+            {plan.uncertain.length > 0 && (
+              <IncomingReview
+                rows={plan.uncertain}
+                skipped={skipped}
+                skip={skip}
+                full={full}
+                masked={masked}
+              />
+            )}
+            {plan.revivals.length > 0 && (
+              <p>
+                Keep deleted by default. Restore from file only if you want
+                these items back.
+              </p>
+            )}
             {plan.revivals.map((r) => (
               <label className="row" key={r.id}>
                 <input
@@ -370,13 +423,16 @@ export function Transfer() {
                       <input
                         type="checkbox"
                         checked={take.includes(r.id)}
-                        onChange={(e) =>
+                        onChange={(e) => {
+                          const map = new Map(choices);
+                          map.delete(r.id);
+                          compose(map);
                           allow(
                             e.target.checked
                               ? [...take, r.id]
                               : take.filter((id) => id !== r.id),
-                          )
-                        }
+                          );
+                        }}
                       />
                     </>
                   )}{" "}
@@ -388,6 +444,13 @@ export function Transfer() {
                   key={String(masked)}
                   local={originals.get(r.id)!}
                   incoming={r}
+                  whole={full || take.includes(r.id)}
+                  choice={choices.get(r.id)}
+                  choose={
+                    full || take.includes(r.id)
+                      ? undefined
+                      : (choice) => compose(new Map(choices).set(r.id, choice))
+                  }
                 />
               </article>
             ))}

@@ -268,10 +268,41 @@ export async function checkGallery(
   );
   await confirm("Upload private drafts");
   await expect(page.getByText(/Outcome unknown/).first()).toBeVisible();
+  await expect(
+    page.getByText("Check current catalogue", { exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByText("Upload private drafts", { exact: true }),
+  ).toBeDisabled();
   await click("Check catalogue");
   await expect(page.getByText(/Catalogue checked/)).toBeVisible();
   await expect(page.getByLabel("Photo 1 title")).toHaveValue("Batch 1");
+  await page.evaluate(() => {
+    const original = window.fetch.bind(window);
+    const ids: string[] = [];
+    window.fetch = async (url, init) => {
+      if (
+        String(url) === "/api/gallery/owner" &&
+        init?.body instanceof FormData &&
+        init.body.get("action") === "draft"
+      ) {
+        ids.push(String(init.body.get("operation")));
+        if (ids.length === 1) throw new TypeError("Synthetic connection loss");
+        document.body.dataset.sameId = String(
+          ids[0] === ids[1] && ids[0].length > 0,
+        );
+        window.fetch = original;
+      }
+      return original(url, init);
+    };
+  });
   await confirm("Upload private drafts");
+  await click("Check current catalogue");
+  await expect(
+    page.getByText(/Not saved. Review before retrying/),
+  ).toBeVisible();
+  await confirm("Upload private drafts");
+  await expect(page.locator("body")).toHaveAttribute("data-same-id", "true");
   await expect(page.getByText(/1 private draft saved/)).toBeVisible();
   expect(await publicPhotos()).toEqual([]);
   await page.getByLabel("Select draft · Batch 1").check();
@@ -351,6 +382,7 @@ export async function checkGallery(
     page.getByText("Previously restored, now missing"),
   ).toBeVisible();
   await expect(page.getByLabel("Include draft 1")).toHaveCount(0);
+  page.once("dialog", (d) => d.accept());
   await page.getByText(/Stage new private copy/).click();
   await expect(page.getByLabel("Include draft 1")).not.toBeChecked();
   expect(await (await owner.get(api)).json()).toEqual(before);

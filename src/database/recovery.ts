@@ -78,6 +78,26 @@ function references(rows: Row[], warnings = new Set<string>()) {
   return errors;
 }
 
+export type NoteChoice = { fields: ("title" | "body")[]; at: string };
+export function combineNote(
+  current: Row,
+  incoming: Row,
+  choice: NoteChoice,
+): Row {
+  if (
+    current.id !== incoming.id ||
+    current.kind !== "note" ||
+    incoming.kind !== "note"
+  )
+    throw Error("Only matching notes can be combined");
+  const v = { ...current.v };
+  for (const key of choice.fields) {
+    if (key !== "title" && key !== "body") throw Error("Unsupported field");
+    if (Object.hasOwn(incoming.v, key)) v[key] = incoming.v[key];
+    else delete v[key];
+  }
+  return { ...current, v, updated: choice.at };
+}
 export function planRecovery(
   local: Row[],
   image: BackupImage,
@@ -85,6 +105,8 @@ export function planRecovery(
   take: string[],
   replaceAll = false,
   deleted: readonly string[] = [],
+  choices: ReadonlyMap<string, NoteChoice> = new Map(),
+  skipped: ReadonlySet<string> = new Set(),
 ) {
   const incoming = replaceAll
     ? image.rows
@@ -94,10 +116,18 @@ export function planRecovery(
   const approved = new Set(take);
   const flagged = new Set(deleted);
   const revivals = missing.filter((r) => flagged.has(r.id));
-  const additions = missing.filter(
-    (r) => !flagged.has(r.id) || approved.has(r.id),
+  const uncertain = missing.filter((r) => !flagged.has(r.id));
+  const additions = missing.filter((r) =>
+    flagged.has(r.id) ? approved.has(r.id) : replaceAll || !skipped.has(r.id),
   );
-  const updates = conflicts.filter((r) => replaceAll || approved.has(r.id));
+  const originals = new Map(local.map((r) => [r.id, r]));
+  const updates = conflicts.flatMap((r) => {
+    if (replaceAll || approved.has(r.id)) return [r];
+    const choice = choices.get(r.id);
+    return choice?.fields.length
+      ? [combineNote(originals.get(r.id)!, r, choice)]
+      : [];
+  });
   const writes = replaceAll ? incoming : [...additions, ...updates];
   const next = new Map((replaceAll ? [] : local).map((r) => [r.id, r]));
   for (const item of writes) next.set(item.id, item);
@@ -114,7 +144,7 @@ export function planRecovery(
     errors.add("Approve each previously deleted record or use merge");
   if (result.length > 30000)
     errors.add("The combined workspace exceeds 30,000 records.");
-  const localById = new Map(local.map((r) => [r.id, r]));
+  const localById = originals;
   const incomingIds = new Set(image.rows.map((r) => r.id));
   const unchanged = new Set(
     image.rows
@@ -155,6 +185,7 @@ export function planRecovery(
     .filter((c) => c.local || c.file);
   return {
     counts,
+    uncertain,
     revivals,
     conflicts,
     writes,

@@ -6,7 +6,7 @@
 | --- | --- | --- |
 | A | Overview, file identity, current contents, reminders and device guidance | Local synthetic checks and [device review](RECOVERY.md). See [progress](../PROGRESS.md). |
 | B | Capture and editor safety | Local checks passed. Keep the phone bar opt-in. Physical use and human timing are open. |
-| C | Transfers and retries | Future scope. Check conflicts, deletion decisions and ambiguous results. |
+| C | Transfers and retries | Local checks passed with disposable profiles and synthetic services. Real operations require separate approval. |
 | D | Independent recovery and vault readiness | Future scope. Rehearse recovery before any migration. |
 
 ## Earlier V3 milestones

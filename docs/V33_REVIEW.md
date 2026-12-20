@@ -78,6 +78,15 @@ All 80 writes across the paired runs finished under 30 seconds, with no retries,
 
 The report editor saves an explicit local copy under the original date. The browser can lose unsaved work when a tab is killed. Keyboard and Back tests do not establish native phone behavior. Roll back the editor and optional bar by restoring the B code to 61188f5 in an isolated checkout. Keep existing records and preferences.
 
+## C · Transfer decisions and retry status
+
+- Keep browser data by default when a conflict appears. Reveal the fields in private. Review the result before committing. Choosing the whole incoming record replaces the per-field choices. The original backup evidence remains about the file you opened.
+- File-only rows can represent deleted items. Review the paged list, deselect unwanted items and read the confirmation before continuing. A known deletion needs individual restoration approval. A missing row never removes local data during merge.
+- A lost gallery response leaves a pending item. Check the catalogue first. A matched receipt removes a confirmed upload from the queue. When the original operation is absent from a complete window, review and retry the same queued item. Missing history, a newer backup or a revision gap of 200 or more needs manual comparison. Pause if uncertain. Staging a removed copy assigns a new ID. Publication still requires separate approval.
+- A lost Codex reply gives a status-only action. A missing ID requires an explicit new-turn decision and a fresh review. The phone editor offers local Save here and manual copy. No real model or provider was used in validation.
+
+Rollback to the B interface at 35b14f4 in an isolated checkout. Keep the compatible receipts and readers. A code rollback cannot undo a completed import, upload or model turn.
+
 ## Remaining gates
 
 A physical phone and Windows laptop still need independent checks. Simulated screens cannot establish native picker behavior, keyboard occlusion or actual offline restore readiness. A real recovery rehearsal requires its own authorization. A release also needs separate approval. Steps B through D are listed in the [task register](ROADMAP_V3.md).

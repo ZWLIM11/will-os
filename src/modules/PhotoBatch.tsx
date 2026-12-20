@@ -1,3 +1,4 @@
+import { CatalogueCheck, Thumb } from "./PhotoCheck";
 import PhotoRecovery from "./PhotoRecovery";
 import { useState, useEffect, useRef } from "react";
 import { preparePhoto } from "./galleryImages";
@@ -23,17 +24,6 @@ type Item = {
   restoreSource?: string;
 };
 
-function Thumb({ image }: { image: Blob }) {
-  const [src, set] = useState("");
-  useEffect(() => {
-    const link = URL.createObjectURL(image);
-    set(link);
-    return () => URL.revokeObjectURL(link);
-  }, [image]);
-  return src ? (
-    <img src={src} alt="Local preview" className="batch-image" />
-  ) : null;
-}
 function blob(source: File | Row) {
   if (source instanceof File) return source;
   const file = source.v.file;
@@ -221,6 +211,7 @@ export default function PhotoBatch({
     if (
       !library ||
       !pending.length ||
+      pending.some((i) => i.unknown !== undefined) ||
       pending.length > remaining ||
       !confirm(
         "Upload " +
@@ -411,7 +402,11 @@ export default function PhotoBatch({
               </select>
             </label>
             {items.map((item, index) => (
-              <article key={item.key} aria-label={"Batch photo " + (index + 1)}>
+              <article
+                className="queue-review"
+                key={item.key}
+                aria-label={"Batch photo " + (index + 1)}
+              >
                 <h3>Photo {index + 1}</h3>
                 {item.recovered && <p>{item.recovered}</p>}
                 {item.error && <p role="alert">{item.error}</p>}
@@ -419,6 +414,9 @@ export default function PhotoBatch({
                   <div className="photo-editor">
                     <div>
                       <Thumb image={item.prepared.thumb} />
+                      {item.unknown !== undefined && library && (
+                        <CatalogueCheck library={library} check={reload} />
+                      )}
                       <small>
                         JPEG ·{" "}
                         {Math.ceil(
@@ -599,6 +597,7 @@ export default function PhotoBatch({
       {library && (
         <PhotoRecovery
           library={library}
+          check={reload}
           locked={locked}
           wait={wait}
           empty={!items.length}

@@ -1,5 +1,11 @@
 # WILL OS releases
 
+## V3.3 Sanctuary · C · unreleased
+
+- Compare a note’s title and body separately and preview the combined note. File-only records now have a review list and an explicit warning about incomplete deletion history.
+- Check uncertain gallery operations alongside the affected preview. A removed copy requires a new private staging decision.
+- Plan on a phone or choose Plan only on this device. Save here adds a local task. A missing turn receipt requires a separate decision before another review and approval.
+
 ## V3.3 Sanctuary · B · unreleased
 
 - Expense capture starts with the MYR amount. Task and Note can carry compatible text when switching. Expense and Journal text stay separate. Details expand when needed.

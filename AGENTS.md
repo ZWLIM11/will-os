@@ -6,6 +6,8 @@ Read [the Sanctuary brief](docs/plans/WILL_OS_V3_3_SANCTUARY.md) and [recovery r
 
 Keep this work on feature/v3.3-sanctuary. Use disposable local profiles and synthetic files. No push, merge, deployment, real accounts, real backups, companion turns or migration under this scope. The owner authorized B, then C, then D locally after A. Validate and checkpoint each in order. Keep bottom navigation opt-in. No new persistent draft types. Keep the loss rehearsal outside application builds. A physical-device or recovery evidence gap means hold migration. Keep all existing routes and public assets intact.
 
+For C only compose note title/body after explicit selection. Keep references, attachments and other types on their existing validation paths. Keep the deletion history optional. Use the original operation ID only for the same queued upload. Never resend a Codex prompt to check status.
+
 Use the shared recovery model. File identity, successful reopening, content comparison, reminder timing, imports and restore practice are separate facts. IDs and update times may disprove equality. Only a validated full-file comparison against a fresh consistent snapshot can establish a match. Discard stale comparisons. Never persist comparison state or suppress factual evidence with alerts. Test phone and laptop widths, masked accessible names and focus. Run npm run verify and confirm both check:cloudflare invocations remain dry runs before running them.
 
 ## V3.2 release · 19 December 2026 UTC

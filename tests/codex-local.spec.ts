@@ -139,6 +139,33 @@ test("paired local execution with an offline adapter, review, follow-up, interru
       };
     });
     await approve.click();
+    await page.evaluate(() => {
+      const previous = window.fetch.bind(window);
+      window.fetch = async (url, init) => {
+        if (
+          String(url) === "/api/codex" &&
+          typeof init?.body === "string" &&
+          JSON.parse(init.body).action === "status"
+        ) {
+          window.fetch = previous;
+          return new Response(JSON.stringify({ job: null }), {
+            status: 200,
+            headers: { "Content-Type": "application/json" },
+          });
+        }
+        return previous(url, init);
+      };
+    });
+    await page.getByText("Check last turn", { exact: true }).click();
+    await expect(
+      page.getByText(/We cannot confirm whether it ran/),
+    ).toBeVisible();
+    await expect(
+      page.getByText("Review request", { exact: true }),
+    ).toBeDisabled();
+    expect(starts).toBe(3);
+    page.once("dialog", (d) => d.dismiss());
+    await page.getByText("Prepare a separate turn").click();
     await page.getByText("Check last turn", { exact: true }).click();
     await expect(page.getByText("Stop turn")).toBeVisible();
     expect(starts).toBe(3);
@@ -167,6 +194,11 @@ test("the demo offers a local handoff without calling a runtime", async ({
     page.getByRole("link", { name: "Open local Command Center" }),
   ).toHaveAttribute("href", "http://codex.localhost:4178/login");
   await expect(page.getByLabel("Coding prompt")).toHaveCount(0);
+  await page.getByLabel("Plan only on this device").check();
+  await expect(page.getByLabel("Coding prompt")).toBeVisible();
+  await page.reload();
+  await page.getByRole("button", { name: "Run Codex" }).click();
+  await expect(page.getByLabel("Coding prompt")).toBeVisible();
   expect(activity).toEqual([]);
 });
 
@@ -193,6 +225,11 @@ test("phone planning avoids companion traffic and permits prompt editing", async
     await expect(
       phone.getByRole("button", { name: "Copy prompt" }),
     ).toBeEnabled();
+    await phone.getByRole("button", { name: "Save here" }).click();
+    await expect(phone.getByText(/Saved in Tasks/)).toBeVisible();
+    await expect(
+      phone.getByRole("button", { name: "Save here" }),
+    ).toBeDisabled();
     expect(calls).toEqual([]);
   } finally {
     await phone.close();
