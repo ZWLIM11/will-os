@@ -1,5 +1,9 @@
 # WILL OS · V3 continuity (legacy checklist 33/39)
 
+## V3.4 B · Repeat capture and deliberate reports
+
+After A (153c011), fixed lost focus after a save and the converted task/note draft returning on reload. Preserved unsuccessful edits and report selections. Passed lint, types, 46 unit tests, security scan, legacy checkpoint, builds, both dry runs, 35 focused Chrome tests and 14 Edge checks including ten forced report closures per browser. Standalone Chrome timing repeated 40 synthetic entries with no duplicates and all under 30 s. Median ms before → after for 1440 Task 71 → 100, Expense 92.5 → 139 and 390 Task 96.5 → 118.5, Expense 129.5 → 160. Actions stayed 2 and 3 respectively. This reopen-each-time run was slower. It does not isolate machine load, measure repeated typing or establish the human target. Human worksheet, physical keyboard and screen reader pending. Next implement C transfer decisions and unknown outcomes with mock services.
+
 ## V3.4 A · Device loss and deletion safety
 
 Local branch feature/v3.4-recovery extends e990fc9. Reproduced all three stale-delete cases before the fix. The unchanged and cancelled controls passed. Added transactional checks, a bilingual recovery guide, expanded file review and offline capability diagnostics. Passed 46 unit tests, 101 Chrome checks, 10 focused Edge checks (including an additional delayed populated-phone read), lint, TypeScript, secret and sink scan, legacy checkpoint, production builds, both Wrangler dry runs and generation of the standalone practice kit. Six receiving Chrome profiles restored 1,002 items apiece from separate synthetic inputs after source closure. Workerd emitted CertificateUnknown warnings during local tests. No live service was tested. Next implement B repeat capture and report recovery. No physical device available. Production unchanged.

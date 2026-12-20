@@ -1,5 +1,5 @@
 import { useEdits } from "../app/edits";
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useLayoutEffect } from "react";
 import { Plus, Eye, EyeOff } from "lucide-react";
 import { day, set, usePref } from "../app/prefs";
 import {
@@ -49,6 +49,7 @@ export function CaptureTools() {
     [type, choose] = useState<Capture>("Task"),
     [form, edit] = useState(blank),
     [msg, report] = useState(""),
+    [retry, offerRetry] = useState(false),
     [busy, wait] = useState(false),
     [visible, mount] = useState(false),
     [undo, remember] = useState<Row>(),
@@ -79,13 +80,10 @@ export function CaptureTools() {
       (type === "Task" || type === "Note");
     if (compatible && !restored) delete previous[type];
     park(previous);
-    edit(
-      restored ?? {
-        ...blank(),
-        date: form.date,
-        ...(compatible ? { title: form.title, body: form.body } : {}),
-      },
-    );
+    // Keep the draft identity across compatible conversions. A parked or
+    // unrelated tab draft must survive the next successful write.
+    edit(restored ?? (compatible ? form : { ...blank(), date: form.date }));
+    offerRetry(false);
     choose(next);
     remember(undefined);
     report("");
@@ -107,6 +105,7 @@ export function CaptureTools() {
       if (dialog.current?.open || !Object.hasOwn(captures, target)) return;
       openedDay.current = day();
       choose(target);
+      offerRetry(false);
       edit(blank());
       report("");
       remember(undefined);
@@ -121,14 +120,20 @@ export function CaptureTools() {
       (type === "Expense" ? amountInput : titleInput).current?.focus();
     }
   }, [visible, type]);
+  useLayoutEffect(() => {
+    if (undo && dialog.current?.open) {
+      (type === "Expense" ? amountInput : titleInput).current?.focus();
+    }
+  }, [undo, type]);
   function change(next: Draft) {
+    offerRetry(false);
     edit(next);
     remember(undefined);
     report("");
     if (drafts && ["Task", "Note"].includes(type)) {
       try {
         if (!next.title && !next.body) {
-          clear();
+          if (recovery?.form === form) clear();
           return;
         }
         const candidate = { form: next, type };
@@ -194,6 +199,7 @@ export function CaptureTools() {
                       )
                     )
                       return;
+                    offerRetry(false);
                     edit(recovery.form);
                     choose(recovery.type);
                     report("");
@@ -228,6 +234,7 @@ export function CaptureTools() {
                 e.preventDefault();
                 if (busy || writing.current || composing.current) return;
                 if (!form.title.trim()) {
+                  titleInput.current?.focus();
                   report("Add a title.");
                   return;
                 }
@@ -251,14 +258,23 @@ export function CaptureTools() {
                 wait(true);
                 try {
                   const record = await save(captures[type], v);
-                  if (type === recovery?.type) clear();
+                  if (form === recovery?.form) clear();
+                  offerRetry(false);
+                  openedDay.current = day();
                   edit(blank());
                   remember(record);
-                  report(type + " saved.");
-                } catch {
-                  requestAnimationFrame(() => titleInput.current?.focus());
                   report(
-                    "Could not save. Check date, amount, and available space.",
+                    type === "Expense"
+                      ? "Expense saved here."
+                      : type + " saved.",
+                  );
+                } catch {
+                  offerRetry(true);
+                  requestAnimationFrame(() => {
+                    if (dialog.current?.open) titleInput.current?.focus();
+                  });
+                  report(
+                    "Could not save. Your entry is still here. Check the date and available space.",
                   );
                 } finally {
                   writing.current = false;
@@ -285,6 +301,10 @@ export function CaptureTools() {
                     Amount (MYR)
                     <input
                       ref={amountInput}
+                      onInvalid={() => {
+                        offerRetry(false);
+                        report("Enter a valid MYR amount.");
+                      }}
                       inputMode="decimal"
                       type="number"
                       step="0.01"
@@ -356,7 +376,7 @@ export function CaptureTools() {
                   Cancel
                 </button>
                 <button disabled={busy} className="primary">
-                  Save {type.toLowerCase()}
+                  {retry ? "Retry" : "Save " + type.toLowerCase()}
                 </button>
               </div>
             </form>

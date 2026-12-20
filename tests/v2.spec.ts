@@ -26,7 +26,7 @@ test("daily captures persist, recover opted-in drafts and support undo", async (
   await dialog.getByLabel("Title").fill("Lunch");
   await dialog.getByLabel("Amount").fill("3.05");
   await dialog.getByText("Save expense").click();
-  await expect(dialog.getByRole("status")).toHaveText("Expense saved.");
+  await expect(dialog.getByRole("status")).toHaveText("Expense saved here.");
   await dialog.getByText("Undo save").click();
   await expect(dialog.getByRole("status")).toHaveText("Save undone.");
   await page.keyboard.press("Escape");

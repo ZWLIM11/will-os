@@ -158,3 +158,27 @@
     max-width: 100%;
   }
 }
+
+.report-tools small {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.report-tools > div {
+  flex: 1 1 12rem;
+}
+.report-tools {
+  bottom: env(safe-area-inset-bottom, 0px);
+}
+@media (max-width: 660px) {
+  .phone-dock .report-tools {
+    bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+  }
+  .report-tools button {
+    flex: auto;
+  }
+}
+@media (max-height: 500px) {
+  .report-tools {
+    position: static;
+  }
+}

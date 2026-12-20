@@ -52,7 +52,7 @@ test("signed-in synthetic capture measurement", async ({ browser }) => {
                 }),
               );
             await expect(dialog.getByRole("status")).toHaveText(
-              type + " saved.",
+              type === "Expense" ? "Expense saved here." : type + " saved.",
             );
             results.push({
               type,

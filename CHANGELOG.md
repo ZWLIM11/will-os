@@ -1,5 +1,10 @@
 # WILL OS releases
 
+## V3.4 B · Repeat capture and deliberate reports · unreleased
+
+- Keep the quick capture sheet ready for another entry. Retry failed writes and keep an unrelated tab draft when saving another capture type.
+- Show the last confirmed report time, local storage warning and changes since that copy. Preserve the date, text and selection when saving fails.
+
 ## V3.4 A · Device loss and deletion safety · unreleased
 
 - Delete stops if the selected record changed or disappeared.

@@ -26,3 +26,22 @@ Open Lost a device? from Today. Review sessions before deliberately revoking acc
 **Physical trials** · No phone attached. All three trials are unattempted. Record blocked, failed, passed or unattempted separately. For each trial record the device and OS, viewer, browser, retrieval without the laptop, actual picker, total time including retrieval, unlock, lock and resume, rollback, screen reader, large text, keyboard, storage, memory and battery. Mark unmeasured values unknown. Keep account recovery distinct from file recovery.
 
 **Rollback** · Revert the A interface or test changes independently. Preserve the current file formats, original accounts, existing records and session checks. Reverting application code cannot restore a deleted record.
+
+## B · Repeated entry and report checks
+
+Use fictional values. Record timings and counts only. For each of the eight groups below run two batches of five entries. Start each batch on Today. Stay in the sheet after the first entry. Time from the start of each entry through confirmation, including typing. Alternate which release goes first. Include a Chinese and English title, one-handed phone entry, decimal expenses, optional Details and a keyboard interruption. Check type, effective date, blank fields, keyboard focus and Undo. Stop for unexpected private data.
+
+| Device | Version | Flow | First median, s | Repeat median, s | Slowest, s | Under 30 s | Extra actions / dismissals | Errors / lost / duplicates / wrong type |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Laptop | 3.3 | Task | — | — | — | — | — | — |
+| Laptop | 3.4 | Task | — | — | — | — | — | — |
+| Laptop | 3.3 | Expense | — | — | — | — | — | — |
+| Laptop | 3.4 | Expense | — | — | — | — | — | — |
+| Phone | 3.3 | Task | — | — | — | — | — | — |
+| Phone | 3.4 | Task | — | — | — | — | — | — |
+| Phone | 3.3 | Expense | — | — | — | — | — | — |
+| Phone | 3.4 | Expense | — | — | — | — | — | — |
+
+These 80 human trials are unattempted. Require 9/10 under 30 s in each group, no lost, duplicate, misclassified or leaked entries, accessible keyboard control and first median no more than 10% slower. Aim for repeat median at least 15% faster or one fewer corrective action with no slower median. Use time when no corrections were needed. Automated measurements exclude human typing and do not establish those targets.
+
+**Reports** · Set the review date, generate a period, edit using a Chinese input method and save. Check the confirmation before closing. Repeat with storage denied and verify the text, selection and date. On return use Saved reports to open the exact dated copy. Deliberately saved reports are ordinary unencrypted local records. Unsaved report edits do not survive forced closure or a security lock. A tab draft applies only to opted-in tasks and notes. For rollback revert the B editor changes together with their tests. Existing saved records and the tab-draft format remain compatible.

@@ -65,9 +65,20 @@ export default function Journal() {
   const [pending, request] = useState<Next>();
   const [failure, fail] = useState("");
   const dirty = draft !== baseline;
-  const saved = snapshots.some(
+  const zone = usePref("zone", "Asia/Kuala_Lumpur");
+  const saved = snapshots.find(
     (r) => r.v.title === draft && r.v.date === anchor,
   );
+  const previous =
+    saved ??
+    snapshots.find((r) => r.v.title === baseline && r.v.date === anchor);
+  const time =
+    previous &&
+    new Date(previous.updated).toLocaleString(cn ? "zh-CN" : "en-GB", {
+      timeZone: zone,
+      dateStyle: "medium",
+      timeStyle: "medium",
+    });
   useEdits(dirty && !saved, saving);
   useEffect(() => {
     if (pending) dialog.current?.showModal();
@@ -93,6 +104,14 @@ export default function Journal() {
   }
   async function saveCopy() {
     if (saving || !draft.trim()) return;
+    const field = editor.current;
+    const selection =
+      field &&
+      ([
+        field.selectionStart,
+        field.selectionEnd,
+        field.selectionDirection,
+      ] as const);
     wait(true);
     try {
       if (!saved)
@@ -107,11 +126,15 @@ export default function Journal() {
       else say("Report saved locally.");
     } catch {
       const error =
-        "Could not save. Your edits are still here. Check length and available space.";
+        "Couldn’t save. Your text is still here. Check length and available space, then try again before leaving.";
       if (pending) fail(error);
       else {
         say(error);
-        requestAnimationFrame(() => editor.current?.focus());
+        requestAnimationFrame(() => {
+          if (!field?.isConnected || !selection) return;
+          field.focus();
+          field.setSelectionRange(...selection);
+        });
       }
     } finally {
       wait(false);
@@ -233,24 +256,9 @@ export default function Journal() {
                 </button>
               ))}
             </div>
-            <div className="report-tools">
-              <strong>
-                {dirty && !saved
-                  ? "Unsaved"
-                  : saved
-                    ? "Saved on this browser"
-                    : "Report preview"}
-              </strong>
-              <button
-                disabled={!draft.trim() || saving || saved}
-                onClick={saveCopy}
-              >
-                Save a copy · {anchor}
-              </button>
-            </div>
             <p>
-              Saved reports are unencrypted local records. Unsaved edits can be
-              lost if this tab closes.
+              Saved reports are unencrypted local records. Closing this tab can
+              lose any changes since your last save.
             </p>
             <label>
               Editable report
@@ -265,6 +273,37 @@ export default function Journal() {
                 }}
               />
             </label>
+            <p role="status">{status}</p>
+            <div className="report-tools">
+              <div aria-live="polite" aria-atomic="true">
+                <strong>
+                  {dirty && !saved
+                    ? "Unsaved"
+                    : saved
+                      ? "Saved on this browser"
+                      : "Report preview"}
+                </strong>
+                {saved ? (
+                  <small>
+                    Saved here at {time} · Local copy is unencrypted
+                  </small>
+                ) : (
+                  dirty && (
+                    <small>
+                      {time
+                        ? "Unsaved changes since " + time
+                        : "Unsaved changes"}
+                    </small>
+                  )
+                )}
+              </div>
+              <button
+                disabled={!draft.trim() || saving || !!saved}
+                onClick={saveCopy}
+              >
+                Save a copy · {anchor}
+              </button>
+            </div>
             <div className="row">
               <button
                 onClick={() =>
@@ -303,7 +342,7 @@ export default function Journal() {
                 </button>
               ))}
             </div>
-            <p role="status">{status}</p>
+
             {snapshots.length > 0 && (
               <details>
                 <summary>Saved reports</summary>

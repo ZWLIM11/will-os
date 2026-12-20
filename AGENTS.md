@@ -1,5 +1,9 @@
 # WILL OS
 
+## V3.4 B · Repeat capture and deliberate reports
+
+Run tests/repeat.spec.ts with the draft, editor and transaction suites. Preserve opt-in tab draft identity across task/note conversion and existing unencrypted report rows. Follow the human worksheet in docs/V34_RECOVERY.md before claiming a speed improvement. No new persistent draft storage.
+
 ## V3.4 A · Device loss and deletion safety
 
 Work locally on feature/v3.4-recovery. The owner requested A through D sequentially. Follow docs/V34_RECOVERY.md and the latest progress entry. Synthetic disposable profiles and mock services only. No release, push, real imports, paid access, provider calls, new retention policy or migration. Verify and checkpoint each milestone. Protect the current row and its revisions inside the delete transaction. The diagnostic and practice files stay outside the product.
