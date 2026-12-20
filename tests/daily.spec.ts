@@ -46,7 +46,7 @@ test("daily review is explicit, editable, stable after source deletion and safe 
     /My edited snapshot/,
   );
   await page.getByLabel("Editable report").fill("My saved draft");
-  await page.getByText("Save report locally").click();
+  await page.getByRole("button", { name: /Save a copy ·/ }).click();
   await expect(page.getByText("Report saved locally.")).toBeVisible();
   await page.reload();
   await page.getByText("Saved reports", { exact: true }).click();

@@ -170,11 +170,10 @@ export async function save(
     });
   return record;
 }
-export async function undoCreate(record: Pick<Row, "id" | "updated">) {
+export async function undoCreate(record: Row) {
   await db.transaction("rw", db.rows, async () => {
     const current = await db.rows.get(record.id);
-    if (!current || current.updated !== record.updated)
-      throw Error("Record changed");
+    if (!current || !sameRow(current, record)) throw Error("Record changed");
     await db.rows.delete(record.id);
     Dexie.currentTransaction!.on("complete", () => remember([current]));
   });

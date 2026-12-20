@@ -2,7 +2,7 @@
 
 [Plan](plans/WILL_OS_V3_3_SANCTUARY.md) · [Recovery guide](RECOVERY.md) · [Validation log](../PROGRESS.md)
 
-Milestone A is a local candidate. The previous release is V3.2. No service, database version, export format, paid dependency or account setting changes. The public site and Me-Myself are outside this change.
+The Sanctuary milestones are local candidates. The previous release is V3.2. No service, database version, export format, paid dependency or account setting changes. The public site and Me-Myself are outside this change.
 
 ## What to inspect
 
@@ -60,6 +60,23 @@ Use a fresh shell for the default Chrome checks. The [progress log](../PROGRESS.
 - The final local run passed lint, strict TypeScript, 46 unit tests, source scanning, all builds, 74 Chrome tests and both Cloudflare dry runs. Focused Edge coverage passed 21 tests.
 - The four themes passed the two-screen matrix at 320, 390, 768, 960, 1024 and 1440 px with default and enlarged text. The keyboard checks restored focus for each capture action. The standalone comparison loaded all eight synthetic images.
 - The offline exercise initially hung when cleanup failed after channel closure. The fix passed three repeats of the three vault tests. Local HTTPS diagnostics from workerd are recorded in the progress log. No live endpoint was tested.
+
+## B · Capture and editing
+
+The default menu stays in place. To preview the optional phone shortcuts, open Settings → Workspace → Preview bottom navigation on phones. The bar contains Today, Tasks, Search and More. More lists available modules including Settings. Turning off the preference restores the menu. No editor draft policy changed.
+
+The following results are automated Chromium measurements from a disposable, signed-in owner server. Each screen ran ten alternating trials per type using the same fixture. Laptop used Enter for Task, and the touch viewport used taps. The clock starts on Overview and stops after the save status. Interactions exclude text insertion. This measures the browser and test driver, not human entry speed or phone hardware.
+
+| Width and flow | Before median / worst (ms) | After median / worst (ms) | Actions before → after |
+| --- | --- | --- | --- |
+| 1440 Task | 71.5 / 87 | 72 / 85 | 2 → 2 |
+| 1440 Expense | 119 / 164 | 108.5 / 126 | 4 → 3 |
+| 390 Task | 95.5 / 107 | 104.5 / 123 | 2 → 2 |
+| 390 Expense | 150 / 208 | 117.5 / 151 | 4 → 3 |
+
+All 80 writes across the paired runs finished under 30 seconds, with no retries, losses or duplicates. Expense met the improvement target. Task already took two actions and its median did not improve. Do not claim faster task entry. For a comparable run, build the private bundle and run `npx --no-install playwright test capture-timing.spec.ts --workers=1` separately. No individual timings are retained by the app.
+
+The report editor saves an explicit local copy under the original date. The browser can lose unsaved work when a tab is killed. Keyboard and Back tests do not establish native phone behavior. Roll back the editor and optional bar by restoring the B code to 61188f5 in an isolated checkout. Keep existing records and preferences.
 
 ## Remaining gates
 

@@ -1,0 +1,121 @@
+.edit-fields {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+}
+.editor-page {
+  max-width: 1328px;
+  font-variant-numeric: tabular-nums;
+}
+.editor-page h1 {
+  font: 600 1.875rem/1.2 system-ui;
+  letter-spacing: -0.04em;
+}
+.editor-page h2,
+.capture-sheet h2 {
+  font: 600 1.25rem/1.3 system-ui;
+  letter-spacing: -0.025em;
+}
+.editor-page section {
+  border-radius: 14px;
+  margin-block: 20px;
+}
+.editor-page :is(input, textarea, select),
+.capture-sheet :is(input, textarea, select) {
+  font-size: max(16px, 1rem);
+  min-width: 0;
+  max-width: 100%;
+}
+.editor-page :is(button, summary),
+.capture-sheet :is(button, summary) {
+  min-height: 44px;
+}
+.capture-sheet summary {
+  cursor: pointer;
+  padding-block: 10px;
+}
+.capture-sheet form {
+  display: grid;
+  gap: 10px;
+}
+.capture-sheet p {
+  font-size: 0.94rem;
+}
+.capture-sheet .capture-actions,
+.report-tools {
+  position: sticky;
+  z-index: 2;
+  bottom: 0;
+  background: var(--panel);
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 0;
+  justify-content: space-between;
+}
+.capture-sheet .capture-actions button {
+  flex: auto;
+}
+.capture-sheet {
+  scroll-padding-bottom: 90px;
+}
+.phone-nav {
+  display: none;
+}
+@media (max-width: 660px) {
+  .shell .editor-page {
+    padding: 16px;
+  }
+  .editor-page section {
+    padding: 12px;
+  }
+  .capture-sheet[open] {
+    width: 100%;
+    max-width: 100%;
+    height: 100dvh;
+    max-height: 100dvh;
+    border-radius: 0;
+    padding: 16px 16px max(16px, env(safe-area-inset-bottom));
+    inset: 0;
+    margin: 0;
+    box-sizing: border-box;
+  }
+  .phone-dock header .desktop-search,
+  .phone-dock header .menu {
+    display: none;
+  }
+  .phone-dock .phone-nav {
+    display: flex;
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 6;
+    background: var(--panel);
+    border-top: 1px solid var(--line);
+    padding: 4px 8px max(4px, env(safe-area-inset-bottom));
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  .phone-nav :is(button, a) {
+    flex: 1 1 0;
+    min-width: 0;
+    width: auto;
+    overflow-wrap: anywhere;
+    white-space: normal;
+    justify-content: center;
+    min-height: 44px;
+    padding: 6px;
+    border-radius: 8px;
+  }
+  .phone-nav a[aria-current] {
+    background: var(--raised);
+    text-decoration: underline;
+  }
+  .phone-dock main {
+    margin-bottom: calc(6rem + env(safe-area-inset-bottom));
+  }
+  .phone-dock :focus-visible {
+    scroll-margin-bottom: 8rem;
+  }
+}

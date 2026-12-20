@@ -1,3 +1,4 @@
+import { useEdits } from "../app/edits";
 import { useLayoutEffect } from "react";
 import { useState, type ReactNode } from "react";
 import {
@@ -49,6 +50,12 @@ export function Records({
     [end, to] = useState(""),
     [err, error] = useState(""),
     [category, filter] = useState("");
+  const [dirty, mark] = useState(false),
+    [busy, wait] = useState(false);
+  useEdits(dirty, busy);
+  function mayReplace() {
+    return !busy && (!dirty || confirm("Discard the unsaved record?"));
+  }
   useLayoutEffect(() => {
     if (!edit) return;
     const input = document.querySelector<HTMLInputElement>(
@@ -71,6 +78,8 @@ export function Records({
         .includes(q.toLowerCase()),
   );
   function open(r?: Row) {
+    if (!mayReplace()) return;
+    mark(false);
     error("");
     select(r);
     update(
@@ -101,66 +110,84 @@ export function Records({
             data-kind={kind}
             onSubmit={async (e) => {
               e.preventDefault();
+              if (busy) return;
               const msg = validate?.(draft);
               if (msg) {
                 error(msg);
                 return;
               }
               try {
+                wait(true);
                 if (edit) await editRecord(edit, draft);
                 else await save(kind, draft);
+                mark(false);
                 update(undefined);
                 error("");
               } catch {
                 error(
                   "Check the title, date, length and storage space. If another tab changed this record, reopen it. Linked journal dates are fixed.",
                 );
+              } finally {
+                wait(false);
               }
             }}
           >
-            <div className="grid">
-              {fields.map(([k, label, type = "text", required]) => {
-                const props = {
-                  value: draft[k] ?? "",
-                  required,
-                  onChange: (e: { target: { value: string } }) =>
-                    update({ ...draft, [k]: e.target.value }),
-                };
-                return (
-                  <label key={k}>
-                    {label}
-                    {Array.isArray(type) ? (
-                      <select {...props}>
-                        {type.map((o) => (
-                          <option value={o} key={o}>
-                            {optionLabel && ["receipt", "photo"].includes(k)
-                              ? optionLabel(k, o)
-                              : o}
-                          </option>
-                        ))}
-                      </select>
-                    ) : type === "area" ? (
-                      <textarea {...props} />
-                    ) : (
-                      <input
-                        {...props}
-                        type={type}
-                        min={type === "number" ? 0 : undefined}
-                        step={type === "number" ? "0.01" : undefined}
-                      />
-                    )}
-                  </label>
-                );
-              })}
-            </div>
-            {preview?.(draft)}
-            {err && <p role="alert">{err}</p>}
-            <div className="row">
-              <button className="primary">Save record</button>
-              <button type="button" onClick={() => update(undefined)}>
-                Cancel
-              </button>
-            </div>
+            <fieldset className="edit-fields" disabled={busy}>
+              {dirty && <small>Unsaved</small>}
+              <div className="grid">
+                {fields.map(([k, label, type = "text", required]) => {
+                  const props = {
+                    value: draft[k] ?? "",
+                    required,
+                    onChange: (e: { target: { value: string } }) => {
+                      mark(true);
+                      update({ ...draft, [k]: e.target.value });
+                    },
+                  };
+                  return (
+                    <label key={k}>
+                      {label}
+                      {Array.isArray(type) ? (
+                        <select {...props}>
+                          {type.map((o) => (
+                            <option value={o} key={o}>
+                              {optionLabel && ["receipt", "photo"].includes(k)
+                                ? optionLabel(k, o)
+                                : o}
+                            </option>
+                          ))}
+                        </select>
+                      ) : type === "area" ? (
+                        <textarea {...props} />
+                      ) : (
+                        <input
+                          {...props}
+                          type={type}
+                          min={type === "number" ? 0 : undefined}
+                          step={type === "number" ? "0.01" : undefined}
+                        />
+                      )}
+                    </label>
+                  );
+                })}
+              </div>
+              {preview?.(draft)}
+              {err && <p role="alert">{err}</p>}
+              <div className="row">
+                <button className="primary">Save record</button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (mayReplace()) {
+                      mark(false);
+                      update(undefined);
+                    }
+                  }}
+                >
+                  Cancel
+                </button>
+              </div>
+            </fieldset>
           </form>
         </section>
       )}

@@ -1,3 +1,4 @@
+import { useEdits } from "../app/edits";
 import DayReview from "./DayReview";
 import { linkedIds, interval, completionDate, sourceText } from "./activity";
 import { useState, useRef, useEffect } from "react";
@@ -67,15 +68,7 @@ export default function Journal() {
   const saved = snapshots.some(
     (r) => r.v.title === draft && r.v.date === anchor,
   );
-  useEffect(() => {
-    if (!dirty) return;
-    const warn = (e: BeforeUnloadEvent) => {
-      e.preventDefault();
-      e.returnValue = true;
-    };
-    window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
-  }, [dirty]);
+  useEdits(dirty && !saved, saving);
   useEffect(() => {
     if (pending) dialog.current?.showModal();
   }, [pending]);
@@ -116,7 +109,10 @@ export default function Journal() {
       const error =
         "Could not save. Your edits are still here. Check length and available space.";
       if (pending) fail(error);
-      else say(error);
+      else {
+        say(error);
+        requestAnimationFrame(() => editor.current?.focus());
+      }
     } finally {
       wait(false);
     }
@@ -143,8 +139,8 @@ export default function Journal() {
       >
         <h2 id="draft-choice">Keep your report edits?</h2>
         <p>
-          Save a copy for {anchor} before replacing this draft. Existing reports
-          stay unchanged.
+          Save a copy for {anchor} before replacing this draft. It will be
+          stored unencrypted in this browser.
         </p>
         {failure && <p role="alert">{failure}</p>}
         <div className="row">
@@ -237,10 +233,30 @@ export default function Journal() {
                 </button>
               ))}
             </div>
+            <div className="report-tools">
+              <strong>
+                {dirty && !saved
+                  ? "Unsaved"
+                  : saved
+                    ? "Saved on this browser"
+                    : "Report preview"}
+              </strong>
+              <button
+                disabled={!draft.trim() || saving || saved}
+                onClick={saveCopy}
+              >
+                Save a copy · {anchor}
+              </button>
+            </div>
+            <p>
+              Saved reports are unencrypted local records. Unsaved edits can be
+              lost if this tab closes.
+            </p>
             <label>
               Editable report
               <textarea
                 ref={editor}
+                autoComplete="off"
                 readOnly={saving}
                 value={draft}
                 onChange={(e) => {
@@ -262,12 +278,7 @@ export default function Journal() {
               <button disabled={!draft} onClick={() => change("")}>
                 Clear preview
               </button>
-              <button
-                disabled={!draft.trim() || saving || saved}
-                onClick={saveCopy}
-              >
-                Save report locally
-              </button>
+
               {["md", "txt"].map((ext) => (
                 <button
                   key={ext}

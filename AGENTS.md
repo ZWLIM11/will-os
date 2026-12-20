@@ -1,10 +1,10 @@
 # WILL OS
 
-## V3.3 Sanctuary · local milestone A
+## V3.3 Sanctuary · local milestones A–D
 
 Read [the Sanctuary brief](docs/plans/WILL_OS_V3_3_SANCTUARY.md) and [recovery rules](docs/RECOVERY.md) before changing Overview or backup evidence. Historical V3 plans moved to docs/plans. Retain the two identical master plan files and the legacy progress count. Use the [documentation index](docs/README.md) for procedures.
 
-Keep this work on feature/v3.3-sanctuary. Use disposable local profiles and synthetic files. No push, merge, deployment, real accounts, real backups, companion turns or migration under this scope. Stop before B. Keep all existing routes and public assets intact.
+Keep this work on feature/v3.3-sanctuary. Use disposable local profiles and synthetic files. No push, merge, deployment, real accounts, real backups, companion turns or migration under this scope. The owner authorized B, then C, then D locally after A. Validate and checkpoint each in order. Keep bottom navigation opt-in. No new persistent draft types. Keep the loss rehearsal outside application builds. A physical-device or recovery evidence gap means hold migration. Keep all existing routes and public assets intact.
 
 Use the shared recovery model. File identity, successful reopening, content comparison, reminder timing, imports and restore practice are separate facts. IDs and update times may disprove equality. Only a validated full-file comparison against a fresh consistent snapshot can establish a match. Discard stale comparisons. Never persist comparison state or suppress factual evidence with alerts. Test phone and laptop widths, masked accessible names and focus. Run npm run verify and confirm both check:cloudflare invocations remain dry runs before running them.
 

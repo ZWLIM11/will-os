@@ -1,5 +1,9 @@
 # WILL OS · V3 continuity (legacy checklist 33/39)
 
+## V3.3 Sanctuary · local continuation B → C → D
+
+Owner extended local scope beyond A. Branch feature/v3.3-sanctuary at 61188f5 before B. Recorded a synthetic signed-in baseline and implemented capture, record and report guards and an optional navigation preview. B local checks passed. Lint, typecheck, 46 unit checks, security, builds, both dry runs and overlapping focused suites of 28, 24 and 14 browser tests passed. Fixed an ambiguous test dismissal and the wrapping navigation preview, then repeated the Back and menu checks twice (4/4). All 80 paired synthetic captures saved exactly once. See docs/V33_REVIEW.md for timing limits. Expense dropped one action. Task timing did not improve. Phone hardware remains unverified. Next implement C reviewed transfers and status-first retries. No real accounts, push, release or migration.
+
 ## V3.3 Sanctuary · milestone A · verified locally
 
 Branch feature/v3.3-sanctuary continues 8108b4c and includes the V3.2 release record. Commit 0ac767d grouped previous plans and added the new brief and documentation index. Overview, recovery actions, snapshot comparisons, stale-result handling, device guidance and rollback notes implemented. No production, personal data, paid provider, schema, public site or Me-Myself changes.

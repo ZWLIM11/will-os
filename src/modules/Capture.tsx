@@ -1,7 +1,8 @@
+import { useEdits } from "../app/edits";
 import { useState, useRef, useEffect } from "react";
 import { Plus, Eye, EyeOff } from "lucide-react";
 import { day, set, usePref } from "../app/prefs";
-import { save, undoCreate, type Values } from "../database/store";
+import { save, undoCreate, type Row, type Values } from "../database/store";
 export const captures = {
   Task: "agenda",
   Note: "note",
@@ -31,6 +32,12 @@ function safeDraft() {
   }
 }
 export function CaptureTools() {
+  const openedDay = useRef("");
+  const amountInput = useRef<HTMLInputElement>(null),
+    writing = useRef(false),
+    composing = useRef(false);
+  const [parked, park] = useState<Partial<Record<Capture, Draft>>>({});
+
   const dialog = useRef<HTMLDialogElement>(null),
     titleInput = useRef<HTMLInputElement>(null),
     [type, choose] = useState<Capture>("Task"),
@@ -38,12 +45,51 @@ export function CaptureTools() {
     [msg, report] = useState(""),
     [busy, wait] = useState(false),
     [visible, mount] = useState(false),
-    [undo, remember] = useState<{ id: string; updated: string }>(),
+    [undo, remember] = useState<Row>(),
     [recovery, recover] = useState(safeDraft);
   const masked = usePref("privacy", "true") === "true",
     drafts = usePref("drafts") === "true";
+  function changed(d: Draft) {
+    return !!(d.title || d.body || d.amount || d.date !== openedDay.current);
+  }
+  const dirty =
+    visible && (changed(form) || Object.values(parked).some(changed));
+  useEdits(dirty, busy);
+  function close() {
+    if (
+      !writing.current &&
+      (!dirty ||
+        confirm("Close and discard unsaved changes across capture types?"))
+    )
+      dialog.current?.close();
+  }
+  function switchType(next: Capture) {
+    const previous = { ...parked, [type]: form };
+    const restored = previous[next];
+    delete previous[next];
+
+    const compatible =
+      (next === "Task" || next === "Note") &&
+      (type === "Task" || type === "Note");
+    if (compatible && !restored) delete previous[type];
+    park(previous);
+    edit(
+      restored ?? {
+        ...blank(),
+        date: form.date,
+        ...(compatible ? { title: form.title, body: form.body } : {}),
+      },
+    );
+    choose(next);
+    remember(undefined);
+    report("");
+  }
   function clear() {
-    sessionStorage.removeItem(draftKey);
+    try {
+      sessionStorage.removeItem(draftKey);
+    } catch {
+      /* Tab storage may be unavailable. */
+    }
     recover(undefined);
   }
   useEffect(() => {
@@ -52,7 +98,8 @@ export function CaptureTools() {
   useEffect(() => {
     function show(e: Event) {
       const target = (e as CustomEvent<Capture>).detail;
-      if (!Object.hasOwn(captures, target)) return;
+      if (dialog.current?.open || !Object.hasOwn(captures, target)) return;
+      openedDay.current = day();
       choose(target);
       edit(blank());
       report("");
@@ -65,9 +112,9 @@ export function CaptureTools() {
   useEffect(() => {
     if (visible) {
       dialog.current?.showModal();
-      titleInput.current?.focus();
+      (type === "Expense" ? amountInput : titleInput).current?.focus();
     }
-  }, [visible]);
+  }, [visible, type]);
   function change(next: Draft) {
     edit(next);
     remember(undefined);
@@ -108,8 +155,15 @@ export function CaptureTools() {
       </button>
       <dialog
         ref={dialog}
+        className="capture-sheet"
+        onCancel={(e) => {
+          e.preventDefault();
+          close();
+        }}
         aria-labelledby="capture-title"
         onClose={() => {
+          park({});
+          composing.current = false;
           mount(false);
           edit(blank());
           report("");
@@ -120,12 +174,19 @@ export function CaptureTools() {
           <>
             <div className="between">
               <h2 id="capture-title">Quick capture</h2>
-              <button onClick={() => dialog.current?.close()}>Close</button>
+              <button onClick={close}>Close</button>
             </div>
             {recovery && drafts && (
               <div className="row">
                 <button
                   onClick={() => {
+                    if (
+                      dirty &&
+                      !confirm(
+                        "Replace the current capture with the tab draft?",
+                      )
+                    )
+                      return;
                     edit(recovery.form);
                     choose(recovery.type);
                     report("");
@@ -138,9 +199,25 @@ export function CaptureTools() {
               </div>
             )}
             <form
+              autoComplete="off"
+              onCompositionStart={() => {
+                composing.current = true;
+              }}
+              onCompositionEnd={() => {
+                composing.current = false;
+              }}
+              onKeyDown={(e) => {
+                if (
+                  e.key === "Enter" &&
+                  (composing.current ||
+                    e.nativeEvent.isComposing ||
+                    e.keyCode === 229)
+                )
+                  e.preventDefault();
+              }}
               onSubmit={async (e) => {
                 e.preventDefault();
-                if (busy) return;
+                if (busy || writing.current || composing.current) return;
                 if (!form.title.trim()) {
                   report("Add a title.");
                   return;
@@ -161,6 +238,7 @@ export function CaptureTools() {
                   });
                 if (type === "Journal") v.insight = form.body;
                 if (type === "Note") v.body = form.body;
+                writing.current = true;
                 wait(true);
                 try {
                   const record = await save(captures[type], v);
@@ -169,82 +247,109 @@ export function CaptureTools() {
                   remember(record);
                   report(type + " saved.");
                 } catch {
+                  requestAnimationFrame(() => titleInput.current?.focus());
                   report(
                     "Could not save. Check date, amount, and available space.",
                   );
                 } finally {
+                  writing.current = false;
                   wait(false);
                 }
               }}
             >
-              <label>
-                Capture type
-                <select
-                  value={type}
-                  onChange={(e) => {
-                    choose(e.target.value as Capture);
-                    edit(blank());
-                    remember(undefined);
-                    report("");
-                  }}
-                >
-                  {Object.keys(captures).map((k) => (
-                    <option key={k}>{k}</option>
-                  ))}
-                </select>
-              </label>
-              <label>
-                {type === "Journal" ? "Completed work" : "Title"}
-                <input
-                  ref={titleInput}
-                  value={form.title}
-                  required
-                  autoComplete="off"
-                  maxLength={300}
-                  onChange={(e) => change({ ...form, title: e.target.value })}
-                />
-              </label>
-              <label>
-                {type === "Task" ? "Due date" : "Date"}
-                <input
-                  type="date"
-                  required
-                  value={form.date}
-                  onChange={(e) => change({ ...form, date: e.target.value })}
-                />
-              </label>
-              {type === "Expense" && (
+              <fieldset className="edit-fields" disabled={busy}>
                 <label>
-                  Amount (MYR)
+                  Capture type
+                  <select
+                    value={type}
+                    onChange={(e) => {
+                      switchType(e.target.value as Capture);
+                    }}
+                  >
+                    {Object.keys(captures).map((k) => (
+                      <option key={k}>{k}</option>
+                    ))}
+                  </select>
+                </label>
+                {type === "Expense" && (
+                  <label>
+                    Amount (MYR)
+                    <input
+                      ref={amountInput}
+                      inputMode="decimal"
+                      type="number"
+                      step="0.01"
+                      min="0.01"
+                      max="999999999.99"
+                      required
+                      value={form.amount}
+                      onChange={(e) =>
+                        change({ ...form, amount: e.target.value })
+                      }
+                    />
+                  </label>
+                )}
+                <label>
+                  {type === "Journal" ? "Completed work" : "Title"}
                   <input
-                    type="number"
-                    step="0.01"
-                    min="0.01"
-                    max="999999999.99"
+                    ref={titleInput}
+                    value={form.title}
                     required
-                    value={form.amount}
-                    onChange={(e) =>
-                      change({ ...form, amount: e.target.value })
-                    }
+                    autoComplete="off"
+                    maxLength={300}
+                    onChange={(e) => change({ ...form, title: e.target.value })}
                   />
                 </label>
-              )}
-              <label>
-                {type === "Expense"
-                  ? "Category"
-                  : type === "Journal"
-                    ? "Insight"
-                    : "Details"}
-                <textarea
-                  value={form.body}
-                  autoComplete="off"
-                  maxLength={5000}
-                  onChange={(e) => change({ ...form, body: e.target.value })}
-                />
-              </label>
-              <button disabled={busy} className="primary">
-                Save {type.toLowerCase()}
-              </button>
+                <label>
+                  {type === "Task" ? "Due date" : "Date"}
+                  <input
+                    type="date"
+                    required
+                    value={form.date}
+                    onChange={(e) => change({ ...form, date: e.target.value })}
+                  />
+                </label>
+
+                <details key={type}>
+                  <summary>Details</summary>
+                  <label>
+                    {type === "Expense"
+                      ? "Category"
+                      : type === "Journal"
+                        ? "Insight"
+                        : "Additional details"}
+                    <textarea
+                      value={form.body}
+                      autoComplete="off"
+                      maxLength={5000}
+                      onChange={(e) =>
+                        change({ ...form, body: e.target.value })
+                      }
+                    />
+                  </label>
+                </details>
+              </fieldset>
+              {Object.entries(parked)
+                .filter(([, d]) => changed(d))
+                .map(([name]) => (
+                  <button
+                    key={name}
+                    disabled={busy}
+                    type="button"
+                    onClick={() => switchType(name as Capture)}
+                  >
+                    Resume unsaved {name.toLowerCase()}
+                  </button>
+                ))}
+              <div className="capture-actions">
+                {changed(form) && <span>Unsaved</span>}
+                <button type="button" disabled={busy} onClick={close}>
+                  Cancel
+                </button>
+                <button disabled={busy} className="primary">
+                  Save {type.toLowerCase()}
+                </button>
+              </div>
             </form>
             <p role="status">{msg}</p>
             {undo && (
@@ -264,9 +369,10 @@ export function CaptureTools() {
             )}
             <p>
               {drafts
-                ? "This tab can recover the latest task or note."
+                ? "This tab keeps the latest task or note unencrypted."
                 : "Enable task and note drafts in Settings."}{" "}
-              Never enter passwords or confidential data.
+              Other unsaved edits can be lost when the tab closes. Never enter
+              passwords.
             </p>
           </>
         )}

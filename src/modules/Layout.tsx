@@ -101,6 +101,7 @@ export function Layout() {
           </div>
         </details>
         <WidgetSettings />
+        <Toggle name="phoneDock" label="Preview bottom navigation on phones" />
         <Toggle
           name="drafts"
           label="Keep the latest task or note draft in this tab (unencrypted)"

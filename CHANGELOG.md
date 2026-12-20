@@ -1,5 +1,11 @@
 # WILL OS releases
 
+## V3.3 Sanctuary · B · unreleased
+
+- Expense capture starts with the MYR amount. Task and Note can carry compatible text when switching. Expense and Journal text stay separate. Details expand when needed.
+- Unsaved edits get a leave warning on supported routes. Reports offer a dated local copy. Undo checks the full record for concurrent changes.
+- Try the optional phone bar in Settings → Workspace. The existing menu remains the default.
+
 ## V3.3 Sanctuary · A · unreleased
 
 - Overview puts today's tasks, quick capture and a compact recovery summary first. Keep using your profile, widgets and shortcuts.

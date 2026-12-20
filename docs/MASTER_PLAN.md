@@ -2,7 +2,7 @@
 
 ## V3.3 · The Sanctuary
 
-Use `docs/plans/WILL_OS_V3_3_SANCTUARY.md` for the private Overview and recovery update. Milestone A preserves existing navigation, reader formats and approval boundaries. B–D remain subsequent work. Follow `docs/RECOVERY.md` for evidence semantics and `PROGRESS.md` for the current checkpoint.
+Use `docs/plans/WILL_OS_V3_3_SANCTUARY.md` for the private Overview and recovery update. Milestone A preserves existing navigation, reader formats and approval boundaries. The owner extended the local scope to B (capture and editor safety), C (reviewed transfers and retry status), then D (independent synthetic recovery). Preserve current navigation defaults, storage policy, manual approvals and separate release gates. Follow `docs/RECOVERY.md` for evidence semantics and `PROGRESS.md` for the current checkpoint.
 
 ## V3.2 · daily reliability and device continuity
 

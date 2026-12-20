@@ -15,7 +15,13 @@ test("capture shortcuts and recovery links work entirely by keyboard", async ({
     await page.keyboard.press("Enter");
     const dialog = page.getByRole("dialog", { name: "Quick capture" });
     await expect(
-      dialog.getByLabel(name === "Journal" ? "Completed work" : "Title"),
+      dialog.getByLabel(
+        name === "Expense"
+          ? "Amount (MYR)"
+          : name === "Journal"
+            ? "Completed work"
+            : "Title",
+      ),
     ).toBeFocused();
     await page.keyboard.press("Escape");
     await expect(opener).toBeFocused();

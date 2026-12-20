@@ -1,10 +1,17 @@
 import "./overview.css";
+import "./editor.css";
+import { useEditGuard } from "./app/edits";
 import { useRecoveryModel, RecoveryContext } from "./modules/backupStatus";
 import { CalendarSession } from "./modules/Calendar";
 import { canonical, identityPath } from "../design/v1.mjs";
 import { Suspense, lazy, useEffect, useRef, useState } from "react";
 import { Boundary } from "./app/Boundary";
-import { BrowserRouter, Link, useLocation } from "react-router-dom";
+import {
+  createBrowserRouter,
+  RouterProvider,
+  Link,
+  useLocation,
+} from "react-router-dom";
 import {
   Menu,
   Search,
@@ -240,6 +247,8 @@ function LocalResults({ query, hidden }: { query: string; hidden: string[] }) {
   );
 }
 function Shell() {
+  useEditGuard();
+  const dock = usePref("phoneDock") === "true";
   const records = usePref("searchRecords") === "true";
   const { hash, key: locationKey } = useLocation();
   useEffect(() => {
@@ -315,7 +324,9 @@ function Shell() {
           (a) => !hidden.includes(a.id) && !hidden.includes(a.group || "-"),
         )
         .map((a) =>
-          a.group && ![app?.id, app?.group].includes(a.group) ? null : (
+          a.group &&
+          !dock &&
+          ![app?.id, app?.group].includes(a.group) ? null : (
             <div key={a.id}>
               <Link
                 className={a.group ? "child" : ""}
@@ -450,7 +461,7 @@ function Shell() {
           )}
         </nav>
       </dialog>
-      <div className="shell">
+      <div className={"shell" + (dock ? " phone-dock" : "")}>
         <header>
           <button
             className="menu"
@@ -459,12 +470,12 @@ function Shell() {
           >
             <Menu />
           </button>
-          <button onClick={open}>
+          <button className="desktop-search" onClick={open}>
             <Search /> Search <kbd>Ctrl K</kbd>
           </button>
           <span className="grow" />
           <Clock />
-          <CaptureTools />
+          <CaptureTools key={path} />
           <Alerts />
           <OwnerButton />
           <Link to="/app/settings" aria-label="Preferences">
@@ -473,7 +484,15 @@ function Shell() {
         </header>
         <main
           id="main"
-          className={app?.id === "home" ? "today-page" : undefined}
+          className={
+            app?.id === "home"
+              ? "today-page"
+              : ["calendar", "finance", "vault", "journal"].includes(
+                    app?.id || "",
+                  )
+                ? "editor-page"
+                : undefined
+          }
         >
           <div className="between">
             <div className="row">
@@ -509,20 +528,48 @@ function Shell() {
             <small>MY WORLD. REDEFINED. &nbsp; MMXXVI</small>
           </footer>
         </main>
+        {dock && (
+          <nav className="phone-nav" aria-label="Phone shortcuts">
+            <Link
+              to="/app"
+              aria-current={app?.id === "home" ? "page" : undefined}
+            >
+              Today
+            </Link>
+            {!hidden.includes("calendar") && !hidden.includes("life") && (
+              <Link
+                to="/app/life/calendar"
+                aria-current={app?.id === "calendar" ? "page" : undefined}
+              >
+                Tasks
+              </Link>
+            )}
+            <button onClick={open}>Search</button>
+            <button onClick={() => drawer.current?.showModal()}>More</button>
+          </nav>
+        )}
       </div>
     </>
   );
 }
 
-export default function Workspace() {
+function RoutedWorkspace() {
   const model = useRecoveryModel();
   return (
-    <BrowserRouter>
+    <>
       <CalendarSession>
         <RecoveryContext.Provider value={model}>
           <Shell />
         </RecoveryContext.Provider>
       </CalendarSession>
-    </BrowserRouter>
+    </>
   );
+}
+
+export default function Workspace() {
+  const [router] = useState(() =>
+    createBrowserRouter([{ path: "*", element: <RoutedWorkspace /> }]),
+  );
+  useEffect(() => () => router.dispose(), [router]);
+  return <RouterProvider router={router} />;
 }

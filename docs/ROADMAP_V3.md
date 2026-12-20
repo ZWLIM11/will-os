@@ -5,7 +5,7 @@
 | Step | Scope | Gate |
 | --- | --- | --- |
 | A | Overview, file identity, current contents, reminders and device guidance | Local synthetic checks and [device review](RECOVERY.md). See [progress](../PROGRESS.md). |
-| B | Capture and editor safety | Future scope. Check draft loss and mobile navigation. |
+| B | Capture and editor safety | Local checks passed. Keep the phone bar opt-in. Physical use and human timing are open. |
 | C | Transfers and retries | Future scope. Check conflicts, deletion decisions and ambiguous results. |
 | D | Independent recovery and vault readiness | Future scope. Rehearse recovery before any migration. |
 
