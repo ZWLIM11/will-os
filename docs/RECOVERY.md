@@ -62,6 +62,10 @@ Open **Overview → This browser only** or **Settings → Recovery**. Local work
 
 **Rollback** — Stop changes and retain all backups. Run the previous V3.2 build from 8ec1910 in a separate local checkout and disposable profile. No schema or file conversion is needed. Its ID/time checks can miss edits, so independently verify contents before relying on a file. Never clear site data to roll back the interface.
 
+## V3.3 Undo and retries
+
+When Undo finds a new journal, revision or task link, it leaves the original entry and dependent rows intact. Review the records before deciding whether to edit anything. Changing the timestamp is unnecessary. The check also compares the full saved row. An aborted Undo records no deletion. When optional Codex activity logging is enabled, the entry and audit record now save together. A failed write leaves the draft available for a deliberate retry.
+
 ## V3.3 reviewed transfers
 
 On an empty browser, Start here opens quick capture. Import an encrypted backup opens a read-only preview until confirmation. Keep local versions by default. Reveal values only in private. A changed attachment shows its type and size. Whole-record selection defaults to this browser. For a note, expand Reveal changed values and select individual backup title or body fields to combine. Check the resulting note. Combined notes preserve local metadata and get a fresh update time. Selecting the entire incoming record replaces that field choice. Other types stay on whole-record review. Without shared ancestry WILL OS cannot attribute individual edits to a device.

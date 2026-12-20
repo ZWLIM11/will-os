@@ -1,5 +1,10 @@
 # WILL OS releases
 
+## V3.3 Sanctuary · Safe retries and Undo · unreleased
+
+- A failed optional audit write now rolls back the Codex save. Retrying no longer creates an extra copy after this failure.
+- Undo preserves a capture or recurring task when a journal, note revision or another task links to it. The editor distinguishes a linked item from a changed item or storage failure.
+
 ## V3.3 Sanctuary · Command Center follow-up · unreleased
 
 - Keep unsaved plans when a switch is cancelled. A failed save returns focus to the plan. Repeated taps save only once.

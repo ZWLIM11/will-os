@@ -158,22 +158,47 @@ export async function save(
       }
       await db.rows.put(record);
     });
-  } else await db.rows.put(record);
-  if (
+  } else if (
     kind.startsWith("codex") &&
     kind !== "codexAudit" &&
     localStorage.getItem("will.codingAudit") === "true"
-  )
-    await save("codexAudit", {
-      title: "Saved " + kind,
-      date: record.updated.slice(0, 10),
+  ) {
+    // The editor offers a retry on failure. Both rows must commit together.
+    await db.transaction("rw", db.rows, async () => {
+      await db.rows.put(record);
+      await save("codexAudit", {
+        title: "Saved " + kind,
+        date: record.updated.slice(0, 10),
+      });
     });
+  } else await db.rows.put(record);
   return record;
+}
+export class UndoConflict extends Error {
+  constructor(readonly reason: "changed" | "linked") {
+    super(reason === "linked" ? "Linked record" : "Record changed");
+  }
+}
+// Inside the undo transaction, preserve references created after the save.
+async function ensureUnlinked(record: Row, predecessor?: string) {
+  if (record.kind !== "agenda" && record.kind !== "note") return;
+  const dependent = await db.rows
+    .where("kind")
+    .anyOf("journal", record.kind === "agenda" ? "agenda" : "revision")
+    .filter((r) => {
+      if (r.kind === "journal") return linkedIds(r).includes(record.id);
+      if (r.kind === "revision") return r.v.source === record.id;
+      return r.id !== predecessor && r.v.successor === record.id;
+    })
+    .first();
+  if (dependent) throw new UndoConflict("linked");
 }
 export async function undoCreate(record: Row) {
   await db.transaction("rw", db.rows, async () => {
     const current = await db.rows.get(record.id);
-    if (!current || !sameRow(current, record)) throw Error("Record changed");
+    if (!current || !sameRow(current, record))
+      throw new UndoConflict("changed");
+    await ensureUnlinked(record);
     await db.rows.delete(record.id);
     Dexie.currentTransaction!.on("complete", () => remember([current]));
   });
@@ -407,9 +432,10 @@ export async function undoCompletion(change: {
     const latest = (await db.rows.bulkGet(expected.map((r) => r.id))).filter(
       (r): r is Row => !!r,
     );
-    if (!sameRows(expected, latest)) throw Error("Task or successor changed");
+    if (!sameRows(expected, latest)) throw new UndoConflict("changed");
     const next = change.next;
     if (next) {
+      await ensureUnlinked(next, change.done.id);
       await db.rows.delete(next.id);
       Dexie.currentTransaction!.on("complete", () => remember([next]));
     }

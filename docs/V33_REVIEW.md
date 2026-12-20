@@ -2,9 +2,17 @@
 
 [Plan](plans/WILL_OS_V3_3_SANCTUARY.md) · [Recovery guide](RECOVERY.md) · [Validation log](../PROGRESS.md)
 
-The Sanctuary milestones are local candidates. The previous release is V3.2. No service, database version, export format, paid dependency or account setting changes. The public site and Me-Myself are outside this change.
+The Sanctuary changes are ready for branch review. The previous release is V3.2. No service, database version, export format, paid dependency or account setting changes. The public site and Me-Myself are outside this change.
 
-## Local results through D
+## Final branch verification
+
+The final local run passed 46 unit tests and 92 Chrome tests. Another 31 focused tests passed in Edge. Lint, strict types, source scanning, builds, Cloudflare dry runs and kit generation passed. Local Worker TLS diagnostics persist. No production environment was tested.
+
+The Command Center warns before discarding drafts. A second tab cannot switch a planning editor to execution mode. Missing turn status keeps the submitted text and attachments read-only until resolved. If optional activity logging fails, the task write rolls back too. Retry creates one task. No extra prompt history is stored.
+
+Five regression tests first reproduced partial saves and Undo removing linked entries. Undo now checks links inside the write transaction, including note revisions, journals and recurring tasks. An unreferenced successor is still removable. See [Command Center guidance](CODEX_INTEGRATION.md) and `tests/transaction-safety.spec.ts`.
+
+## Earlier local results through D
 
 The combined rerun passed 46 unit tests, 84 Chrome tests, lint, type checking, source checks, builds and two Cloudflare dry runs. The dedicated offline suites passed five checks each in Chrome and Edge. A simulated missing Codex response initially raced the test setup. The corrected test passed four consecutive repeats. Local Worker TLS diagnostics remain recorded in the progress log. No live operation was tested.
 

@@ -10,7 +10,7 @@ import { day, usePref, set } from "../app/prefs";
 import { capture } from "./Capture";
 import { cash, rm, net } from "./money";
 import { useLayout } from "../app/prefs";
-import { complete, undoCompletion } from "../database/store";
+import { complete, undoCompletion, UndoConflict } from "../database/store";
 const widgets = [
   "Agenda",
   "Spending",
@@ -226,10 +226,15 @@ export function Daily() {
             try {
               await undoCompletion(change);
               remember(undefined);
-            } catch {
-              alert(
-                "The task or next occurrence changed. Review it in Calendar.",
-              );
+            } catch (error) {
+              if (!(error instanceof UndoConflict))
+                alert("Could not undo. Check storage and try again.");
+              else
+                alert(
+                  error.reason === "linked"
+                    ? "Another record is linked to the next occurrence. Nothing was removed."
+                    : "The task or next occurrence changed. Review it in Calendar.",
+                );
             }
           }}
         >

@@ -18,7 +18,7 @@ A personal workspace for daily tasks, finances, notes, reports and photography. 
 
 ## V3.3 development
 
-The local branch updates Overview, quick capture, editing, transfers and retry decisions. The [offline recovery exercise](docs/V33_RECOVERY.md) uses disposable synthetic files. Live migration remains on hold. See the [review checklist](docs/V33_REVIEW.md), [Sanctuary plan](docs/plans/WILL_OS_V3_3_SANCTUARY.md), [progress](PROGRESS.md) and [release notes](CHANGELOG.md) for scope and evidence. A branch preview can differ from production.
+The Sanctuary branch updates Overview, quick capture, editing, transfers and retry decisions. The [offline recovery exercise](docs/V33_RECOVERY.md) uses disposable synthetic files. Live migration remains on hold. See the [review checklist](docs/V33_REVIEW.md), [Sanctuary plan](docs/plans/WILL_OS_V3_3_SANCTUARY.md), [progress](PROGRESS.md) and [release notes](CHANGELOG.md) for scope and evidence. A branch preview can differ from production.
 
 ## Run locally
 

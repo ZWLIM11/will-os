@@ -1,5 +1,17 @@
 # WILL OS · V3 continuity (legacy checklist 33/39)
 
+## V3.3 · Sanctuary branch review · 20 December 2026
+
+**Scope** — The owner requested a GitHub push to preserve the work. Keep [feature/v3.3-sanctuary](https://github.com/ZWLIM11/will-os/tree/feature/v3.3-sanctuary) separate from main. Publication to this branch carries no approval for production, migration, enrollment or paid services.
+
+**Completed** — B 35b14f4, C 5c7b53f, D 6c3f748 and Command Center follow-up eb43945. Five new regression tests reproduced a partial save after an optional audit failure and unsafe Undo after new references. Codex now writes the item and its optional audit together. Capture and recurrence Undo check references in the write transaction. An additional positive test confirms an unreferenced next task can still be undone.
+
+**Verified** — All five original reproductions passed after repair. Final verification passed lint, strict types, 46 unit checks, source and checkpoint checks, all builds, 92/92 Chrome tests, both Cloudflare dry runs, 31/31 focused Edge tests and standalone kit generation. Local workerd reported CertificateUnknown TLS errors. The local assertions passed. This does not verify live TLS. The dedicated Chrome and Edge rehearsal results are [recorded separately](docs/V33_RECOVERY.md).
+
+**Open** — Physical phone, human capture timing, native keyboard and screen reader, independent access to both practice files, measured peak resource needs and account recovery without the laptop. Task capture retained two actions with no measured median improvement. No personal data, live service use, enrollment, automatic sync or plaintext migration.
+
+**Exact next action** — With a disposable phone profile, check whether the offline HTML opens locally. Record blocked if unsupported. Otherwise use the [three-trial checklist](docs/V33_RECOVERY.md#reproduce-in-isolation) and test separate custody with the laptop unavailable. Keep migration on hold. Do not publish the kit. Review [the branch changes](docs/V33_REVIEW.md) before any separate release decision.
+
 ## V3.3 · Command Center follow-up after D
 
 D committed locally at 6c3f748. Guarded unsaved plans and added focus recovery, duplicate-save prevention, per-tab mode isolation and explicit preference errors. Chrome passed 12 focused editor tests. Edge passed 20 focused recovery and editor tests including missing status across navigation. Final gate passed lint, strict types, 46 unit tests, source checks, all builds, 86/86 Chrome tests, two dry runs and kit generation. Local Worker TLS diagnostics persisted. Next reproduce whether failed optional audit writes leave duplicate plans on retry and whether Undo can remove recently linked entries. No real companion request or migration.

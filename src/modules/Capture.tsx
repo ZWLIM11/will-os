@@ -2,7 +2,13 @@ import { useEdits } from "../app/edits";
 import { useState, useRef, useEffect } from "react";
 import { Plus, Eye, EyeOff } from "lucide-react";
 import { day, set, usePref } from "../app/prefs";
-import { save, undoCreate, type Row, type Values } from "../database/store";
+import {
+  save,
+  UndoConflict,
+  undoCreate,
+  type Row,
+  type Values,
+} from "../database/store";
 export const captures = {
   Task: "agenda",
   Note: "note",
@@ -179,6 +185,7 @@ export function CaptureTools() {
             {recovery && drafts && (
               <div className="row">
                 <button
+                  disabled={busy}
                   onClick={() => {
                     if (
                       dirty &&
@@ -195,7 +202,9 @@ export function CaptureTools() {
                 >
                   Recover {recovery.type.toLowerCase()} draft
                 </button>
-                <button onClick={clear}>Discard draft</button>
+                <button disabled={busy} onClick={clear}>
+                  Discard draft
+                </button>
               </div>
             )}
             <form
@@ -354,13 +363,27 @@ export function CaptureTools() {
             <p role="status">{msg}</p>
             {undo && (
               <button
+                disabled={busy}
                 onClick={async () => {
+                  if (writing.current) return;
+                  writing.current = true;
+                  wait(true);
                   try {
                     await undoCreate(undo);
                     report("Save undone.");
                     remember(undefined);
-                  } catch {
-                    report("Record changed. Review it in the app.");
+                  } catch (error) {
+                    if (!(error instanceof UndoConflict))
+                      report("Could not undo. Check storage and try again.");
+                    else
+                      report(
+                        error.reason === "linked"
+                          ? "Another record is linked to this entry. Nothing was removed."
+                          : "Record changed. Review it in the app.",
+                      );
+                  } finally {
+                    writing.current = false;
+                    wait(false);
                   }
                 }}
               >

@@ -11,7 +11,7 @@
 
 ## Earlier V3 milestones
 
-Use the [sequence and dependencies](V3_ROADMAP.md) and [evidence log](../PROGRESS.md). Status applies only to the local feature branch. The original brief is historical. The old phase checklist is unrelated to these gates.
+Use the [sequence and dependencies](V3_ROADMAP.md) and [evidence log](../PROGRESS.md). Status applies only to the Sanctuary feature branch. The original brief is historical. The old phase checklist is unrelated to these gates.
 
 | ID | Evidence and scope | Remaining gate |
 | --- | --- | --- |
