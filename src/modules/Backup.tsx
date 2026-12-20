@@ -149,6 +149,8 @@ export function Backup() {
       </details>
       <details>
         <summary>How to recover after losing a device</summary>
+        <strong>Can you reach this file without this laptop?</strong>
+        <p>A file check cannot confirm access from another device.</p>
         <ol>
           <li>
             Keep a verified encrypted file somewhere accessible without this

@@ -1,5 +1,9 @@
 # WILL OS
 
+## V3.4 A · Device loss and deletion safety
+
+Work locally on feature/v3.4-recovery. The owner requested A through D sequentially. Follow docs/V34_RECOVERY.md and the latest progress entry. Synthetic disposable profiles and mock services only. No release, push, real imports, paid access, provider calls, new retention policy or migration. Verify and checkpoint each milestone. Protect the current row and its revisions inside the delete transaction. The diagnostic and practice files stay outside the product.
+
 ## V3.3 release · 20 December 2026 UTC
 
 V3.3 shipped to the existing WILL OS Worker from GitHub main at de7b17a. This release supersedes the earlier local-only and branch-only instructions for A through D. Future production releases, account enrollment, migration, automatic sync and plaintext retirement still require separate approval. Carry this release record into the next development branch.

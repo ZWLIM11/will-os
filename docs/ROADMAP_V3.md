@@ -1,5 +1,9 @@
 # V3 task register
 
+## [V3.4 · Recovery and daily reliability](V34_RECOVERY.md)
+
+A · Safe deletion and device loss → B · capture and reports → C · transfers and retries → D · isolated draft and recovery decision. [Progress](../PROGRESS.md) tracks verification and open gates.
+
 ## [V3.3 Sanctuary](plans/WILL_OS_V3_3_SANCTUARY.md)
 
 | Step | Scope | Gate |

@@ -77,7 +77,7 @@ export function RecoverySummary() {
         {b.target !== "recovery" && (
           <Link to="/app/settings#recovery">Recovery details</Link>
         )}
-        <Link to="/app/settings#devices">Lost a device?</Link>
+        {!collapsed && <Link to="/app/settings#devices">Lost a device?</Link>}
       </div>
     </>
   );
@@ -100,6 +100,11 @@ export function RecoverySummary() {
         </details>
       ) : (
         body
+      )}
+      {collapsed && (
+        <div className="recovery-links">
+          <Link to="/app/settings#devices">Lost a device?</Link>
+        </div>
       )}
     </section>
   );

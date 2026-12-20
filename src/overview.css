@@ -386,3 +386,41 @@
     font-size: 1.067rem;
   }
 }
+
+.device-guide {
+  margin-bottom: 1.5rem;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 1rem;
+  overflow-wrap: anywhere;
+}
+.device-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 1rem;
+  margin-block: 1rem;
+}
+.device-steps h3 {
+  font-size: 1.05rem;
+  margin: 0;
+}
+.device-steps p {
+  line-height: 1.55;
+  margin: 0.5rem 0;
+}
+.device-guide a,
+.device-guide summary {
+  min-height: 44px;
+  align-content: center;
+  overflow-wrap: anywhere;
+}
+.device-guide a {
+  display: inline-block;
+}
+.device-steps > div {
+  min-width: 0;
+}
+#devices,
+#sessions,
+#transfer {
+  scroll-margin-top: 5rem;
+}

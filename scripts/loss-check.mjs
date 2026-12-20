@@ -1,3 +1,4 @@
+import { practiceBrowser } from "./practice-browser.mjs";
 import { build } from "vite";
 import { writeFile, mkdir } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
@@ -40,22 +41,23 @@ input{width:100%}button{color:#181919;background:#f4f1e9;cursor:pointer}button:d
 <small>W I L L .　 /　 3.3　 /　 OFFLINE</small>
 <h1>Practice losing a laptop</h1>
 <p>Use a disposable browser profile and synthetic files only. Never select personal backups, passwords or real recovery codes. Signing in cannot recreate a missing backup.</p>
-<output tabindex="-1" role="status" aria-live="polite">Open this local HTML file in a browser that supports scripts and local storage. Nothing is uploaded.</output>
+<p>If Check this browser does nothing, record “Viewer blocked”. Do not upload this kit.</p>
+<button id="check" disabled>Check this browser</button>
+<output tabindex="-1" role="status" aria-live="polite">Browser untested. Recovery untested. No files will be uploaded.</output>
 <section><h2>1　Prepare on the laptop</h2>
 <p>Generate 1,000 notes, a linked journal, an attachment, preferences and a draft. Keep the encrypted copy and the practice proof separately accessible.</p>
 <button id="prepare" disabled>Create practice files</button>
 <div hidden id="downloads"><a id="copy" download="synthetic-copy.willpractice">Save encrypted practice copy</a><a id="recovery" download="synthetic-proof.willproof">Save separate practice proof</a></div></section>
 <section><h2>2　Recover without the laptop</h2>
 <p>Close the source profile. Open this same HTML in a fresh profile on another device. Choose only the two files generated above. Keep this page in the foreground.</p>
-<label>Encrypted practice copy<input id="package" type="file" accept=".willpractice" disabled></label>
+<p id="picker-state" aria-live="polite">Picker untested. Choose both practice files yourself.</p><label>Encrypted practice copy<input id="package" type="file" accept=".willpractice" disabled></label>
 <label>Separate practice proof<input id="paper" type="file" accept=".willproof" disabled></label>
 <button id="restore" disabled>Run recovery check</button></section>
 <p>Reload in a fresh disposable profile to repeat. A practice pass does not authorize migration or confirm recovery of personal files.</p>
 </main><script>
-if(location.protocol==="file:"&&window.isSecureContext&&window.crypto?.subtle&&window.indexedDB&&window.BroadcastChannel){
-document.querySelectorAll("[disabled]").forEach(el=>el.disabled=false);
+(${practiceBrowser.toString()})(()=>{
 ${code}
-}else document.querySelector("output").textContent="Blocked. This check runs only as a local file with Web Crypto, IndexedDB and BroadcastChannel. Keep it offline.";
+});
 </script></html>`,
   );
 }

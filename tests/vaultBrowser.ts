@@ -33,15 +33,18 @@ export function locked() {
     return true;
   }
 }
-const store = new Promise<IDBDatabase>((resolve, reject) => {
-  const request = indexedDB.open(name, 1);
-  request.onupgradeneeded = () =>
-    request.result.createObjectStore("generations");
-  request.onsuccess = () => resolve(request.result);
-  request.onerror = () => reject(request.error);
-});
+let storage: Promise<IDBDatabase> | undefined;
+function database() {
+  return (storage ??= new Promise<IDBDatabase>((resolve, reject) => {
+    const request = indexedDB.open(name, 1);
+    request.onupgradeneeded = () =>
+      request.result.createObjectStore("generations");
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  }));
+}
 async function active() {
-  const db = await store;
+  const db = await database();
   return new Promise<Vault | undefined>((resolve, reject) => {
     const tx = db.transaction("generations");
     // Wait for the read transaction to finish before closing or deleting a fixture.
@@ -60,7 +63,7 @@ async function active() {
   });
 }
 async function commit(candidate: Vault, abort: boolean, attempt = epoch) {
-  const db = await store;
+  const db = await database();
   return new Promise<boolean>((resolve, reject) => {
     const tx = db.transaction("generations", "readwrite");
     const table = tx.objectStore("generations");
@@ -175,7 +178,7 @@ export async function importCiphertext(
 export async function finishBenchmark() {
   if (!bench || disposed) throw Error("Fixture only");
   const current = await active();
-  const db = await store;
+  const db = await database();
   localLock();
   disposed = true;
   db.close();

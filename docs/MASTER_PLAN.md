@@ -1,5 +1,9 @@
 # WILL OS — Master Product & Engineering Plan
 
+## V3.4 · Recovery and daily reliability
+
+Follow docs/V34_RECOVERY.md for local milestones A through D, combining device-loss guidance with the V3.3 review findings. Keep the deployment, live vault, enrollment and sync on separate approval paths.
+
 ## V3.3 · The Sanctuary
 
 Use `docs/plans/WILL_OS_V3_3_SANCTUARY.md` for the private Overview and recovery update. Milestone A preserves existing navigation, reader formats and approval boundaries. The owner extended the local scope to B (capture and editor safety), C (reviewed transfers and retry status), then D (independent synthetic recovery). Preserve current navigation defaults, storage policy, manual approvals and separate release gates. Follow `docs/RECOVERY.md` for evidence semantics and `PROGRESS.md` for the current checkpoint.

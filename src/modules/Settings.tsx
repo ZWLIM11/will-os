@@ -2,6 +2,7 @@ import { themes } from "../../design/v1.mjs";
 import { Choice, Toggle } from "../components/UI";
 import changes from "../../CHANGELOG.md?raw";
 import { Backup } from "./Backup";
+import { DeviceGuide } from "./DeviceGuide";
 import { Account } from "../app/Session";
 import { Layout } from "./Layout";
 export default function Settings() {
@@ -29,7 +30,8 @@ export default function Settings() {
         <Toggle name="motion" label="Reduce motion" />
       </section>
       <section id="devices">
-        <h2>Account & privacy</h2>
+        <DeviceGuide />
+        <h2 id="sessions">Account & privacy</h2>
         <Account />
         <p>
           Anyone with this browser profile may see local data. Ctrl / ⌘ + K
@@ -39,7 +41,7 @@ export default function Settings() {
           masking does not encrypt data.
         </p>
         <p>
-          WILL OS 3.3 · {navigator.onLine ? "Online" : "Offline"}. Workspace
+          WILL OS 3.4 · {navigator.onLine ? "Online" : "Offline"}. Workspace
           records are stored in this browser. Gallery Manager saves selected
           copies to Cloudflare. Check the Codex Command Center for your
           connection status.{" "}

@@ -1,5 +1,10 @@
 # WILL OS releases
 
+## V3.4 A · Device loss and deletion safety · unreleased
+
+- Delete stops if the selected record changed or disappeared.
+- Lost a device? now separates hosted access, browser inventory and file recovery. The standalone practice kit tests temporary storage and browser support before use.
+
 ## V3.3 release · 20 December 2026 UTC
 
 Released Sanctuary milestones A through D and the two follow-ups at [de7b17a](https://github.com/ZWLIM11/will-os/commit/de7b17a72733e90d9ca093bdf22d1807ad5821a0) through the existing GitHub to Cloudflare integration. Signed-out checks passed. The recovery practice kit stays offline. No live vault migration or Me-Myself deployment.

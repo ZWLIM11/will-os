@@ -204,16 +204,19 @@ export async function undoCreate(record: Row) {
   });
 }
 export async function remove(r: Row) {
-  if (confirm("Delete this record permanently?"))
-    await db.transaction("rw", db.rows, async () => {
+  if (!confirm("Delete this record permanently?")) return;
+  try {
+    const result = await db.transaction("rw", db.rows, async () => {
+      const latest = await db.rows.get(r.id);
+      if (!latest) return "gone";
+      if (!sameRow(r, latest)) return "changed";
       if (
         r.kind === "codexProject" &&
         (await db.rows
           .filter((item) => item.v.project === (r.v.seed || r.id))
           .count())
       ) {
-        alert("Archive the project or remove its linked records first.");
-        return;
+        return "linked";
       }
       const deleted = [r];
       if (r.kind === "note") {
@@ -227,6 +230,26 @@ export async function remove(r: Row) {
       await db.rows.delete(r.id);
       Dexie.currentTransaction!.on("complete", () => remember(deleted));
     });
+    if (result === "gone")
+      alert("This record was already removed. Nothing else changed.");
+    if (result === "linked")
+      alert("Archive the project or remove its linked records first.");
+    if (result === "changed") {
+      const msg = "This record changed in another tab. Nothing was deleted.";
+      if (!document.getElementById(r.id))
+        alert(msg + " Review the latest version before deleting.");
+      else if (confirm(msg + " Review the latest version?")) {
+        const item = document.getElementById(r.id);
+        if (item) {
+          item.tabIndex = -1;
+          item.focus();
+          item.scrollIntoView({ block: "center" });
+        }
+      }
+    }
+  } catch {
+    alert("Could not delete this record. Check storage and try again.");
+  }
 }
 export function sameValues(a: Values, b: Values) {
   const keys = Object.keys(a);
@@ -328,7 +351,7 @@ export async function complete(task: Row) {
     if (
       !current ||
       current.kind !== "agenda" ||
-      current.updated !== task.updated ||
+      !sameRow(current, task) ||
       current.v.status === "Done"
     )
       throw Error("Task changed");
@@ -357,7 +380,7 @@ export async function paidRenewal(row: Row) {
     const bill = await db.rows.get(row.id);
     if (
       !bill ||
-      bill.updated !== row.updated ||
+      !sameRow(bill, row) ||
       bill.kind !== "finance" ||
       bill.v.type !== "Subscription"
     )

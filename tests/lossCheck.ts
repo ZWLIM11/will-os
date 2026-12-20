@@ -93,6 +93,8 @@ function requireForeground() {
 }
 function stop() {
   interrupted = document.hidden;
+  document.getElementById("picker-state")!.textContent =
+    "File selections cleared.";
   picker.value = "";
   proof.value = "";
   output.focus();
@@ -101,12 +103,16 @@ function stop() {
   picker.disabled = true;
   proof.disabled = true;
 }
-async function fail() {
+async function fail(
+  reason = "Check the two practice files and local storage permissions.",
+) {
   lock();
   await finishBenchmark().catch(() => {});
   output.textContent = interrupted
     ? "Incomplete. The practice page left the foreground. Retry in a fresh disposable profile. Keep migration on hold."
-    : "Incomplete. Reload in a fresh disposable profile. Check the two practice files and local storage permissions. Keep migration on hold.";
+    : "Incomplete. " +
+      reason +
+      " Start in a fresh disposable profile. Keep migration on hold.";
 }
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) {
@@ -161,6 +167,7 @@ run.onclick = async () => {
   }
   stop();
   output.textContent = "Checking independent recovery…";
+  let reason = "Choose a valid practice copy and separate practice proof.";
   let peak = 0;
   const measure = () => {
     peak = Math.max(
@@ -193,8 +200,11 @@ run.onclick = async () => {
     }
     if (!rejected || !locked()) throw Error("Wrong proof accepted");
     requireForeground();
+    reason =
+      "Practice copy or proof could not be verified. Check that they match and storage is available.";
     if (await receivePracticeFile(source, recovery, true, expected))
       throw Error("Write interruption");
+    reason = "Recovery or cleanup did not complete. No recovery result.";
     requireForeground();
     if (!(await receivePracticeFile(source, recovery, false, expected)))
       throw Error("Import");
@@ -237,7 +247,7 @@ run.onclick = async () => {
       "Battery and process memory unknown. Keep migration on hold.",
     ].join("\n");
   } catch {
-    await fail();
+    await fail(reason);
   } finally {
     clearInterval(sampler);
     output.focus();

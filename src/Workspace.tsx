@@ -258,7 +258,11 @@ function Shell() {
     const timer = setInterval(() => {
       const el = document.getElementById(hash.slice(1));
       if (el) {
-        if (["devices", "transfer", "export", "recovery"].includes(el.id)) {
+        if (
+          ["devices", "sessions", "transfer", "export", "recovery"].includes(
+            el.id,
+          )
+        ) {
           if (el instanceof HTMLDetailsElement) el.open = true;
           el.tabIndex = -1;
           el.focus({ preventScroll: true });

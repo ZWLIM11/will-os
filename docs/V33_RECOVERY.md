@@ -33,6 +33,8 @@ Account recovery is a different exercise. The policy tests simulate verified fac
 
 ## Reproduce in isolation
 
+For V3.4, select **Check this browser** before creating or receiving files. See the [diagnostic and fallback guide](V34_RECOVERY.md). The historical measurements above predate this step.
+
 1. Run `npm run rehearsal:v33` after the browser tests. Playwright refreshes its output directory on each test run. The standalone file is `test-results/WILL_OS_V33_RECOVERY.html`. Keep it local. Never host it publicly or select real backups.
 2. Open the HTML in a disposable browser profile. Select **Create practice files**. Save the encrypted practice copy and separate practice proof in independent test locations. Use synthetic material only. Never send either file to a chat, issue tracker or repository.
 3. Close the original profile. On the second device, open the HTML offline in a new disposable profile. Choose each practice file from its independent location. Select **Run recovery check**. Record only measurements and results. If local HTML cannot run, mark that browser blocked. Do not upload the kit as a workaround.

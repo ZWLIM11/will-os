@@ -1,5 +1,7 @@
 # Recovery runbook
 
+See [V3.4 device loss and offline diagnostics](V34_RECOVERY.md) before practicing recovery.
+
 See the [offline practice guide](V33_RECOVERY.md) for the separate synthetic exercise and hold decision.
 
 ## Coverage and privacy

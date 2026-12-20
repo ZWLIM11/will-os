@@ -16,6 +16,7 @@
 | --- | --- |
 | Repository instructions | [AGENTS.md](../AGENTS.md) · [Master plan](../WILL_OS_MASTER_PLAN.md) |
 | Implementation | [Architecture](ARCHITECTURE.md) · [Design system](DESIGN_SYSTEM.md) · [Security](SECURITY.md) |
+| V3.4 | [Recovery and daily reliability](V34_RECOVERY.md) |
 | V3.3 | [Sanctuary specification](plans/WILL_OS_V3_3_SANCTUARY.md) · [Review checklist](V33_REVIEW.md) · [Independent recovery](V33_RECOVERY.md) · [Task register](ROADMAP_V3.md) |
 | V3.2 | [Review](V32_REVIEW.md) · [Device readiness checklist](V32_READINESS.md) |
 | V3.1 | [Trust decisions](V31_TRUST.md) · [Calendar simulation](V31_CALENDAR.md) |

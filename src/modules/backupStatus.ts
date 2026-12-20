@@ -203,6 +203,7 @@ export function useRecoveryModel() {
   const zone = usePref("zone", "Asia/Kuala_Lumpur");
   const revision = useSyncExternalStore(subscribeWorkspace, workspaceRevision);
   const [reading, update] = useState<IndexRead>();
+  const [attempt, retry] = useState(0);
   const [result, show] = useState<Comparison>();
   const [checking, wait] = useState(false);
   const generation = useRef(0);
@@ -229,7 +230,7 @@ export function useRecoveryModel() {
     return () => {
       active = false;
     };
-  }, [revision, raw]);
+  }, [revision, raw, attempt]);
   useEffect(() => {
     show((previous) =>
       previous?.raw === raw && previous.revision === revision
@@ -316,6 +317,11 @@ export function useRecoveryModel() {
     format,
     inspect,
     comparison,
+    retryRead: () => {
+      update(undefined);
+      retry((i) => i + 1);
+    },
+    readError: !!current?.error,
     count: current?.error ? undefined : current?.count,
   };
 }

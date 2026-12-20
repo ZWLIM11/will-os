@@ -236,6 +236,15 @@ export function Transfer() {
               type="file"
               accept=".will"
               disabled={pass.length < 12}
+              ref={(node) => {
+                if (!node) return;
+                function cancel() {
+                  edit("");
+                  report("Selection cancelled. No records changed.");
+                }
+                node.addEventListener("cancel", cancel);
+                return () => node.removeEventListener("cancel", cancel);
+              }}
               onChange={(e) => {
                 const file = e.target.files?.[0];
                 e.target.value = "";
@@ -260,6 +269,10 @@ export function Transfer() {
       </p>
       {!review && (
         <>
+          <p>
+            No backup selected. Open a file locally to compare it with this
+            browser. Nothing is imported on selection.
+          </p>
           <label className="row">
             <input
               type="checkbox"
@@ -287,6 +300,36 @@ export function Transfer() {
         ) : (
           <>
             <h3>Review before importing</h3>
+            <p>
+              Preview only. No records have been imported. Changes on the
+              missing device after this backup are unknown.
+            </p>
+            <details>
+              <summary>What this backup leaves out</summary>
+              <p>
+                {review.image.version === 1
+                  ? "Legacy category coverage is unknown."
+                  : "Excluded categories · " +
+                    (kinds
+                      .filter(
+                        (k) =>
+                          !(
+                            review.image.version === 2 &&
+                            review.image.coverage.includes(k)
+                          ),
+                      )
+                      .join(", ") || "None")}
+              </p>
+              <p>
+                Hosted gallery and processed photo backups are separate. Keep
+                original photos independently.
+              </p>
+              <p>
+                Settings, deletion history, recovery evidence, drafts, unsaved
+                edits, credentials, provider grants and the PC companion setup
+                are excluded.
+              </p>
+            </details>
             <p>
               Version {review.image.version} ·{" "}
               {status.format(review.image.created)} · {review.image.rows.length}{" "}

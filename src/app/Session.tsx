@@ -58,6 +58,9 @@ async function post(path: string, data: Record<string, string> = {}) {
     ? navigator.locks.request("will-owner-mutation", submit)
     : submit();
 }
+export function useSignedIn() {
+  return !!useContext(Context)?.current;
+}
 export function useFresh() {
   const session = useContext(Context);
   return (title: string) =>
@@ -132,7 +135,11 @@ function ChallengeForm({
                 : "Could not verify. Check your password and session.",
             );
           } catch {
-            report("Connection lost. Check the result before trying again.");
+            report(
+              challenge.action === "revoke"
+                ? "Could not confirm sign-out. Refresh sessions and check again."
+                : "Connection lost. Check the result before trying again.",
+            );
           } finally {
             wait(false);
           }

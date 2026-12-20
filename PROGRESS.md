@@ -1,5 +1,9 @@
 # WILL OS · V3 continuity (legacy checklist 33/39)
 
+## V3.4 A · Device loss and deletion safety
+
+Local branch feature/v3.4-recovery extends e990fc9. Reproduced all three stale-delete cases before the fix. The unchanged and cancelled controls passed. Added transactional checks, a bilingual recovery guide, expanded file review and offline capability diagnostics. Passed 46 unit tests, 101 Chrome checks, 10 focused Edge checks (including an additional delayed populated-phone read), lint, TypeScript, secret and sink scan, legacy checkpoint, production builds, both Wrangler dry runs and generation of the standalone practice kit. Six receiving Chrome profiles restored 1,002 items apiece from separate synthetic inputs after source closure. Workerd emitted CertificateUnknown warnings during local tests. No live service was tested. Next implement B repeat capture and report recovery. No physical device available. Production unchanged.
+
 ## V3.3 release · 20 December 2026 UTC
 
 The owner authorized merging V3.3 and deploying the existing WILL OS site. GitHub main fast-forwarded from 8ec1910 to [de7b17a](https://github.com/ZWLIM11/will-os/commit/de7b17a72733e90d9ca093bdf22d1807ad5821a0). Workers Builds reported success for that exact commit. Cloudflare routed 100% of traffic to version 856284cc-722a-47da-a902-25b7fd7bc809 at 10:36 UTC. Five signed-out checks passed. The script-free homepage and existing password form returned 200, /app redirected to /login with 303, and /api/session and /api/gallery/owner returned 401. No production sign-in, private records, uploads, account changes, migration or Me-Myself deployment.

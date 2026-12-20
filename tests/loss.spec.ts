@@ -24,7 +24,13 @@ async function setup(
   });
   p.on("pageerror", (e) => errors.push(e.name));
   await p.goto(pathToFileURL(file).href);
+  await expect(p.locator("#prepare")).toBeDisabled();
+  await p.getByRole("button", { name: "Check this browser" }).click();
+  await expect(p.getByRole("status")).toContainText("Recovery still untested", {
+    timeout: 12000,
+  });
   await expect(p.locator("#prepare")).toBeEnabled();
+  await clean(p);
   return p;
 }
 async function download(p: Page, id: string) {
