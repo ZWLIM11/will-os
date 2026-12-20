@@ -131,12 +131,25 @@ test("disposable vault survives interrupted storage, locks peer tabs and transfe
         [encrypted, offline] as const,
       ),
     ).toBe(false);
+    expect(await read(peer)).toEqual(source);
     expect(
       await page.evaluate(
         ([a, b]) => window.vaultFixture.rotate(a, b, false),
         [next, second],
       ),
     ).toBe(true);
+    await expect
+      .poll(() => peer.evaluate(() => window.vaultFixture.locked()))
+      .toBe(true);
+    await expect(
+      peer.evaluate(() =>
+        window.vaultFixture.rotate(
+          crypto.randomUUID(),
+          crypto.randomUUID(),
+          false,
+        ),
+      ),
+    ).rejects.toThrow("Stale");
     await expect(read(page)).rejects.toThrow();
     // A prior independent copy is unaffected by rotation on the original computer.
     expect(

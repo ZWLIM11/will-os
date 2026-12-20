@@ -7,7 +7,7 @@
 | A | Overview, file identity, current contents, reminders and device guidance | Local synthetic checks and [device review](RECOVERY.md). See [progress](../PROGRESS.md). |
 | B | Capture and editor safety | Local checks passed. Keep the phone bar opt-in. Physical use and human timing are open. |
 | C | Transfers and retries | Local checks passed with disposable profiles and synthetic services. Real operations require separate approval. |
-| D | Independent recovery and vault readiness | Future scope. Rehearse recovery before any migration. |
+| D | Independent recovery and vault readiness | [Offline rehearsal](V33_RECOVERY.md) passed on Windows. Hold migration pending physical phone, accessibility and independent recovery sign-off. |
 
 ## Earlier V3 milestones
 

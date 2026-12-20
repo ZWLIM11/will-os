@@ -16,3 +16,7 @@ imports/
 backups/
 .dev.vars*
 .wrangler/
+
+*.willpractice
+*.willproof
+*.willphotos

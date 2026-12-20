@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "rehearsal:v33": "node scripts/loss-check.mjs",
     "rehearsal:v32": "node scripts/device-check.mjs",
     "build:companion": "pwsh.exe -NoProfile -File windows/Install-Codex.ps1",
     "install:companion": "pwsh.exe -NoProfile -File windows/Install-Codex.ps1 -Install",

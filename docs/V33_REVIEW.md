@@ -1,8 +1,20 @@
-# Sanctuary 3.3 · Overview and recovery review
+# Sanctuary 3.3 · Capture, transfers and offline recovery
 
 [Plan](plans/WILL_OS_V3_3_SANCTUARY.md) · [Recovery guide](RECOVERY.md) · [Validation log](../PROGRESS.md)
 
 The Sanctuary milestones are local candidates. The previous release is V3.2. No service, database version, export format, paid dependency or account setting changes. The public site and Me-Myself are outside this change.
+
+## Local results through D
+
+The combined rerun passed 46 unit tests, 84 Chrome tests, lint, type checking, source checks, builds and two Cloudflare dry runs. The dedicated offline suites passed five checks each in Chrome and Edge. A simulated missing Codex response initially raced the test setup. The corrected test passed four consecutive repeats. Local Worker TLS diagnostics remain recorded in the progress log. No live operation was tested.
+
+## Review in five minutes
+
+1. In a disposable local profile, open Overview and create a task. Open Expense and check the amount field. Dismiss the unsaved form and decline the discard prompt. Confirm the amount is still present.
+2. Edit a report, then use Back. Stay and save a copy. Confirm the copy appears on the original date after reloading. Saved copies are ordinary unencrypted local records.
+3. Using a synthetic note and a test export, keep the browser title and the file body. Preview the result. Skip an incoming-only row. Confirm the saved note matches the preview and the skipped row remains absent.
+4. In the simulated failure tests, check that the gallery keeps an uncertain item private. Confirm that looking up a missing Codex turn starts no second request for execution.
+5. Read the [separate offline exercise](V33_RECOVERY.md). A successful practice run does not certify a personal backup or restore access to an account.
 
 ## What to inspect
 
@@ -52,10 +64,13 @@ Use a fresh shell for the default Chrome checks. The [progress log](../PROGRESS.
 | Status, guidance and actions | `src/modules/backupStatus.ts`, `Backup.tsx`, `Settings.tsx`, `Transfer.tsx`, `src/app/Session.tsx`, `prefs.ts` |
 | Snapshot, comparison and inventory | `src/database/store.ts`, `src/database/recovery.ts` |
 | Tests | `tests/sanctuary.spec.ts`, `overview-visual.spec.ts` and existing session, daily, alert, transfer, private and shell tests |
+| Editing and navigation | `src/app/edits.ts`, `src/components/Records.tsx`, `src/modules/Journal.tsx`, `src/editor.css`, `tests/editor-safety.spec.ts`, `tests/capture-timing.spec.ts` |
+| Review and retry | `src/modules/Comparison.tsx`, `IncomingReview.tsx`, `PhotoBatch.tsx`, `PhotoCheck.tsx`, `PhotoRecovery.tsx`, `CodexRun.tsx`, `src/app/turn.ts` |
+| Laptop loss | `scripts/loss-check.mjs`, `tests/lossCheck.ts` and `tests/loss.spec.ts` build and check the offline HTML |
 | Offline verification | `tests/vaultBrowser.ts` and `tests/vault.spec.ts` handle blocked cleanup and a failed deletion acknowledgement in the disposable exercise |
 | Documentation | Root guides and trackers, both master plan copies, the [documentation index](README.md), plans, recovery, operations and V3 roadmaps |
 
-## Validation summary
+## A · Validation summary
 
 - The final local run passed lint, strict TypeScript, 46 unit tests, source scanning, all builds, 74 Chrome tests and both Cloudflare dry runs. Focused Edge coverage passed 21 tests.
 - The four themes passed the two-screen matrix at 320, 390, 768, 960, 1024 and 1440 px with default and enlarged text. The keyboard checks restored focus for each capture action. The standalone comparison loaded all eight synthetic images.
@@ -87,6 +102,10 @@ The report editor saves an explicit local copy under the original date. The brow
 
 Rollback to the B interface at 35b14f4 in an isolated checkout. Keep the compatible receipts and readers. A code rollback cannot undo a completed import, upload or model turn.
 
+## D · Independent laptop loss
+
+[Recovery measurements, local instructions and decision](V33_RECOVERY.md). The Windows test closed the original profile and recovered the practice copy in a clean offline profile three times per viewport and browser. All twelve runs passed. A physical phone and independent storage access are unverified. Hold any migration, enrollment, sync or retirement of plaintext data.
+
 ## Remaining gates
 
-A physical phone and Windows laptop still need independent checks. Simulated screens cannot establish native picker behavior, keyboard occlusion or actual offline restore readiness. A real recovery rehearsal requires its own authorization. A release also needs separate approval. Steps B through D are listed in the [task register](ROADMAP_V3.md).
+A physical phone and native Windows accessibility still need independent checks. Simulated screens cannot establish native picker behavior, keyboard occlusion or actual offline restore readiness. A real recovery rehearsal requires its own authorization. A release also needs separate approval. Steps B through D are listed in the [task register](ROADMAP_V3.md).

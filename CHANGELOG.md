@@ -1,5 +1,10 @@
 # WILL OS releases
 
+## V3.3 Sanctuary · D · unreleased
+
+- Added an offline practice kit that verifies independent recovery after closing the original browser profile. It uses a synthetic encrypted copy and a separate practice proof. The kit stays outside the application builds.
+- Added explicit checks for rejected proofs, interrupted imports, stale writes, field and attachment equality, journal references, preferences and a sample draft. Leaving the recovery check mid-run now cancels the result. Live storage and sign-in remain unchanged.
+
 ## V3.3 Sanctuary · C · unreleased
 
 - Compare a note’s title and body separately and preview the combined note. File-only records now have a review list and an explicit warning about incomplete deletion history.

@@ -139,6 +139,12 @@ test("paired local execution with an offline adapter, review, follow-up, interru
       };
     });
     await approve.click();
+    // The start stub restores fetch when its response arrives. Installing the
+    // status stub before that point can silently replace the simulated miss.
+    await expect(
+      page.getByRole("heading", { name: "Outcome unknown" }),
+    ).toBeVisible();
+    expect(starts).toBe(3);
     await page.evaluate(() => {
       const previous = window.fetch.bind(window);
       window.fetch = async (url, init) => {

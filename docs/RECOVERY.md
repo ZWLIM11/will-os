@@ -1,5 +1,7 @@
 # Recovery runbook
 
+See the [offline practice guide](V33_RECOVERY.md) for the separate synthetic exercise and hold decision.
+
 ## Coverage and privacy
 
 One Dexie database, will-local-demo, schema 1, table rows indexed by id, kind and updated. Records contain a UUID, ISO update time, kind and string fields including title and date. Source of truth is src/database/store.ts and validation.ts. Browser storage is unencrypted and origin-specific. Clearing the site can remove all of it. Login on another device authenticates access only. Keep encrypted files separately and keep the passphrase in a separate safe place.

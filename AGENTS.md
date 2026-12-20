@@ -1,5 +1,9 @@
 # WILL OS
 
+## V3.3 recovery decision
+
+Hold production migration, sync, new enrollment and plaintext retirement. For the synthetic laptop-loss exercise follow [the recovery guide](docs/V33_RECOVERY.md) and use npm run rehearsal:v33 after all Playwright runs. The standalone output belongs outside dist and outside public hosting. Keep test material, operation IDs, personal records and credentials out of commits. Only test isolated profiles. Re-run tests/loss.spec.ts and tests/vault.spec.ts when changing the fixture. Record actual phone acceptance separately from browser emulation.
+
 ## V3.3 Sanctuary · local milestones A–D
 
 Read [the Sanctuary brief](docs/plans/WILL_OS_V3_3_SANCTUARY.md) and [recovery rules](docs/RECOVERY.md) before changing Overview or backup evidence. Historical V3 plans moved to docs/plans. Retain the two identical master plan files and the legacy progress count. Use the [documentation index](docs/README.md) for procedures.

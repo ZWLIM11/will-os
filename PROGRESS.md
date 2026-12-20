@@ -1,5 +1,9 @@
 # WILL OS · V3 continuity (legacy checklist 33/39)
 
+## V3.3 D · independent recovery
+
+C committed at 5c7b53f. The latest [offline drill](docs/V33_RECOVERY.md) passed 5/5 in Chrome and 5/5 in Edge with 12 fresh-profile recoveries. Covered foreground interruption, wrong proof, file errors, rollback, isolation and cleanup. First combined run passed 83/84. The simulated lost Codex reply sometimes restored fetch after the missing-status stub was installed. Waited for Outcome unknown before installing it. Four consecutive offline repeats passed. Rerun passed lint, strict types, 46 unit tests, source scan, all builds, 84/84 Chrome tests, both Cloudflare dry runs and standalone kit generation. Local workerd logged six CertificateUnknown TLS diagnostics. The local assertions passed. No live connectivity was validated. Verified all 128 internal links and the standalone phone comparison at 320, 390 and 1440 px. Next guard unsaved planning edits when switching project, mode or tab. Physical phone, native accessibility, independent file access and real enrollment remain open. Hold migration.
+
 ## V3.3 C · local verification
 
 B committed at 35b14f4. Implemented field choices and incoming-only review, thumbnail checks, a planning override and a status-only turn lookup. Initial C gate passed 46 unit and 29 browser tests plus both dry runs. Extended gate passed lint, strict types, 46 unit tests, security, builds, 31 browser checks and two dry runs. A separate browser test confirmed the explicit planning override stays local. Includes active, expired and disabled deletion history, stale and repeated merge, simulated lost receipts, same-ID retry and missing Codex status without another run. Next carry out D’s independent synthetic loss exercise and record a go/hold recommendation. No real data, uploads, model turns or publication.

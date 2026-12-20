@@ -1,4 +1,4 @@
-// Bundled in memory ONLY by vault.spec.ts for synthetic origins.
+// Synthetic fixtures only. Never import in production builds.
 import { reader, sample, stage, type Vault } from "./vaultModel";
 import { kinds } from "../src/database/store";
 import { seal, unseal } from "../src/database/crypto";
@@ -203,4 +203,54 @@ export async function finishBenchmark() {
     current.normal.size +
     current.offline.size
   );
+}
+
+// A fixed marker and bounded slices isolate the exercise from normal backup readers.
+const magic = "WILL-PRACTICE-33\n";
+export async function releasePracticeFile() {
+  if (!bench) throw Error("Fixture only");
+  const v = await active();
+  if (
+    !v ||
+    v.generation !== 1 ||
+    v.iv.length !== 12 ||
+    v.normal.size !== 76 ||
+    v.offline.size !== 76
+  )
+    throw Error("Incomplete fixture");
+  return new Blob([magic, v.iv, v.normal, v.offline, v.payload], {
+    type: "application/octet-stream",
+  });
+}
+export async function receivePracticeFile(
+  file: Blob,
+  key: string,
+  abort: boolean,
+  expected: ReturnType<typeof sample>,
+) {
+  if (
+    !bench ||
+    file.size < 200 ||
+    file.size > 8000000 ||
+    (await file.slice(0, magic.length).text()) !== magic
+  )
+    throw Error("Practice files only");
+  const body = file.slice(magic.length);
+  const candidate = {
+    generation: 1,
+    iv: new Uint8Array(await body.slice(0, 12).arrayBuffer()),
+    normal: body.slice(12, 88),
+    offline: body.slice(88, 164),
+    payload: await body.slice(164).arrayBuffer(),
+  };
+  const check = reader(),
+    attempt = epoch;
+  await check.unlock(candidate, "offline", key);
+  try {
+    if (JSON.stringify(check.read()) !== JSON.stringify(expected))
+      throw Error("Unexpected fixture");
+  } finally {
+    check.lock();
+  }
+  return commit(candidate, abort, attempt);
 }

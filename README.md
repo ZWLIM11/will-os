@@ -18,7 +18,7 @@ A personal workspace for daily tasks, finances, notes, reports and photography. 
 
 ## V3.3 development
 
-Milestone A puts tasks and backup status together on Overview. Recovery distinguishes the last file check, current record comparison and last import. See the [review checklist](docs/V33_REVIEW.md), [Sanctuary plan](docs/plans/WILL_OS_V3_3_SANCTUARY.md), [progress](PROGRESS.md) and [release notes](CHANGELOG.md) for scope and evidence. A branch preview can differ from production.
+The local branch updates Overview, quick capture, editing, transfers and retry decisions. The [offline recovery exercise](docs/V33_RECOVERY.md) uses disposable synthetic files. Live migration remains on hold. See the [review checklist](docs/V33_REVIEW.md), [Sanctuary plan](docs/plans/WILL_OS_V3_3_SANCTUARY.md), [progress](PROGRESS.md) and [release notes](CHANGELOG.md) for scope and evidence. A branch preview can differ from production.
 
 ## Run locally
 
@@ -35,7 +35,8 @@ Open the [local workspace](http://127.0.0.1:4173/app) or [public preview](http:/
 | --- | --- |
 | Lint, types, unit tests, security checks, builds and browser tests | `npm run verify` |
 | Both Cloudflare configurations after building | `npm run check:cloudflare` (dry runs) |
-| Synthetic recovery exercise outside the app | `npm run rehearsal:v32` |
+| Independent laptop-loss exercise | `npm run rehearsal:v33` |
+| Earlier synthetic recovery exercise | `npm run rehearsal:v32` |
 
 ## Repository guide
 
