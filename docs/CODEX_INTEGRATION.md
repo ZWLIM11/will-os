@@ -75,3 +75,8 @@ Changing projects, leaving the editor, switching modes or changing Command Cente
 Changing planning mode affects this view and future visits when the preference can be saved. Other open tabs keep their mode. A failed preference write shows a warning. Check the toggle on your next visit. Neither the prompt nor attachments are added to a new history.
 
 If an approved submission loses its reply, use Check last turn. It only requests status. The prompt and source attachments stay read-only while the result is uncertain. This also blocks the review shortcut and starter buttons. A matching request ID confirms receipt. An absent ID cannot prove a request never ran. The workspace retains only the pending operation ID across in-app navigation until lock or reload. If a status check cannot find it, pause and inspect the conversation. Prepare a separate turn requires acknowledging possible duplication, reviewing the request and approving the new turn. No background resubmission or API fallback. A blocked browser permission, unavailable Windows companion, ChatGPT sign-in request and reported usage limit have different guidance.
+
+
+## An interrupted turn in V3.4
+
+Check last turn reads status only. If the tab was closed, open **Missing a turn after reload? → Review recent activity** on the paired computer. The companion may only know about its current conversation. Without the original ID the result can remain unknown. A separate approved turn could use allowance again. See [recovery and retry decisions](V34_RECOVERY.md).

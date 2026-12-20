@@ -4,6 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "compare:capture": "node scripts/compare-capture.mjs",
+    "rehearsal:v34": "node scripts/loss-check.mjs --v34",
     "rehearsal:v33": "node scripts/loss-check.mjs",
     "rehearsal:v32": "node scripts/device-check.mjs",
     "build:companion": "pwsh.exe -NoProfile -File windows/Install-Codex.ps1",

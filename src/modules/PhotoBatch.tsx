@@ -423,7 +423,11 @@ export default function PhotoBatch({
                 {item.error && <p role="alert">{item.error}</p>}
                 {item.unknown !== undefined && library && (
                   <>
-                    <strong>Upload outcome unknown</strong>
+                    <strong>
+                      {item.removed
+                        ? "Draft removed"
+                        : "Upload outcome unknown"}
+                    </strong>
                     <CatalogueCheck library={library} check={reload} />
                     {item.removed && (
                       <button

@@ -294,8 +294,34 @@ test("combined site protects setup, private files and owner sessions in local wo
       await expect(page.getByText("Other", { exact: true })).toBeVisible();
       await page.getByRole("button", { name: "Revoke", exact: true }).click();
       await expect(page.getByText(/This ends hosted access/)).toBeVisible();
+      const revokeUrl = origin + "/auth/revoke";
+      let attempts = 0;
+      page.on("request", (r) => {
+        if (r.url() === revokeUrl) attempts++;
+      });
+      await page.route(revokeUrl, (r) => r.abort(), { times: 1 });
       await page.getByLabel("Current owner password").fill(phrase);
       await page.getByRole("button", { name: "Verify and continue" }).click();
+      await expect(page.getByRole("dialog").getByRole("alert")).toContainText(
+        "Could not confirm sign-out",
+      );
+      const refreshed = page.waitForResponse(origin + "/api/session");
+      await page
+        .getByRole("button", { name: "Close and refresh sessions" })
+        .click();
+      expect((await refreshed).status()).toBe(200);
+      expect(
+        (await secondary.request.get(origin + "/api/session")).status(),
+      ).toBe(200);
+      expect(attempts).toBe(1);
+      await page.getByRole("button", { name: "Revoke", exact: true }).click();
+      await page.getByLabel("Current owner password").fill(phrase);
+      const response = page.waitForResponse(revokeUrl);
+      await page.getByRole("button", { name: "Verify and continue" }).click();
+      expect((await response).status(), "Local revoke response status").toBe(
+        200,
+      );
+      expect(attempts).toBe(2);
       await expect(page.getByRole("dialog")).toHaveCount(0);
       await expect(page.getByText(/Hosted access revoked/)).toBeVisible();
       expect(

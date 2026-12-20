@@ -1,5 +1,15 @@
 # WILL OS · V3 continuity (legacy checklist 33/39)
 
+## V3.4 D · Protected draft experiment and recovery decision
+
+Completed A 153c011 → B 604001a → C 75e50e7 → D locally. Isolated draft test passed in Chrome and Edge. The first complete D run passed 111/112. A simulated owner revoke failed with an unconfirmed dialog. The cause was not visible in the first run. Added explicit refresh and response status checks, plus interruption coverage. The combined-site test also passed separately.
+
+The final run passed 112 Chrome tests, 15 focused Edge tests, 47 unit tests, lint, types, secret and sink scan, mirrored plans, legacy checkpoint, app builds, both Wrangler dry runs and the V3.4 practice generator. No live calls. Workerd logged CertificateUnknown warnings.
+
+A first benchmark guard used a link already present in V3.3. Corrected it to verify both capture implementations. The 80-entry automated comparison found no lost or duplicated entries, no wrong types and zero corrective focus actions across 32 V3.4 repeats versus 32 on V3.3. Repeat medians fell 18–29% in this run. See docs/V34_RECOVERY.md for measurements and the slower earlier reopen-only test.
+
+**Exact next action** · When an independent phone is available, run the first offline synthetic trial using npm run rehearsal:v34 and the sheet in docs/V34_RECOVERY.md. Record native picker, retrieval and recovery evidence. All three physical trials and human entry measurements remain unattempted. Account access is separate. Hold deployment, real vault migration, enrollment, sync and retirement of old copies. No production changes or new paid services.
+
 ## V3.4 C · Transfers and uncertain outcomes
 
 After B (604001a), switched file-only merges to explicit inclusion. Verified that switching modes retains exclusions, field choices and linked-record safeguards. Rechecked deletion evidence inside the write transaction. Added catalogue and companion guidance after reload, individual private previews after a dropped upload and manual restaging with fresh IDs. Passed lint, types, security and checkpoint scans, 47 unit tests, builds, both dry runs, 24 focused Chrome tests and an overlapping 18-test rerun expanded to ten synthetic dropped-response/reload trials per service. No automatic repeat writes or starts. Local workerd emitted CertificateUnknown warnings. No real gallery, companion, prompts or account used. Durable receipt retention is deferred. Next run the isolated D experiment and record the recovery decision.

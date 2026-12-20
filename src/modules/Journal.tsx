@@ -123,7 +123,7 @@ export default function Journal() {
       remember(draft);
       if (pending)
         apply({ ...pending, message: "Saved a copy for " + anchor + "." });
-      else say("Report saved locally.");
+      else say("");
     } catch {
       const error =
         "Couldn’t save. Your text is still here. Check length and available space, then try again before leaving.";
@@ -273,28 +273,20 @@ export default function Journal() {
                 }}
               />
             </label>
-            <p role="status">{status}</p>
+            {status && <p role="status">{status}</p>}
             <div className="report-tools">
-              <div aria-live="polite" aria-atomic="true">
-                <strong>
-                  {dirty && !saved
-                    ? "Unsaved"
-                    : saved
-                      ? "Saved on this browser"
-                      : "Report preview"}
-                </strong>
+              <div role="status" aria-atomic="true">
                 {saved ? (
-                  <small>
-                    Saved here at {time} · Local copy is unencrypted
-                  </small>
+                  <>
+                    <strong>Saved here at {time}</strong>
+                    <div>Local copy is unencrypted</div>
+                  </>
+                ) : dirty ? (
+                  <strong>
+                    {time ? "Unsaved changes since " + time : "Unsaved changes"}
+                  </strong>
                 ) : (
-                  dirty && (
-                    <small>
-                      {time
-                        ? "Unsaved changes since " + time
-                        : "Unsaved changes"}
-                    </small>
-                  )
+                  <strong>Report preview</strong>
                 )}
               </div>
               <button

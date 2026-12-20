@@ -85,7 +85,9 @@ test("Back and in-app routes respect unsaved report edits and a local copy survi
   await page.getByText("Review today in Journal", { exact: false }).click();
   const editor = page.getByLabel("Editable report");
   await editor.fill("Local synthetic edits");
-  await expect(page.getByText("Unsaved", { exact: true })).toBeVisible();
+  await expect(
+    page.getByText("Unsaved changes", { exact: true }),
+  ).toBeVisible();
   const routeDenied = page.waitForEvent("dialog").then((d) => d.dismiss());
   await page
     .getByRole("link", { name: "Overview", exact: true })
@@ -101,9 +103,7 @@ test("Back and in-app routes respect unsaved report edits and a local copy survi
     await page.evaluate(() => JSON.stringify([localStorage, sessionStorage])),
   ).not.toContain("Local synthetic edits");
   await page.getByRole("button", { name: /Save a copy ·/ }).click();
-  await expect(
-    page.getByText("Saved on this browser", { exact: true }),
-  ).toBeVisible();
+  await expect(page.getByText(/Saved here at/)).toBeVisible();
   await page.reload();
   await page.getByText("Saved reports", { exact: true }).click();
   await expect(

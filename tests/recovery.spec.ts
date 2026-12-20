@@ -293,6 +293,8 @@ test("note fields combine explicitly and uncertain incoming rows can be left out
   await expect(result).toContainText("Laptop body");
   await page.getByLabel("Use backup body").check();
   await expect(result).toContainText("Phone body");
+  if (process.env.V34_EVIDENCE)
+    await result.screenshot({ path: process.env.V34_EVIDENCE + "/result.png" });
   await expect(result).toContainText("Laptop heading");
   await page.getByLabel("Use backup title").check();
   await expect(result).toContainText("Phone heading");

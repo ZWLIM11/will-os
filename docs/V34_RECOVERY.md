@@ -13,7 +13,7 @@ Continue from the deployed V3.3 code at de7b17a and its release record e990fc9. 
 
 ## Local test procedure
 
-Use an isolated synthetic profile. Run npm run verify and confirm both commands behind npm run check:cloudflare are dry runs before running them. Run focused browser checks sequentially because they share ports. Run npm run rehearsal:v33 last. It produces test-results/WILL_OS_V33_RECOVERY.html. Never commit generated material or open personal backups in this drill.
+Use an isolated synthetic profile. Run npm run verify and confirm both commands behind npm run check:cloudflare are dry runs before running them. Run focused browser checks sequentially because they share ports. Run `npm run rehearsal:v34` last. It produces `test-results/WILL_OS_V34_RECOVERY.html`. The previous command and the V3.3 practice file format remain supported. Never commit generated material or open personal backups in this drill.
 
 ## A · Recovery without the laptop
 
@@ -55,3 +55,72 @@ For a missing gallery reply, check the current catalogue. A matching receipt wit
 Check last turn reads companion status. After reload use Missing a turn after reload? to review the current conversation. A missing ID or unrelated status cannot prove what ran. A new turn could use allowance again. Phone planning remains local. No new receipt storage was enabled. Persistent markers still need a separate privacy decision and an authenticated status capability. Never retain prompts, photos or filenames to identify an operation.
 
 **Rollback** · Revert C together with its matching tests. Existing file formats, deletion markers and hosted receipts are unchanged. Reverting code cannot retract an upload, publication or executed turn.
+
+## D · Recovery decision
+
+**Proceed with disposable trials. Hold live migration.** The three physical phone trials remain unattempted. Native pickers, real background and resume behavior, independent retrieval, phone memory and battery cost are unknown. Browser emulation cannot settle them. No live session change, hosted recovery, factor enrollment or live key change occurred. An account sign-in may regain hosted access. Recovering local content also requires the file and the separate proof for that file.
+
+### Disposable draft experiment
+
+Only `tests/protectedDraft.ts` and its browser test exercise the draft model. The versioned synthetic object includes report ID, revision, title, text, language, period, original date, linked source IDs, private labels, an attachment (name, media type and bytes) and expiry. It travels inside the existing [test vault](V31_TRUST.md) encrypted payload. Its in-memory fixture map is unrelated to localStorage. No app preferences, exports or account readers are extended.
+
+1. Verify the record-only checkpoint and original links. Open the synthetic encrypted generation with an independent recovery proof before committing it.
+2. Prepare edits on a copy. Validate the expected revision, link and expiry, verify decrypted readback, and use the same transaction to compare the active generation, store the candidate and switch the pointer. Interruption must leave the previous generation readable.
+3. Drop the unlocked view on lock. Reject pending changes and stale writes. The fixture uses the shared peer, page-hide and five-minute lock mechanisms. It cannot guarantee physical memory erasure.
+4. The injected clock is for testing only. At expiry the experiment withholds the text and rejects edits. Deliberate discard and expiry cleanup commit a new generation without the draft. Prior generations and copies remain readable with the right proof. This demonstrates why a real retention and retirement policy still needs approval.
+5. Restore a verified older or newer copy only into a fresh profile. Reject wrong proof, truncation, replay into an occupied profile and a stale editor. An empty device cannot know that a later copy exists. Keep the independent proof separate from the file.
+6. Inspect every retained synthetic generation, database keys, object stores, secondary indexes, Web Storage and Cache Storage for fixture text and proof material. The check covers those surfaces and does not prove an absence of every possible leak. Encrypted sizes and generation numbers remain observable. Application bundle tests exclude the draft and practice harnesses.
+
+**Rollback** · Remove only the D test fixture and its optional test hooks. Discard disposable browser contexts. Production schema, account access, stored rows and backup readers never change in this experiment.
+
+### Before a live change
+
+| Boundary | Evidence still needed |
+| --- | --- |
+| Account and origin | Select the hostname before binding credentials. Check origin-specific storage, sessions, gallery routes and companion allowlists. Verify two independent ways back into the account using approved devices. |
+| Whole private workspace | Inventory every record, attachment, link, preference, tab draft, activity marker and search index. Map hosted data and downloads separately. Establish recovery of state missing from exports. |
+| Migration | Demonstrate independent recovery on the intended hardware. Measure peak temporary space. Compare staged content and links, reject stale writers and test interruption and rollback before requesting a switch. Keep existing plaintext until separate retirement approval. |
+| Future sync | Require authenticated revisions, a shared base, per-device acknowledgements, retained deletions, replay protection and a full comparison when history is exhausted. Test offline conflicts, deletion versus edit, revoked devices, out-of-order delivery, key rotation, partial writes and cost ceilings. Preserve unresolved versions. |
+| Release | Review device results, open issues and final changes. A merge to main can trigger Cloudflare deployment. Obtain explicit release approval first. No paid integration is required. |
+
+## Validation on the V3.4 branch
+
+The final local checks passed lint, strict TypeScript, the repository’s secret-pattern and unsafe-sink scan, the mirrored master-plan check, 47 unit tests, the application builds, 112 Chrome tests and 15 focused Edge tests. Both Wrangler runs were dry runs. The 33/39 counter belongs to the legacy project tracker. It is separate from the V3.4 tests. The browser suites overlap and should not be added as separate product features.
+
+An earlier full run had one failure when a local simulated session revocation left its confirmation dialog open. The first response did not expose a precise cause. The expanded test interrupts the first attempt, refreshes without retrying, verifies the other session is still active, and checks the status of the explicitly approved second request and denial of access afterward. The full rerun and a separate repeat of the combined-site test passed. Local workerd also printed certificate warnings. These tests are not a production availability check.
+
+### Capture measurements
+
+The offline Chrome comparison used the V3.3 and V3.4 workspace sources with the same build tools. It alternated order across two batches of five fictional entries per version, screen width and flow. Each row has two first entries and eight repeats per version. Each batch checked the five saved records for the expected kind, title and amount. Times are browser automation in milliseconds, excluding human typing.
+
+| Width | Flow | First median 3.3 → 3.4 | Repeat median 3.3 → 3.4 | Extra focus actions across repeats 3.3 → 3.4 | Slowest 3.4 |
+| --- | --- | --- | --- | --- | --- |
+| 390 | Task | 213.5 → 192 | 105.5 → 74.5 | 8 → 0 | 195 |
+| 390 | Expense | 232 → 247 | 124 → 101.5 | 8 → 0 | 286 |
+| 1440 | Task | 176 → 180.5 | 76 → 57 | 8 → 0 | 184 |
+| 1440 | Expense | 194 → 207 | 98.5 → 80 | 8 → 0 | 215 |
+
+The earlier signed-in test reopened the sheet on every entry and had slower medians than its original baseline. This separate test measures staying in the open sheet. Treat the timings as directional. The 80-entry human protocol remains unattempted, including native keyboard, one-handed entry and input-method checks. Reproduce the offline comparison with `npm run compare:capture` in a clone with V3.3 history.
+
+### Offline evidence
+
+The final Windows runs used offline Chrome and Edge profiles with a 1440 px desktop viewport and a 390 px touch viewport. Three fresh receivers per browser and width recovered 1,002 synthetic items each after closing the source profile. The 12 checks took 1372–1638 ms each, with 140–179 ms to unlock. Times exclude retrieval, preparation and native file selection. The practice copy was 3,771,452 bytes. Rounded browser estimates do not establish peak memory or battery cost.
+
+**Hold migration.** All three physical phone trials are unattempted. This computer cannot verify independent laptop-free access, real picker support, native assistive technology or a separate device’s account recovery. Keep ordinary exports, gallery backups and originals independently accessible. Keep proof material separate. Do not retire any existing copies.
+
+### Physical trial sheet
+
+| Observation | Trial 1 | Trial 2 | Trial 3 |
+| --- | --- | --- | --- |
+| Result | Unattempted | Unattempted | Unattempted |
+| Phone, OS, browser, viewer | | | |
+| Both inputs retrieved without laptop | | | |
+| File picker and browser check | | | |
+| Total time including retrieval | | | |
+| Unlock and rollback | | | |
+| Screen lock and resume | | | |
+| Screen reader, large text and keyboard | | | |
+| Storage, memory and battery | | | |
+| Cleanup and any blocker | | | |
+
+Account access is a different exercise. This kit cannot sign in, unlock the real workspace, recover lost personal files or authorize a migration.

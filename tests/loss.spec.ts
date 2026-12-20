@@ -183,7 +183,9 @@ test("practice bundles and recovery materials stay outside application builds", 
       if (!/\.(m?js|html|map)$/i.test(file)) continue;
       const text = await readFile(join(root, file), "utf8");
       expect(
-        /WILL-PRACTICE-33|test-vault-bench-|test-vault-only/.test(text),
+        /WILL-PRACTICE-33|test-vault-bench-|test-vault-only|WILL-DRAFT-LAB-34|Fixture-only report 34|draftLab/.test(
+          text,
+        ),
         file,
       ).toBe(false);
     }

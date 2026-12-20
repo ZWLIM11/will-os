@@ -48,7 +48,9 @@ export function DeviceGuide() {
                       "此浏览器没有已保存的记录。其他设备可能有自己的副本。",
                     )
                   : t(
-                      b.count + " local records. Sync is off.",
+                      b.count === 1
+                        ? "1 local record. Sync is off."
+                        : b.count + " local records. Sync is off.",
                       b.count + " 条本地记录。同步已关闭。",
                     )}
           </p>

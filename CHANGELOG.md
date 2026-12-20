@@ -1,5 +1,10 @@
 # WILL OS releases
 
+## V3.4 D · Protected draft experiment and recovery decision · unreleased
+
+- Add an offline protected draft experiment outside the product and a separate recovery decision worksheet. Verify older and newer encrypted copies in empty profiles.
+- Add a manual session refresh after uncertain revocation, simplify Journal save feedback and make the repeated-entry comparison reproducible.
+
 ## V3.4 C · Transfers and uncertain outcomes · unreleased
 
 - File-only items start unchecked. Keep reviewed choices while switching modes and stop if deletion evidence expires. Review note combinations and linked-record warnings before merging.

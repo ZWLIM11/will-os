@@ -27,6 +27,12 @@ export function IncomingReview({
           ? "Replacement includes them all. Switch to merge to skip individual items."
           : "Skip by default. Include after review. Items absent from the backup stay in this browser."}
       </p>
+      {!full && rows.length > 20 && (
+        <p>
+          The bulk selection applies to all {rows.length} items across all
+          pages.
+        </p>
+      )}
       <div className="row">
         {masked && (
           <button aria-pressed={reveal} onClick={() => show(!reveal)}>

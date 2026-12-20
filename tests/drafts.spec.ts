@@ -10,7 +10,7 @@ test("replacement actions retain edits and date until a choice is made", async (
   const original = await date.inputValue();
   await editor.fill("Previously saved");
   await page.getByRole("button", { name: /Save a copy ·/ }).click();
-  await page.getByText("Report saved locally.").waitFor();
+  await page.getByText(/Saved here at/).waitFor();
   await page.getByText("Saved reports", { exact: true }).click();
   const text = "Unfinished 完成工作\nSecond line";
   await editor.fill(text);
@@ -108,7 +108,7 @@ test("enlarged bilingual reports preserve keyboard focus with a short viewport",
   await expect(editor).toBeFocused();
   await expect(editor).toHaveValue(draft);
   await page.getByRole("button", { name: /Save a copy ·/ }).click();
-  await page.getByText("Report saved locally.").waitFor();
+  await page.getByText(/Saved here at/).waitFor();
   await page.getByText("Saved reports", { exact: true }).click();
   await expect(
     page.getByRole("button", { name: /Monthly review/ }),

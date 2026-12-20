@@ -1,5 +1,9 @@
 # WILL OS
 
+## V3.4 D · Protected draft experiment and recovery decision
+
+Start with [V3.4](docs/V34_RECOVERY.md) and the latest progress entry. No push, release or real account actions in this scope. Validate with npm run verify, both Wrangler dry runs, focused Edge Playwright with WILL_BROWSER=edge, then npm run rehearsal:v34. Use npm run compare:capture separately for an offline synthetic comparison against de7b17a. Keep the lab in tests only. Do not activate live draft encryption, migration, enrollment or sync. No physical success may be inferred from a browser viewport.
+
 ## V3.4 C · Transfers and uncertain outcomes
 
 Preserve the explicit inclusion set, fresh replacement approval and transactional stale check. Keep request IDs in memory. Test gallery and Codex only against local doubles. Run recovery, connected and codex-local suites after changes. See docs/V34_RECOVERY.md.

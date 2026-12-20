@@ -159,7 +159,7 @@
   }
 }
 
-.report-tools small {
+.report-tools [role="status"] > div {
   display: block;
   overflow-wrap: anywhere;
 }

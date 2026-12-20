@@ -51,6 +51,10 @@ for (const type of ["Task", "Expense"]) {
         if (i === 1) await title.press("Enter");
         else await d.getByText("Save " + type.toLowerCase()).tap();
         await expect(d.getByRole("status")).toContainText(type + " saved");
+        if (!i && process.env.V34_EVIDENCE)
+          await page.screenshot({
+            path: process.env.V34_EVIDENCE + "/next-" + type + ".png",
+          });
         await expect(first).toBeFocused();
         await expect(title).toHaveValue("");
       }
@@ -142,6 +146,8 @@ test("ten forced closures reopen only the confirmed bilingual copy with original
     await editor.fill(text);
     await page.getByRole("button", { name: /Save a copy ·/ }).click();
     await expect(page.getByText(/Saved here at/)).toBeVisible();
+    if (i === 1 && process.env.V34_EVIDENCE)
+      await page.screenshot({ path: process.env.V34_EVIDENCE + "/report.png" });
     await editor.fill(text + "未保存");
     await expect(page.getByText(/Unsaved changes since/)).toBeVisible();
     await page.close({ runBeforeUnload: false });

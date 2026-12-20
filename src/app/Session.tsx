@@ -132,7 +132,9 @@ function ChallengeForm({
             report(
               res.status === 429
                 ? "Too many attempts. Wait a minute."
-                : "Could not verify. Check your password and session.",
+                : challenge.action === "revoke"
+                  ? "Could not confirm sign-out. Check your password and refresh sessions before trying again."
+                  : "Could not verify. Check your password and session.",
             );
           } catch {
             report(
@@ -192,6 +194,18 @@ function ChallengeForm({
           <button disabled={busy} className="primary">
             Verify and continue
           </button>
+          {challenge.action === "revoke" && error && (
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => {
+                close(false);
+                window.dispatchEvent(new Event("will-refresh"));
+              }}
+            >
+              Close and refresh sessions
+            </button>
+          )}
           <button disabled={busy} type="button" onClick={() => close(false)}>
             Cancel
           </button>
@@ -525,6 +539,13 @@ export function Account() {
         </div>
       ))}
       <div className="row">
+        {current.devices && (
+          <button
+            onClick={() => window.dispatchEvent(new Event("will-refresh"))}
+          >
+            Refresh sessions
+          </button>
+        )}
         <button onClick={logout}>Sign out of The Sanctuary</button>
         {current.devices?.some((d) => d.active && d.id !== current.id) && (
           <button onClick={() => revoke("Revoke all other devices?", "others")}>

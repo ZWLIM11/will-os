@@ -38,7 +38,7 @@ button,input,a{font:inherit;min-height:44px;max-width:100%;display:block;margin:
 input{width:100%}button{color:#181919;background:#f4f1e9;cursor:pointer}button:disabled{opacity:.65}a{color:#e1d0ae}h2{margin:0}
 :focus-visible{outline:3px solid #96ceff;outline-offset:3px}
 </style><main>
-<small>W I L L .　 /　 3.3　 /　 OFFLINE</small>
+<small>W I L L .　 /　 3.4　 /　 OFFLINE</small>
 <h1>Practice losing a laptop</h1>
 <p>Use a disposable browser profile and synthetic files only. Never select personal backups, passwords or real recovery codes. Signing in cannot recreate a missing backup.</p>
 <p>If Check this browser does nothing, record “Viewer blocked”. Do not upload this kit.</p>
@@ -65,4 +65,8 @@ if (
   process.argv[1] &&
   resolve(process.argv[1]) === fileURLToPath(import.meta.url)
 )
-  await lossCheck("test-results/WILL_OS_V33_RECOVERY.html");
+  await lossCheck(
+    process.argv.includes("--v34")
+      ? "test-results/WILL_OS_V34_RECOVERY.html"
+      : "test-results/WILL_OS_V33_RECOVERY.html",
+  );

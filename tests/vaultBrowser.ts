@@ -62,7 +62,12 @@ async function active() {
     tx.onabort = () => reject(tx.error);
   });
 }
-async function commit(candidate: Vault, abort: boolean, attempt = epoch) {
+async function commit(
+  candidate: Vault,
+  abort: boolean,
+  attempt = epoch,
+  freshImport = false,
+) {
   const db = await database();
   return new Promise<boolean>((resolve, reject) => {
     const tx = db.transaction("generations", "readwrite");
@@ -71,7 +76,9 @@ async function commit(candidate: Vault, abort: boolean, attempt = epoch) {
     head.onsuccess = () => {
       if (
         attempt !== epoch ||
-        (head.result ?? 0) !== candidate.generation - 1
+        (freshImport
+          ? head.result !== undefined
+          : (head.result ?? 0) !== candidate.generation - 1)
       ) {
         tx.abort();
         return;
@@ -93,6 +100,7 @@ export async function create(
   offline: string,
   source = sample(),
 ) {
+  const attempt = epoch;
   const copy = await unseal(
     await seal(source.records.rows, normal, [...kinds]),
     normal,
@@ -109,7 +117,7 @@ export async function create(
   if (JSON.stringify(check.read()) !== JSON.stringify(source))
     throw Error("Readback");
   check.lock();
-  return commit(candidate, false);
+  return commit(candidate, false, attempt);
 }
 export async function open(role: "normal" | "offline", key: string) {
   localLock();
@@ -123,7 +131,13 @@ export async function open(role: "normal" | "offline", key: string) {
   timeout = window.setTimeout(lock, 300000);
   return view.read();
 }
-export async function rotate(normal: string, offline: string, abort: boolean) {
+type FixtureData = ReturnType<typeof sample>;
+export async function rotate(
+  normal: string,
+  offline: string,
+  abort: boolean,
+  revise?: (data: FixtureData) => FixtureData,
+) {
   const attempt = epoch;
   const previous = await active();
   if (
@@ -132,7 +146,7 @@ export async function rotate(normal: string, offline: string, abort: boolean) {
     epoch !== attempt
   )
     throw Error("Stale");
-  const source = view.read();
+  const source = revise ? revise(structuredClone(view.read())) : view.read();
   const candidate = await stage(
     source,
     previous.generation + 1,
@@ -145,7 +159,7 @@ export async function rotate(normal: string, offline: string, abort: boolean) {
     throw Error("Readback");
   check.lock();
   if (locked() || epoch !== attempt) throw Error("Locked");
-  return commit(candidate, abort);
+  return commit(candidate, abort, attempt);
 }
 export async function exportCiphertext() {
   const current = await active();
@@ -162,6 +176,9 @@ export async function importCiphertext(
   data: Awaited<ReturnType<typeof exportCiphertext>>,
   paper: string,
 ) {
+  const attempt = epoch;
+  if (!Number.isSafeInteger(data.generation) || data.generation < 1)
+    throw Error("Invalid generation");
   const candidate = {
     generation: data.generation,
     iv: new Uint8Array(data.iv),
@@ -172,7 +189,8 @@ export async function importCiphertext(
   const check = reader();
   await check.unlock(candidate, "offline", paper);
   check.lock();
-  return commit(candidate, false);
+  // A verified later generation can bootstrap an empty profile only.
+  return commit(candidate, false, attempt, true);
 }
 
 export async function finishBenchmark() {

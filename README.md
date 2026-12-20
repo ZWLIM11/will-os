@@ -16,7 +16,13 @@ A personal workspace for daily tasks, finances, notes, reports and photography. 
 
 **Local records stay in this browser.** Signing in opens the hosted account and gallery. It does not sync tasks, notes or finances. Local records remain unencrypted after sign-out. Keep an encrypted export on another device and store the passphrase separately. Gallery backups and original photographs need separate handling.
 
-## V3.3 development
+## V3.4 development
+
+Start with **Lost a device?** on Today. Check sessions and local records, then preview your encrypted copy. File-only records start unchecked in a merge. Quick capture refocuses after each save. Journal shows when a copy was saved. The Gallery and Command Center explain how to check a missing reply.
+
+Read [the V3.4 recovery decision and test worksheet](docs/V34_RECOVERY.md). Protected drafts remain a disposable experiment. Existing records and saved reports are still unencrypted in this browser.
+
+### V3.3 background
 
 The Sanctuary branch updates Overview, quick capture, editing, transfers and retry decisions. The [offline recovery exercise](docs/V33_RECOVERY.md) uses disposable synthetic files. Live migration remains on hold. See the [review checklist](docs/V33_REVIEW.md), [Sanctuary plan](docs/plans/WILL_OS_V3_3_SANCTUARY.md), [progress](PROGRESS.md) and [release notes](CHANGELOG.md) for scope and evidence. A branch preview can differ from production.
 
@@ -35,7 +41,8 @@ Open the [local workspace](http://127.0.0.1:4173/app) or [public preview](http:/
 | --- | --- |
 | Lint, types, unit tests, security checks, builds and browser tests | `npm run verify` |
 | Both Cloudflare configurations after building | `npm run check:cloudflare` (dry runs) |
-| Independent laptop-loss exercise | `npm run rehearsal:v33` |
+| Independent laptop-loss exercise | `npm run rehearsal:v34` |
+| Compare repeated entry with V3.3 in local Chrome (requires Git history) | `npm run compare:capture` |
 | Earlier synthetic recovery exercise | `npm run rehearsal:v32` |
 
 ## Repository guide

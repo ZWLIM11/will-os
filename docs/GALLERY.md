@@ -22,3 +22,8 @@ Open **Prepare a batch or publish drafts**. Choose up to ten files or local arch
 **Upload private drafts** confirms the transfer to Cloudflare. If the result is unclear, choose **Check catalogue** before retrying. See [gallery recovery and receipt limits](RECOVERY.md). Check that other tabs have not edited the gallery. A changed revision prevents an old approval from publishing a new selection.
 
 Select drafts, open **Review publication**, inspect each full image and confirm the public audience separately. Publishing the reviewed set is atomic. Check the public feed after publication. This path does not change existing single-photo controls. Backups contain processed images only.
+
+
+## Interrupted uploads in V3.4
+
+After an uncertain upload, open one private preview at a time and check the current catalogue. If you already closed the tab, open **Prepare a batch or publish drafts → Lost an upload after closing this tab?** and refresh hosted photos. Compare the catalogue before uploading again. A missing receipt alone cannot confirm the outcome. See [recovery and retry decisions](V34_RECOVERY.md).
