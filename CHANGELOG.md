@@ -1,5 +1,11 @@
 # WILL OS releases
 
+## V3.3 Sanctuary · Command Center follow-up · unreleased
+
+- Keep unsaved plans when a switch is cancelled. A failed save returns focus to the plan. Repeated taps save only once.
+- Keep other tabs in their current mode. Explain when the browser cannot remember the planning preference.
+- Keep a submitted prompt and attachments read-only while checking an uncertain turn. Confirm before replacing an unsent prompt with a template or saved task.
+
 ## V3.3 Sanctuary · D · unreleased
 
 - Added an offline practice kit that verifies independent recovery after closing the original browser profile. It uses a synthetic encrypted copy and a separate practice proof. The kit stays outside the application builds.

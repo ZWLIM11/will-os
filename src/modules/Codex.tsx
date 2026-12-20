@@ -12,6 +12,7 @@ import {
   type Values,
   type Row,
 } from "../database/store";
+import { canLeaveEditor } from "../app/edits";
 import { day, usePref, set } from "../app/prefs";
 import { Toggle } from "../components/UI";
 import { useCodexLocal, useCodexDesktop } from "../app/Session";
@@ -443,18 +444,57 @@ export default function Codex() {
     .sort((a, b) => b.updated.localeCompare(a.updated));
   const tasks = related.filter((r) => r.kind === "codexTask");
   const active = project.state !== "Archived";
-  const planning = usePref("codexPlanning") === "true" || handheld();
+  // A preference changed by another tab must never replace this editor
+  // or connect a planning tab to the companion.
+  const [planning, plan] = useState(() => {
+    try {
+      return (
+        handheld() || localStorage.getItem("will.codexPlanning") === "true"
+      );
+    } catch {
+      return true;
+    }
+  });
+  const [modeWarning, warnMode] = useState(false);
+  function changeProject(next: string) {
+    if (key !== next && canLeaveEditor()) switchTo(next);
+  }
   const live = (desktop || local) && page === "Run Codex";
   return (
     <>
       {!handheld() && (
-        <Toggle name="codexPlanning" label="Plan only on this device" />
+        <label className="row">
+          <input
+            type="checkbox"
+            checked={planning}
+            aria-describedby="mode-scope"
+            onChange={(e) => {
+              if (page === "Run Codex" && !canLeaveEditor()) return;
+              const enabled = e.target.checked;
+              plan(enabled);
+              try {
+                set("codexPlanning", String(enabled));
+                warnMode(false);
+              } catch {
+                warnMode(true);
+              }
+            }}
+          />
+          Plan only on this device
+        </label>
+      )}
+      {!handheld() && (
+        <small id="mode-scope" role="status">
+          {modeWarning
+            ? "Mode changed for this view only. Check your choice when you return."
+            : "Other open tabs keep their mode."}
+        </small>
       )}
       {live ? (
         <div className="code-project">
           <label>
             Selected project
-            <select value={key} onChange={(e) => switchTo(e.target.value)}>
+            <select value={key} onChange={(e) => changeProject(e.target.value)}>
               {all.map((p) => (
                 <option key={p.id} value={p.v.seed || p.id}>
                   {p.v.title}
@@ -486,7 +526,10 @@ export default function Codex() {
           <div className="grid">
             <label>
               Selected project
-              <select value={key} onChange={(e) => switchTo(e.target.value)}>
+              <select
+                value={key}
+                onChange={(e) => changeProject(e.target.value)}
+              >
                 {all.map((p) => (
                   <option key={p.id} value={p.v.seed || p.id}>
                     {p.v.title}
@@ -532,7 +575,9 @@ export default function Codex() {
           <button
             aria-pressed={page === name}
             key={name}
-            onClick={() => select(name)}
+            onClick={() => {
+              if (name !== page && canLeaveEditor()) select(name);
+            }}
           >
             {name}
           </button>

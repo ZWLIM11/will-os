@@ -1,5 +1,9 @@
 # WILL OS · V3 continuity (legacy checklist 33/39)
 
+## V3.3 · Command Center follow-up after D
+
+D committed locally at 6c3f748. Guarded unsaved plans and added focus recovery, duplicate-save prevention, per-tab mode isolation and explicit preference errors. Chrome passed 12 focused editor tests. Edge passed 20 focused recovery and editor tests including missing status across navigation. Final gate passed lint, strict types, 46 unit tests, source checks, all builds, 86/86 Chrome tests, two dry runs and kit generation. Local Worker TLS diagnostics persisted. Next reproduce whether failed optional audit writes leave duplicate plans on retry and whether Undo can remove recently linked entries. No real companion request or migration.
+
 ## V3.3 D · independent recovery
 
 C committed at 5c7b53f. The latest [offline drill](docs/V33_RECOVERY.md) passed 5/5 in Chrome and 5/5 in Edge with 12 fresh-profile recoveries. Covered foreground interruption, wrong proof, file errors, rollback, isolation and cleanup. First combined run passed 83/84. The simulated lost Codex reply sometimes restored fetch after the missing-status stub was installed. Waited for Outcome unknown before installing it. Four consecutive offline repeats passed. Rerun passed lint, strict types, 46 unit tests, source scan, all builds, 84/84 Chrome tests, both Cloudflare dry runs and standalone kit generation. Local workerd logged six CertificateUnknown TLS diagnostics. The local assertions passed. No live connectivity was validated. Verified all 128 internal links and the standalone phone comparison at 320, 390 and 1440 px. Next guard unsaved planning edits when switching project, mode or tab. Physical phone, native accessibility, independent file access and real enrollment remain open. Hold migration.

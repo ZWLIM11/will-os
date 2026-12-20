@@ -15,6 +15,16 @@ export function useEdits(dirty: boolean, busy = false) {
     };
   }, [dirty, busy]);
 }
+// Same-page controls that replace editors have no router transition.
+export function canLeaveEditor() {
+  return (
+    !saving.size &&
+    (!pending.size ||
+      confirm(
+        "Leave and discard unsaved changes? Stay here to save your work.",
+      ))
+  );
+}
 export function useEditGuard() {
   const blocker = useBlocker(
     ({ currentLocation, nextLocation }) =>
@@ -23,12 +33,7 @@ export function useEditGuard() {
   );
   useEffect(() => {
     if (blocker.state !== "blocked") return;
-    if (
-      !saving.size &&
-      (!pending.size ||
-        confirm("Leave and discard unsaved changes? Stay here to save a copy."))
-    )
-      blocker.proceed();
+    if (canLeaveEditor()) blocker.proceed();
     else blocker.reset();
   }, [blocker]);
   useEffect(() => {

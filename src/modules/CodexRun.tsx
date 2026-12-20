@@ -1,3 +1,4 @@
+import { useEdits } from "../app/edits";
 import { PendingTurn } from "../app/turn";
 import { day } from "../app/prefs";
 import { useContext, useEffect, useRef, useState } from "react";
@@ -63,10 +64,14 @@ export function PhonePlan({
   tasks: Row[];
   project: Values;
 }) {
+  const editor = useRef<HTMLTextAreaElement>(null);
+  const writing = useRef(false);
   const [saved, mark] = useState(false);
   const [saving, busy] = useState(false);
   const [draft, write] = useState(""),
     [message, say] = useState("");
+  const dirty = !saved && !!draft;
+  useEdits(dirty, saving);
   return (
     <section className="queue-review">
       <h2>Run on your paired Windows PC</h2>
@@ -106,6 +111,7 @@ export function PhonePlan({
       <label>
         Coding prompt
         <textarea
+          ref={editor}
           rows={7}
           readOnly={saving}
           autoComplete="off"
@@ -120,10 +126,13 @@ export function PhonePlan({
       <button
         disabled={saving || saved || !draft.trim()}
         onClick={async () => {
+          if (writing.current) return;
           if (redact(draft) !== draft) {
+            editor.current?.focus();
             say("Remove sensitive content before saving.");
             return;
           }
+          writing.current = true;
           busy(true);
           try {
             await save("codexTask", {
@@ -138,8 +147,10 @@ export function PhonePlan({
             mark(true);
             say("Saved in Tasks on this browser. Nothing was sent.");
           } catch {
+            editor.current?.focus();
             say("Could not save this plan. Your text is still here.");
           } finally {
+            writing.current = false;
             busy(false);
           }
         }}
@@ -159,7 +170,7 @@ export function PhonePlan({
       >
         Copy prompt
       </button>
-      <p role="status">{message}</p>
+      <p role="status">{message || (dirty ? "Unsaved" : "")}</p>
     </section>
   );
 }
@@ -247,6 +258,7 @@ export default function CodexRun({
   const pending = useContext(PendingTurn)!;
   const [uncertain, check] = useState(pending.current);
   const [unexpected, missing] = useState(false);
+  useEdits(!!(prompt || files.length), waiting);
   const branch = project.branch || "";
   const running = active(job);
   const same = !job || (job.project === project.title && job.branch === branch);
@@ -442,8 +454,18 @@ export default function CodexRun({
     (n, f) => n + new TextEncoder().encode(f.text).length,
     0,
   );
+  const composerLocked = waiting || running || !!uncertain;
+  function replacePrompt(next: string) {
+    if (composerLocked || review || next === prompt) return;
+    if (
+      prompt &&
+      !confirm("Replace the unsent prompt? Attached files will stay here.")
+    )
+      return;
+    write(next);
+  }
   function inspect() {
-    if (!prompt.trim() || waiting || running || review) return;
+    if (!prompt.trim() || composerLocked || review) return;
     if (
       [
         prompt,
@@ -490,7 +512,15 @@ export default function CodexRun({
           {job && !running && !uncertain && (
             <button
               disabled={waiting || review}
-              onClick={() => void act("clear")}
+              onClick={() => {
+                if (
+                  (!prompt && !files.length) ||
+                  confirm(
+                    "End this conversation and discard the unsent prompt and attachments?",
+                  )
+                )
+                  void act("clear");
+              }}
             >
               End conversation
             </button>
@@ -558,8 +588,8 @@ export default function CodexRun({
             {tasks.map((t) => (
               <button
                 key={t.id}
-                disabled={waiting || review || running}
-                onClick={() => write(t.v.request || "")}
+                disabled={composerLocked || review}
+                onClick={() => replacePrompt(t.v.request || t.v.title)}
               >
                 <FileCode2 />
                 <span>{t.v.title}</span>
@@ -583,6 +613,10 @@ export default function CodexRun({
             <p>
               Check last turn only reads the companion’s status. No prompt will
               be sent.
+            </p>
+            <p>
+              The prompt and attachments stay read-only until you resolve this
+              turn.
             </p>
             {unexpected && (
               <button
@@ -683,9 +717,9 @@ export default function CodexRun({
             </p>
             <div className="row">
               <button
-                disabled={waiting}
+                disabled={composerLocked}
                 onClick={() =>
-                  write(
+                  replacePrompt(
                     "Review the attached code. Explain the most important issue and propose a minimal fix.",
                   )
                 }
@@ -694,9 +728,9 @@ export default function CodexRun({
                 Review code
               </button>
               <button
-                disabled={waiting}
+                disabled={composerLocked}
                 onClick={() =>
-                  write(
+                  replacePrompt(
                     "Help me debug this issue. Give the likely cause and a regression test.\n\n",
                   )
                 }
@@ -705,9 +739,9 @@ export default function CodexRun({
                 Debug
               </button>
               <button
-                disabled={waiting}
+                disabled={composerLocked}
                 onClick={() =>
-                  write(
+                  replacePrompt(
                     "Propose a unified diff for the attached source. Explain how to verify it.\n\nChange requested: ",
                   )
                 }
@@ -716,9 +750,9 @@ export default function CodexRun({
                 Draft a patch
               </button>
               <button
-                disabled={waiting}
+                disabled={composerLocked}
                 onClick={() =>
-                  write(
+                  replacePrompt(
                     "Using only the excerpts I attach from AGENTS.md, PROGRESS.md, CHANGELOG.md and the relevant plan, draft a checkpoint. Separate completed work, evidence, blockers, rollback and the exact next action. Flag missing context.",
                   )
                 }
@@ -863,17 +897,14 @@ export default function CodexRun({
           </div>
         ) : (
           <div className="code-compose">
-            <Files
-              files={files}
-              onChange={attach}
-              disabled={waiting || running}
-            />
+            <Files files={files} onChange={attach} disabled={composerLocked} />
             <label>
               {follow ? "Continue conversation" : "Coding prompt"}
               <textarea
                 aria-label="Coding prompt"
                 rows={3}
                 spellCheck={false}
+                readOnly={!!uncertain}
                 disabled={waiting || running}
                 maxLength={8000}
                 value={prompt}
@@ -896,7 +927,7 @@ export default function CodexRun({
                 <input
                   type="file"
                   multiple
-                  disabled={waiting || running}
+                  disabled={composerLocked}
                   accept=".ts,.tsx,.js,.jsx,.mjs,.css,.html,.py,.go,.rs,.java,.md,.txt,.sql,.json,.c,.cpp,.cs"
                   onChange={(e) => {
                     const selected = Array.from(e.target.files ?? []);
@@ -916,7 +947,7 @@ export default function CodexRun({
               </small>
               <button
                 className="primary"
-                disabled={!prompt.trim() || waiting || running || !!uncertain}
+                disabled={!prompt.trim() || composerLocked}
                 onClick={inspect}
               >
                 Review request

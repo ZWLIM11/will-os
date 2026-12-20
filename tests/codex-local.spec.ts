@@ -78,6 +78,14 @@ test("paired local execution with an offline adapter, review, follow-up, interru
     });
     expect(res.status()).toBe(403);
     await page.getByLabel("Coding prompt").fill("Review fixture");
+    const keep = page.waitForEvent("dialog").then((d) => d.dismiss());
+    await page
+      .getByRole("button", { name: "Review code", exact: true })
+      .click();
+    await keep;
+    await expect(page.getByLabel("Coding prompt")).toHaveValue(
+      "Review fixture",
+    );
     await page.getByLabel("Attach source text").setInputFiles({
       name: "add.ts",
       mimeType: "text/plain",
@@ -146,6 +154,7 @@ test("paired local execution with an offline adapter, review, follow-up, interru
     ).toBeVisible();
     expect(starts).toBe(3);
     await page.evaluate(() => {
+      let misses = 2;
       const previous = window.fetch.bind(window);
       window.fetch = async (url, init) => {
         if (
@@ -153,7 +162,7 @@ test("paired local execution with an offline adapter, review, follow-up, interru
           typeof init?.body === "string" &&
           JSON.parse(init.body).action === "status"
         ) {
-          window.fetch = previous;
+          if (--misses === 0) window.fetch = previous;
           return new Response(JSON.stringify({ job: null }), {
             status: 200,
             headers: { "Content-Type": "application/json" },
@@ -170,9 +179,35 @@ test("paired local execution with an offline adapter, review, follow-up, interru
       page.getByText("Review request", { exact: true }),
     ).toBeDisabled();
     expect(starts).toBe(3);
+    const held = page.getByLabel("Coding prompt");
+    await expect(held).not.toBeEditable();
+    await expect(page.getByLabel("Attach source text")).toBeDisabled();
+    await expect(
+      page.getByRole("button", { name: "Review code", exact: true }),
+    ).toBeDisabled();
+    await held.press("Control+Enter");
+    await expect(approve).toHaveCount(0);
+    await expect(held).toHaveValue("Disconnect test");
     page.once("dialog", (d) => d.dismiss());
     await page.getByText("Prepare a separate turn").click();
     await page.getByText("Check last turn", { exact: true }).click();
+    await expect(
+      page.getByText(/We cannot confirm whether it ran/),
+    ).toBeVisible();
+    const tabs = page.locator(".command-tabs");
+    for (const discard of [false, true]) {
+      const decision = page
+        .waitForEvent("dialog")
+        .then((d) => (discard ? d.accept() : d.dismiss()));
+      await tabs.getByText("Prompts", { exact: true }).click();
+      await decision;
+      if (!discard)
+        await expect(page.getByLabel("Coding prompt")).toHaveValue(
+          "Disconnect test",
+        );
+    }
+    await tabs.getByText("Run Codex", { exact: true }).click();
+    await expect(page.getByText(/Turn found/)).toBeVisible();
     await expect(page.getByText("Stop turn")).toBeVisible();
     expect(starts).toBe(3);
     page.once("dialog", (d) => d.accept());
@@ -240,4 +275,105 @@ test("phone planning avoids companion traffic and permits prompt editing", async
   } finally {
     await phone.close();
   }
+});
+
+test("unsaved plans survive declined project, mode, tab and route changes until explicit save", async ({
+  page,
+  context,
+}) => {
+  const requests: string[] = [];
+  context.on("request", (r) => {
+    if (/auth\/pc|api\/codex|localhost:41|v1\/codex/.test(r.url()))
+      requests.push(r.resourceType());
+  });
+  await page.goto("/app/lab/codex");
+  await page.getByRole("button", { name: "Run Codex" }).click();
+  const toggle = page.getByLabel("Plan only on this device");
+  await toggle.check();
+  const text = "Review fictional project · 计划";
+  const editor = page.getByLabel("Coding prompt");
+  const project = page.getByLabel("Selected project");
+  const tabs = page.locator(".command-tabs");
+  await editor.fill(text);
+  await expect(page.getByText("Unsaved", { exact: true })).toBeVisible();
+  for (const attempt of [
+    () => project.selectOption("identity"),
+    () => toggle.click(),
+    () => tabs.getByText("Prompts", { exact: true }).click(),
+    () => page.getByRole("link", { name: "Site checks" }).click(),
+  ]) {
+    const denied = page.waitForEvent("dialog").then((d) => d.dismiss());
+    await attempt();
+    await denied;
+    await expect(editor).toHaveValue(text);
+    await expect(project).toHaveValue("will");
+    await expect(toggle).toBeChecked();
+  }
+  const other = await context.newPage();
+  try {
+    await other.goto("/app/lab/codex");
+    await other.getByLabel("Plan only on this device").uncheck();
+    await expect(editor).toHaveValue(text);
+    await expect(toggle).toBeChecked();
+  } finally {
+    await other.close();
+  }
+  await page.bringToFront();
+  expect(
+    await page.evaluate(() => JSON.stringify([localStorage, sessionStorage])),
+  ).not.toContain(text);
+  await page.evaluate(() => {
+    const put = IDBObjectStore.prototype.put;
+    IDBObjectStore.prototype.put = function () {
+      IDBObjectStore.prototype.put = put;
+      throw new DOMException("Full", "QuotaExceededError");
+    };
+  });
+  const save = page.getByRole("button", { name: "Save here" });
+  await save.click();
+  await expect(page.getByText(/Could not save this plan/)).toBeVisible();
+  await expect(editor).toBeFocused();
+  await expect(editor).toHaveValue(text);
+  await save.evaluate((el) => {
+    (el as HTMLButtonElement).click();
+    (el as HTMLButtonElement).click();
+  });
+  await expect(page.getByText(/Saved in Tasks/)).toBeVisible();
+  await project.selectOption("identity");
+  await expect(editor).toHaveValue("");
+  await expect(page.getByLabel("Start from a task")).toHaveCount(0);
+  await project.selectOption("will");
+  const task = page.getByLabel("Start from a task");
+  await expect(task.locator("option")).toHaveCount(2);
+  await task.selectOption({ index: 1 });
+  await expect(editor).toHaveValue(text);
+  const allow = page.waitForEvent("dialog").then((d) => d.accept());
+  await tabs.getByText("Prompts", { exact: true }).click();
+  await allow;
+  await expect(editor).toHaveCount(0);
+  expect(requests).toEqual([]);
+});
+
+test("denied preference storage keeps planning available without contacting the companion", async ({
+  page,
+}) => {
+  const requests: string[] = [];
+  page.on("request", (r) => {
+    if (/auth\/pc|api\/codex|localhost:41|v1\/codex/.test(r.url()))
+      requests.push(r.resourceType());
+  });
+  await page.addInitScript(() => {
+    const original = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (k, v) {
+      if (k === "will.codexPlanning")
+        throw new DOMException("Disabled", "SecurityError");
+      return original.call(this, k, v);
+    };
+  });
+  await page.goto("/app/lab/codex");
+  await page.getByRole("button", { name: "Run Codex" }).click();
+  await page.getByLabel("Plan only on this device").check();
+  await expect(page.getByText(/Mode changed for this view only/)).toBeVisible();
+  await expect(page.getByLabel("Coding prompt")).toBeEditable();
+  expect(requests).toEqual([]);
 });

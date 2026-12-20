@@ -66,8 +66,12 @@ Review shows the actual JSON text of this turn and its UTF-8 length. Prior conte
 
 The tests use simulated accounts, permissions and responses. Live acceptance and Windows package changes require separate permission. See [acceptance instructions](V3_ACCEPTANCE.md).
 
-## V3.2 device guidance
+## Planning and retry guidance · V3.3 local branch
 
 On recognized handheld devices, Run Codex opens a tab-only prompt editor. Save here explicitly creates an unencrypted Draft task on that device. Plan only on this device is also available if detection is wrong. Copying is manual and the phone editor does not request a companion grant. Device detection is a convenience. It does not enforce access. Desktop mode on a phone can be misidentified.
 
-If an approved submission loses its reply, use Check last turn. It only requests status. A matching request ID confirms receipt. An absent ID cannot prove a request never ran. The workspace retains only the pending operation ID across in-app navigation until lock or reload. If a status check cannot find it, pause and inspect the conversation. Prepare a separate turn requires acknowledging possible duplication, reviewing the request and approving the new turn. No background resubmission or API fallback. A blocked browser permission, unavailable Windows companion, ChatGPT sign-in request and reported usage limit have different guidance.
+Changing projects, leaving the editor, switching modes or changing Command Center tabs asks before dropping an unsaved plan. Cancel to keep writing. Copy prompt leaves the editor unsaved. Save here commits a local Task under the selected project. If a write fails, your text stays in the editor. A tab killed by the operating system can still lose work.
+
+Changing planning mode affects this view and future visits when the preference can be saved. Other open tabs keep their mode. A failed preference write shows a warning. Check the toggle on your next visit. Neither the prompt nor attachments are added to a new history.
+
+If an approved submission loses its reply, use Check last turn. It only requests status. The prompt and source attachments stay read-only while the result is uncertain. This also blocks the review shortcut and starter buttons. A matching request ID confirms receipt. An absent ID cannot prove a request never ran. The workspace retains only the pending operation ID across in-app navigation until lock or reload. If a status check cannot find it, pause and inspect the conversation. Prepare a separate turn requires acknowledging possible duplication, reviewing the request and approving the new turn. No background resubmission or API fallback. A blocked browser permission, unavailable Windows companion, ChatGPT sign-in request and reported usage limit have different guidance.
