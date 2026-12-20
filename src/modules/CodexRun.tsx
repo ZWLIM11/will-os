@@ -299,7 +299,7 @@ export default function CodexRun({
           missing(true);
           rememberPreview("");
           report(
-            "We cannot confirm whether it ran. Starting a new turn could duplicate work.",
+            "We cannot confirm whether it ran. A new turn could use allowance again.",
           );
         }
       }
@@ -607,6 +607,23 @@ export default function CodexRun({
         </div>
       </div>
       <div className="code-main">
+        {!uncertain && (
+          <details className="queue-review">
+            <summary>Missing a turn after reload?</summary>
+            <p>
+              The request ID stays in memory. If it’s gone, we can’t confirm
+              whether it ran. A new turn could use allowance again. Check the
+              current conversation on your PC before preparing a new request.
+            </p>
+            <button disabled={waiting || review} onClick={() => void refresh()}>
+              Review recent activity
+            </button>
+            <p>
+              Reads the companion’s current conversation only. No prompt will be
+              sent.
+            </p>
+          </details>
+        )}
         {uncertain && (
           <section className="queue-review">
             <strong>Outcome unknown</strong>

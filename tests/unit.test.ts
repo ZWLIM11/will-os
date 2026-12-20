@@ -402,7 +402,19 @@ it("requires authenticated category coverage and rejects unsupported, oversized 
     rows: [revision],
     created,
   };
-  expect(planRecovery([], image, ["revision"], []).errors).toHaveLength(1);
+  expect(planRecovery([], image, ["revision"], []).writes).toEqual([]);
+  expect(
+    planRecovery(
+      [],
+      image,
+      ["revision"],
+      [],
+      false,
+      [],
+      undefined,
+      new Set([revision.id]),
+    ).errors,
+  ).toHaveLength(1);
   expect(() => planRecovery([], image, [], [], true)).toThrow();
   for (const bad of [
     { version: 3 },
@@ -614,7 +626,7 @@ it("keeps historical, partial and unmatched backup evidence separate", () => {
   }
 });
 
-import { history } from "../src/database/deletion";
+import { history, appendHistory } from "../src/database/deletion";
 it("expires deletion markers at 90 days and only restores selected IDs", () => {
   const id = crypto.randomUUID(),
     created = new Date().toISOString(),
@@ -637,7 +649,7 @@ it("expires deletion markers at 90 days and only restores selected IDs", () => {
   ).toEqual([]);
 });
 
-import { restoreStatus } from "../src/modules/restoreStatus";
+import { uploadStatus, restoreStatus } from "../src/modules/restoreStatus";
 it("recovery resolves old and new gallery receipts and treats revision gaps conservatively", () => {
   const photos = [
     {
@@ -650,6 +662,19 @@ it("recovery resolves old and new gallery receipts and treats revision gaps cons
     },
   ];
   const state = { photos, revision: 205 };
+  for (let i = 0; i < 10; i++) {
+    const id = crypto.randomUUID();
+    expect(uploadStatus({ ...state, receipts: [[id, "live"]] }, 1, id)).toBe(
+      "found",
+    );
+    expect(uploadStatus({ ...state, receipts: [[id, "missing"]] }, 6, id)).toBe(
+      "removed",
+    );
+    expect(uploadStatus({ ...state, receipts: [] }, 6, id)).toBe("retry");
+    expect(uploadStatus({ ...state, receipts: [] }, 5, id)).toBe("unknown");
+    expect(uploadStatus({ ...state, receipts: [] }, 206, id)).toBe("unknown");
+    expect(uploadStatus(state, 205, id)).toBe("unknown");
+  }
   expect(
     restoreStatus({ ...state, receipts: [["old", "live"]] }, 1, "old"),
   ).toBe("Present");
@@ -676,4 +701,25 @@ it("recovery resolves old and new gallery receipts and treats revision gaps cons
   expect(restoreStatus({ ...state, receipts: [] }, 6, "old")).toBe(
     "Ready to restore",
   );
+});
+
+it("keeps at most 500 recent markers, without inferring an older deletion", () => {
+  const rows = Array.from({ length: 501 }, () => ({
+    kind: "note" as const,
+    id: crypto.randomUUID(),
+  }));
+  for (const count of [499, 500, 501]) {
+    const raw = appendHistory("[]", rows.slice(0, count), 5);
+    expect(history(raw, 5).map((r) => r.id)).toEqual(
+      rows
+        .slice(0, count)
+        .slice(-500)
+        .map((r) => r.id),
+    );
+    expect(history(raw, 5 + 90 * 86400000 - 1)).toHaveLength(
+      Math.min(500, count),
+    );
+    expect(history(raw, 5 + 90 * 86400000)).toHaveLength(0);
+    expect(history(raw, 5 + 90 * 86400000 + 1)).toHaveLength(0);
+  }
 });

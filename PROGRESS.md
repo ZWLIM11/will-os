@@ -1,5 +1,9 @@
 # WILL OS · V3 continuity (legacy checklist 33/39)
 
+## V3.4 C · Transfers and uncertain outcomes
+
+After B (604001a), switched file-only merges to explicit inclusion. Verified that switching modes retains exclusions, field choices and linked-record safeguards. Rechecked deletion evidence inside the write transaction. Added catalogue and companion guidance after reload, individual private previews after a dropped upload and manual restaging with fresh IDs. Passed lint, types, security and checkpoint scans, 47 unit tests, builds, both dry runs, 24 focused Chrome tests and an overlapping 18-test rerun expanded to ten synthetic dropped-response/reload trials per service. No automatic repeat writes or starts. Local workerd emitted CertificateUnknown warnings. No real gallery, companion, prompts or account used. Durable receipt retention is deferred. Next run the isolated D experiment and record the recovery decision.
+
 ## V3.4 B · Repeat capture and deliberate reports
 
 After A (153c011), fixed lost focus after a save and the converted task/note draft returning on reload. Preserved unsuccessful edits and report selections. Passed lint, types, 46 unit tests, security scan, legacy checkpoint, builds, both dry runs, 35 focused Chrome tests and 14 Edge checks including ten forced report closures per browser. Standalone Chrome timing repeated 40 synthetic entries with no duplicates and all under 30 s. Median ms before → after for 1440 Task 71 → 100, Expense 92.5 → 139 and 390 Task 96.5 → 118.5, Expense 129.5 → 160. Actions stayed 2 and 3 respectively. This reopen-each-time run was slower. It does not isolate machine load, measure repeated typing or establish the human target. Human worksheet, physical keyboard and screen reader pending. Next implement C transfer decisions and unknown outcomes with mock services.

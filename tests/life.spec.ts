@@ -47,6 +47,8 @@ test("tasks survive encrypted transfer to a fresh profile", async ({
   await other.getByLabel("Transfer passphrase").fill(pass);
   await other.getByLabel("Open transfer").setInputFiles(path);
   await expect(other.getByText("All categories included")).toBeVisible();
+  await other.getByText(/deletion history uncertain/).click();
+  await other.getByText(/Include all reviewed items/).click();
   await other.getByText("Confirm merge").click();
   await expect(other.getByText("Merged successfully")).toBeVisible();
   await other.goto("/app/life/calendar");

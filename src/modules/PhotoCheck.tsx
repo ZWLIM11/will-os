@@ -13,9 +13,11 @@ export function Thumb({ image }: { image: Blob }) {
 }
 export function CatalogueCheck({
   library,
+  lost,
   check,
 }: {
   library: Library;
+  lost?: boolean;
   check: () => void;
 }) {
   const [index, set] = useState(0);
@@ -24,13 +26,13 @@ export function CatalogueCheck({
   return (
     <div className="queue-review">
       <button type="button" onClick={check}>
-        Check current catalogue
+        {lost ? "Refresh hosted photos" : "Check current catalogue"}
       </button>
       <p>
         Compare the private preview with the hosted photos. If you cannot
         confirm a match, pause here.
       </p>
-      <details>
+      <details key={library.revision}>
         <summary>Compare thumbnails · {library.photos.length} hosted</summary>
         {p ? (
           <>

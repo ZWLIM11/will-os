@@ -71,6 +71,8 @@ test("selective encrypted merge and private search", async ({
   await other.getByLabel("Transfer passphrase").fill(pass);
   await other.getByLabel("Open transfer").setInputFiles(path);
   await other.getByLabel("Merge note").check();
+  await other.getByText(/deletion history uncertain/).click();
+  await other.getByText(/Include all reviewed items/).click();
   await other.getByText("Confirm merge").click();
   await expect(other.getByText("Merged successfully")).toBeVisible();
   await other.getByLabel(/Include local notes/).check();

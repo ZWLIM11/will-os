@@ -58,6 +58,10 @@ async function open(
     buffer: Buffer.from(await f.arrayBuffer()),
   });
 }
+async function includeReviewed(p: Page) {
+  await p.getByText(/deletion history uncertain/).click();
+  await p.getByText(/Include all reviewed items/).click();
+}
 test.beforeEach(async ({ page }) => {
   await page.goto("/app/settings");
   await page.getByText("Merge from another device").click();
@@ -75,6 +79,7 @@ test("partial recovery preserves unrelated categories, rejects stale previews an
   expect(await records(page)).toEqual(before);
   await open(page, [finance]);
   await expect(page.getByLabel("Replace the entire")).toHaveCount(0);
+  await includeReviewed(page);
   await page.getByText("Confirm merge").click();
   await expect(page.getByText("Merged successfully")).toBeVisible();
   expect(await records(page)).toEqual(
@@ -105,6 +110,7 @@ test("legacy recovery and checkpoint-gated replacement, cancellation and transac
   page,
 }) => {
   await open(page, keep, false, true);
+  await includeReviewed(page);
   await expect(page.getByText(/Legacy file/)).toBeVisible();
   page.once("dialog", (d) => d.accept());
   await page.getByText("Confirm merge").click();
@@ -145,6 +151,7 @@ test("quota failure leaves an existing note intact", async ({ page }) => {
   await page.getByText("Merge from another device").click();
   await expect(page.getByText("note (1)", { exact: true })).toBeVisible();
   await open(page, [finance]);
+  await includeReviewed(page);
   await expect(page.getByText("Confirm merge")).toBeEnabled();
   await page.evaluate(() => {
     IDBObjectStore.prototype.put = () => {
@@ -179,6 +186,7 @@ test("complete recovery replaces only after matching checkpoint and explicit con
   expect(await records(page)).toEqual([finance]);
   await page.getByLabel("Transfer passphrase").fill(phrase);
   await page.getByLabel("Open transfer").setInputFiles(path);
+  await includeReviewed(page);
   page.once("dialog", (d) => d.accept());
   await page.getByText("Confirm merge").click();
   await expect(page.getByText("Merged successfully")).toBeVisible();
@@ -290,6 +298,7 @@ test("note fields combine explicitly and uncertain incoming rows can be left out
   await expect(result).toContainText("Phone heading");
   await page.getByLabel("Use backup title").uncheck();
   await page.getByText(/deletion history uncertain/).click();
+  await page.getByLabel(/Include note/).check();
   await page.getByLabel(/Include note/).uncheck();
   await page.setViewportSize({ width: 320, height: 650 });
   expect(
@@ -325,6 +334,8 @@ test("expired and disabled deletion history trigger a review before inclusion", 
     await page.goto("/app/settings#transfer");
     await open(page, [note], true);
     await expect(page.getByText(/deletion history uncertain/)).toBeVisible();
+    await expect(page.getByText("Confirm merge")).toBeDisabled();
+    await includeReviewed(page);
     const warning = page.waitForEvent("dialog").then(async (d) => {
       const message = d.message();
       await d.dismiss();
@@ -335,4 +346,76 @@ test("expired and disabled deletion history trigger a review before inclusion", 
     expect(await records(page)).toHaveLength(0);
     await page.getByText("Discard transfer").click();
   }
+});
+
+test("merge decisions survive a mode switch, never pre-approve a replacement or another file", async ({
+  page,
+}) => {
+  const other = make("note", { title: "Hidden", body: "file body" });
+  const incoming = {
+    ...note,
+    v: { ...note.v, title: "Backup title", body: "Other" },
+  };
+  await records(page, [note]);
+  await open(page, [incoming, other, finance], true);
+  const mode = page.getByLabel("Replace the entire");
+  await page.getByText(/deletion history uncertain/).click();
+  const include = page.getByLabel(/Include note/);
+  await expect(include).not.toBeChecked();
+  await expect(page.getByText("Confirm merge")).toBeDisabled();
+  await include.check();
+  await include.uncheck();
+  await page.getByLabel(/Include finance/).check();
+  await page.getByText("Reveal changed values").click();
+  await page.getByLabel("Use backup body").check();
+  await page.getByText("Review result", { exact: true }).click();
+  await expect(
+    page.getByRole("heading", { name: "Resulting note" }),
+  ).toBeFocused();
+  await mode.check();
+  await expect(include).toBeChecked();
+  await expect(page.getByText("Confirm full replacement")).toBeDisabled();
+  await mode.uncheck();
+  await expect(include).not.toBeChecked();
+  await expect(page.getByLabel(/Include finance/)).toBeChecked();
+  await expect(page.getByText(/Combining note/)).toBeVisible();
+  await expect(
+    page.getByText(/Planned changes · 1 additions · 1 updates/),
+  ).toBeVisible();
+  await page.getByText("Discard transfer").click();
+  await open(page, [incoming, other, finance], true);
+  await expect(page.getByText("Confirm merge")).toBeDisabled();
+  expect(await records(page)).toEqual([note]);
+});
+test("a missing note blocks revision import and expiring evidence stops the reviewed transaction", async ({
+  page,
+}) => {
+  const now = Date.now();
+  await page.clock.setFixedTime(new Date(now));
+  await page.evaluate(
+    ({ id, now }) =>
+      localStorage.setItem(
+        "will.deletionHistory",
+        JSON.stringify([{ id, kind: "note", at: now - 90 * 86400000 + 1000 }]),
+      ),
+    { id: note.id, now },
+  );
+  await page.goto("/app/settings#transfer");
+  await open(page, [note, revision], true);
+  await page.getByText(/deletion history uncertain/).click();
+  await page.getByLabel(/Include revision/).check();
+  await expect(page.getByText(/A linked note is missing/)).toBeVisible();
+  await expect(page.getByText("Confirm merge")).toBeDisabled();
+  const restore = page.getByLabel("Restore previously deleted note");
+  await restore.check();
+  const mode = page.getByLabel("Replace the entire");
+  await mode.check();
+  await expect(restore).not.toBeChecked();
+  await mode.uncheck();
+  await expect(restore).toBeChecked();
+  await page.clock.setFixedTime(new Date(now + 1001));
+  page.once("dialog", (d) => d.accept());
+  await page.getByText("Confirm merge").click();
+  await expect(page.getByText(/Records changed/)).toBeVisible();
+  expect(await records(page)).toHaveLength(0);
 });

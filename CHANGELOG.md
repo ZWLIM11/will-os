@@ -1,5 +1,10 @@
 # WILL OS releases
 
+## V3.4 C · Transfers and uncertain outcomes · unreleased
+
+- File-only items start unchecked. Keep reviewed choices while switching modes and stop if deletion evidence expires. Review note combinations and linked-record warnings before merging.
+- Check an interrupted upload or turn without resending it. After a reload the gallery and Command Center explain what can still be verified.
+
 ## V3.4 B · Repeat capture and deliberate reports · unreleased
 
 - Keep the quick capture sheet ready for another entry. Retry failed writes and keep an unrelated tab draft when saving another capture type.

@@ -1,4 +1,5 @@
 import { CatalogueCheck, Thumb } from "./PhotoCheck";
+import { uploadStatus } from "./restoreStatus";
 import PhotoRecovery from "./PhotoRecovery";
 import { useState, useEffect, useRef } from "react";
 import { preparePhoto } from "./galleryImages";
@@ -20,6 +21,7 @@ type Item = {
   error?: string;
   selected: boolean;
   unknown?: number;
+  removed?: boolean;
   recovered?: string;
   restoreSource?: string;
 };
@@ -86,6 +88,8 @@ export default function PhotoBatch({
     },
     [],
   );
+  const [shown, reveal] = useState("");
+  const unresolved = items.some((i) => i.unknown !== undefined);
   const pending = items.filter((i) => i.selected);
   const remaining = library ? library.limit - library.photos.length : 0;
   const drafts = library?.photos.filter((p) => !p.published) || [];
@@ -161,44 +165,50 @@ export default function PhotoBatch({
       update(state);
       pick([]);
       preview(undefined);
-      set((list) =>
-        list
-          .filter(
-            (i) =>
-              !state.receipts?.some(
-                ([key, target]) =>
-                  key === i.key && state.photos.some((p) => p.id === target),
-              ),
-          )
-          .map((i) =>
-            state.receipts?.some(([op]) => op === i.key)
-              ? {
-                  ...i,
-                  unknown: state.revision,
-                  selected: false,
-                  error:
-                    "Saved draft was removed. Remove this item and review a new private copy.",
-                }
-              : i.unknown !== undefined &&
-                  state.receipts &&
-                  state.revision >= i.unknown &&
-                  state.revision - i.unknown < 200
-                ? {
-                    ...i,
-                    unknown: undefined,
-                    error: "Not saved. Review before retrying.",
-                  }
-                : i.unknown !== undefined
-                  ? {
-                      ...i,
-                      error:
-                        "Receipt history unavailable. Compare the hosted list before preparing a new copy.",
-                    }
-                  : i,
-          ),
-      );
+      reveal("");
+      let found = 0;
+      const next: Item[] = [];
+      for (const i of items) {
+        if (i.unknown === undefined) {
+          next.push(i);
+          continue;
+        }
+        const outcome = uploadStatus(state, i.unknown, i.key);
+        if (outcome === "found") {
+          found++;
+          continue;
+        }
+        if (outcome === "removed" || i.removed) {
+          next.push({
+            ...i,
+            removed: true,
+            selected: false,
+            error:
+              "This draft was removed. Stage a new private copy only if you want it back.",
+          });
+        } else if (outcome === "retry") {
+          next.push({
+            ...i,
+            unknown: undefined,
+            error:
+              "Not saved. Review before retrying. Retry uses the same upload ID.",
+          });
+        } else
+          next.push({
+            ...i,
+            error:
+              "Receipt history unavailable. Compare the catalogue before uploading again.",
+          });
+      }
+      set(next);
       say(
-        "Catalogue checked. Confirmed uploads have left the local queue. Review the hosted list before continuing.",
+        "Catalogue checked. " +
+          (found
+            ? "Found in catalogue · " +
+              found +
+              ". Confirmed uploads left the queue. "
+            : "") +
+          "Review the hosted list before continuing.",
       );
     } catch {
       say("Could not check the gallery. Check sign-in and connection.");
@@ -241,13 +251,14 @@ export default function PhotoBatch({
         say("Uploading draft " + (count + 1) + " of " + pending.length);
         try {
           const next = await send(body);
-          if (!next.receipts?.some(([key]) => key === item.key))
+          if (uploadStatus(next, state.revision, item.key) !== "found")
             throw Error("unknown");
           state = next;
           update(state);
           count++;
           set((list) => list.filter((i) => i.key !== item.key));
         } catch (e) {
+          reveal("");
           const error = reason(e);
           patch(item.key, {
             error,
@@ -410,71 +421,113 @@ export default function PhotoBatch({
                 <h3>Photo {index + 1}</h3>
                 {item.recovered && <p>{item.recovered}</p>}
                 {item.error && <p role="alert">{item.error}</p>}
-                {item.prepared ? (
-                  <div className="photo-editor">
-                    <div>
-                      <Thumb image={item.prepared.thumb} />
-                      {item.unknown !== undefined && library && (
-                        <CatalogueCheck library={library} check={reload} />
-                      )}
-                      <small>
-                        JPEG ·{" "}
-                        {Math.ceil(
-                          (item.prepared.image.size +
-                            item.prepared.thumb.size) /
-                            1000,
-                        )}{" "}
-                        KB including thumbnail
-                      </small>
-                      <label className="row">
-                        <input
-                          type="checkbox"
-                          checked={item.selected}
-                          onChange={(e) =>
-                            patch(item.key, { selected: e.target.checked })
-                          }
-                        />
-                        Include draft {index + 1}
-                      </label>
-                    </div>
-                    <div>
-                      {(["title", "alt", "caption"] as const).map((f) => (
-                        <label key={f}>
-                          Photo {index + 1}{" "}
-                          {f === "alt"
-                            ? "alt text"
-                            : f === "caption"
-                              ? "caption (optional)"
-                              : f}
-                          <input
-                            maxLength={labels[f]}
-                            value={item[f]}
-                            onChange={(e) =>
-                              patch(item.key, { [f]: e.target.value })
-                            }
-                          />
-                        </label>
-                      ))}
-                      <label>
-                        Photo {index + 1} category
-                        <select
-                          value={item.category}
-                          onChange={(e) =>
-                            patch(item.key, { category: e.target.value })
-                          }
-                        >
-                          {categories.map((c) => (
-                            <option key={c}>{c}</option>
-                          ))}
-                        </select>
-                      </label>
-                    </div>
-                  </div>
-                ) : (
-                  <button onClick={() => prepare([item])}>
-                    Retry preparation
+                {item.unknown !== undefined && library && (
+                  <>
+                    <strong>Upload outcome unknown</strong>
+                    <CatalogueCheck library={library} check={reload} />
+                    {item.removed && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (
+                            !confirm(
+                              "Stage another private copy for review? Nothing will be uploaded.",
+                            )
+                          )
+                            return;
+                          patch(item.key, {
+                            key: crypto.randomUUID().replaceAll("-", ""),
+                            unknown: undefined,
+                            removed: false,
+                            error: undefined,
+                            selected: false,
+                          });
+                          say(
+                            "Staged locally. Select and review before uploading.",
+                          );
+                        }}
+                      >
+                        Stage new private copy
+                      </button>
+                    )}
+                  </>
+                )}
+                {unresolved && (
+                  <button
+                    type="button"
+                    aria-expanded={shown === item.key}
+                    onClick={() => reveal(shown === item.key ? "" : item.key)}
+                  >
+                    {shown === item.key
+                      ? "Hide private preview"
+                      : "Reveal private preview"}{" "}
+                    · {index + 1}
                   </button>
                 )}
+                {(!unresolved || shown === item.key) &&
+                  (item.prepared ? (
+                    <div className="photo-editor">
+                      <div>
+                        <Thumb image={item.prepared.thumb} />
+
+                        <small>
+                          JPEG ·{" "}
+                          {Math.ceil(
+                            (item.prepared.image.size +
+                              item.prepared.thumb.size) /
+                              1000,
+                          )}{" "}
+                          KB including thumbnail
+                        </small>
+                        <label className="row">
+                          <input
+                            type="checkbox"
+                            checked={item.selected}
+                            onChange={(e) =>
+                              patch(item.key, { selected: e.target.checked })
+                            }
+                          />
+                          Include draft {index + 1}
+                        </label>
+                      </div>
+                      <div>
+                        {(["title", "alt", "caption"] as const).map((f) => (
+                          <label key={f}>
+                            Photo {index + 1}{" "}
+                            {f === "alt"
+                              ? "alt text"
+                              : f === "caption"
+                                ? "caption (optional)"
+                                : f}
+                            <input
+                              maxLength={labels[f]}
+                              value={item[f]}
+                              onChange={(e) =>
+                                patch(item.key, { [f]: e.target.value })
+                              }
+                            />
+                          </label>
+                        ))}
+                        <label>
+                          Photo {index + 1} category
+                          <select
+                            value={item.category}
+                            onChange={(e) =>
+                              patch(item.key, { category: e.target.value })
+                            }
+                          >
+                            {categories.map((c) => (
+                              <option key={c}>{c}</option>
+                            ))}
+                          </select>
+                        </label>
+                      </div>
+                    </div>
+                  ) : (
+                    <button onClick={() => prepare([item])}>
+                      Retry preparation
+                    </button>
+                  ))}
                 <div className="row">
                   <button disabled={!index} onClick={() => move(index, -1)}>
                     Up
@@ -530,6 +583,15 @@ export default function PhotoBatch({
       {library && (
         <fieldset disabled={locked}>
           <legend>Cloudflare drafts</legend>
+          <details>
+            <summary>Lost an upload after closing this tab?</summary>
+            <p>
+              Closing or locking clears the local queue. Without the upload ID
+              we can’t confirm the outcome. Compare the catalogue before
+              uploading again. Checking only reads the hosted list.
+            </p>
+            <CatalogueCheck library={library} check={reload} lost />
+          </details>
           <button onClick={reload}>Check catalogue</button>
           <p>
             Choose up to ten hosted drafts. Publication follows gallery order.

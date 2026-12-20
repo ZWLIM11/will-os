@@ -1,4 +1,4 @@
-import { remember, key } from "./deletion";
+import { remember, key, history } from "./deletion";
 import { pref } from "../app/prefs";
 import Dexie, { type Table } from "dexie";
 import { useLiveQuery } from "dexie-react-hooks";
@@ -276,18 +276,25 @@ export function sameRows(a: Row[], b: Row[]) {
   );
 }
 
+export class OutdatedReview extends Error {}
 export async function applyRecovery(
   expected: Row[],
   result: Row[],
   writes: Row[],
   replaceAll: boolean,
   historySnapshot?: string,
+  reviewedAt = Date.now(),
 ) {
   await db.transaction("rw", db.rows, async () => {
     if (!sameRows(expected, await db.rows.toArray()))
-      throw Error("Concurrent change");
-    if (historySnapshot !== undefined && pref(key) !== historySnapshot)
-      throw Error("History changed");
+      throw new OutdatedReview();
+    if (
+      historySnapshot !== undefined &&
+      (pref(key) !== historySnapshot ||
+        history(historySnapshot, reviewedAt).length !==
+          history(historySnapshot).length)
+    )
+      throw new OutdatedReview();
     if (replaceAll) await db.rows.clear();
     await db.rows.bulkPut(writes);
     if (!sameRows(result, await db.rows.toArray()))

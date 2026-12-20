@@ -274,8 +274,15 @@ export async function checkGallery(
   await expect(
     page.getByText("Upload private drafts", { exact: true }),
   ).toBeDisabled();
+  await expect(page.getByLabel("Photo 1 title")).toHaveCount(0);
+  await page.getByText("Reveal private preview · 1").click();
+  await expect(page.getByLabel("Photo 1 title")).toBeVisible();
+  await expect(page.getByLabel("Photo 2 title")).toHaveCount(0);
+  await page.getByText("Hide private preview · 1").click();
   await click("Check catalogue");
-  await expect(page.getByText(/Catalogue checked/)).toBeVisible();
+  await expect(page.getByText(/Catalogue checked/)).toContainText(
+    "Found in catalogue · 1",
+  );
   await expect(page.getByLabel("Photo 1 title")).toHaveValue("Batch 1");
   await page.evaluate(() => {
     const original = window.fetch.bind(window);
@@ -397,4 +404,87 @@ export async function checkGallery(
   await open(backup);
   await expect(page.getByText(/1 already present/)).toBeVisible();
   expect(await publicPhotos()).toEqual(published.slice(0, 1));
+
+  // Exercise the actual signed-in UI against an isolated catalogue.
+  // Drop every write at the test boundary and count all attempts, including publication.
+  const isolated = await page.context().newPage();
+  let writes = 0;
+  let operation = "";
+  let removed = false;
+  try {
+    await isolated.route(api, async (route) => {
+      const request = route.request();
+      if (request.method() === "GET") {
+        await route.fulfill({
+          json: {
+            photos: [],
+            limit: 100,
+            revision: removed ? 2 : 1,
+            receipts: removed ? [[operation, "f".repeat(32)]] : [],
+          },
+        });
+        return;
+      }
+      writes++;
+      const multipart = request.postDataBuffer()?.toString("latin1") ?? "";
+      const op = multipart.match(
+        /name="operation"\r\n\r\n([a-f0-9]{32})\r\n/,
+      )?.[1];
+      if (!op || op === operation)
+        throw Error("Expected a fresh draft operation");
+      operation = op;
+      await route.abort();
+    });
+    await isolated.goto(origin + "/app/archive/gallery");
+    const batch = isolated.getByText("Prepare a batch or publish drafts");
+    await batch.click();
+    for (let i = 1; i <= 10; i++) {
+      removed = false;
+      await isolated.getByLabel("Add files to batch").setInputFiles(file);
+      await isolated.getByLabel("Photo 1 title").fill("Synthetic");
+      await isolated.getByLabel("Photo 1 alt text").fill("Green rectangle");
+      isolated.once("dialog", (d) => d.accept());
+      await isolated
+        .getByRole("button", { name: "Upload private drafts" })
+        .click();
+      await expect(
+        isolated.getByText("Upload outcome unknown", { exact: true }),
+      ).toBeVisible();
+      removed = i === 10;
+      await isolated
+        .getByText("Check current catalogue", { exact: true })
+        .click();
+      await expect(isolated.getByText(/Catalogue checked/)).toBeVisible();
+      if (removed) {
+        isolated.once("dialog", (d) => d.accept());
+        await isolated
+          .getByRole("button", { name: "Stage new private copy", exact: true })
+          .click();
+        await expect(isolated.getByLabel("Include draft 1")).not.toBeChecked();
+        expect(writes).toBe(i);
+        await isolated.getByLabel("Include draft 1").check();
+        isolated.once("dialog", (d) => d.accept());
+        await isolated
+          .getByRole("button", { name: "Upload private drafts" })
+          .click();
+        await expect(
+          isolated.getByText("Upload outcome unknown", { exact: true }),
+        ).toBeVisible();
+      }
+      await isolated.reload();
+      await batch.click();
+      await isolated
+        .getByText("Lost an upload after closing this tab?")
+        .click();
+      await isolated
+        .getByText("Refresh hosted photos", { exact: true })
+        .click();
+      await expect(isolated.getByText(/Catalogue checked/)).toBeVisible();
+      await expect(isolated.getByLabel("Include draft 1")).toHaveCount(0);
+      expect(writes).toBe(i + Number(removed));
+    }
+  } finally {
+    await isolated.close();
+  }
+  expect(await (await owner.get(api)).json()).toEqual(after);
 }

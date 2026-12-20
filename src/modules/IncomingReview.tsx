@@ -2,18 +2,19 @@ import { useState } from "react";
 import type { Row } from "../database/store";
 export function IncomingReview({
   rows,
-  skipped,
-  skip,
+  included,
+  include,
   full,
   masked,
 }: {
   rows: Row[];
-  skipped: Set<string>;
-  skip: (v: Set<string>) => void;
+  included: Set<string>;
+  include: (v: Set<string>) => void;
   full: boolean;
   masked: boolean;
 }) {
   const [index, page] = useState(0);
+  const [reveal, show] = useState(false);
   const start = Math.min(index, Math.floor((rows.length - 1) / 20) * 20);
   return (
     <details className="queue-review">
@@ -21,27 +22,55 @@ export function IncomingReview({
         Review {rows.length} file-only records · deletion history uncertain
       </summary>
       <p>
-        These items may be new or previously deleted. This browser has limited
-        history.{" "}
+        Only in backup. Earlier deletion unknown.{" "}
         {full
           ? "Replacement includes them all. Switch to merge to skip individual items."
-          : "Uncheck any you want to leave out. Items missing from the backup stay in this browser."}
+          : "Skip by default. Include after review. Items absent from the backup stay in this browser."}
       </p>
+      <div className="row">
+        {masked && (
+          <button aria-pressed={reveal} onClick={() => show(!reveal)}>
+            {reveal ? "Hide titles" : "Reveal titles"}
+          </button>
+        )}
+        {!full && (
+          <>
+            <button
+              onClick={() =>
+                include(new Set([...included, ...rows.map((r) => r.id)]))
+              }
+            >
+              Include all reviewed items ({rows.length})
+            </button>
+            <button
+              onClick={() => {
+                const next = new Set(included);
+                for (const row of rows) next.delete(row.id);
+                include(next);
+              }}
+            >
+              Skip all file-only items
+            </button>
+          </>
+        )}
+      </div>
       {rows.slice(start, start + 20).map((r) => (
         <label className="row" key={r.id}>
           <input
             type="checkbox"
-            checked={full || !skipped.has(r.id)}
+            checked={full || included.has(r.id)}
             disabled={full}
             onChange={(e) => {
-              const next = new Set(skipped);
-              if (e.target.checked) next.delete(r.id);
-              else next.add(r.id);
-              skip(next);
+              const next = new Set(included);
+              if (e.target.checked) next.add(r.id);
+              else next.delete(r.id);
+              include(next);
             }}
           />
           Include {r.kind} ·{" "}
-          {masked ? "Private item " + r.id.slice(0, 8) : r.v.title} · {r.v.date}
+          {masked && !reveal
+            ? "Private item " + r.id.slice(0, 8)
+            : r.v.title + " · " + r.v.date}
         </label>
       ))}
       {rows.length > 20 && (

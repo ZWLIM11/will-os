@@ -30,6 +30,8 @@ test("attachment comparison hides raw files and a suppressed download stays unve
   };
   await inspect(documentRow);
   page.once("dialog", (d) => d.accept());
+  await page.getByText(/deletion history uncertain/).click();
+  await page.getByText(/Include all reviewed items/).click();
   await page.getByText("Confirm merge").click();
   await page.getByText("Merged successfully").waitFor();
   await page.getByText("document (1)", { exact: true }).waitFor();

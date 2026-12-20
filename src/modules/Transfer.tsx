@@ -16,6 +16,7 @@ import {
   readWorkspace,
   workspaceRevision,
   applyRecovery,
+  OutdatedReview,
   sameRows,
   kinds,
   download,
@@ -23,7 +24,12 @@ import {
   type Row,
 } from "../database/store";
 
-type Review = { image: BackupImage; local: Row[]; log: string };
+type Review = {
+  image: BackupImage;
+  local: Row[];
+  log: string;
+  reviewedAt: number;
+};
 export function Transfer() {
   const status = useBackupStatus();
   const verify = useFresh();
@@ -38,16 +44,20 @@ export function Transfer() {
     [msg, report] = useState(""),
     [busy, lock] = useState(false);
   const [choices, compose] = useState(new Map<string, NoteChoice>()),
-    [skipped, skip] = useState(new Set<string>());
+    [includedIds, include] = useState(new Set<string>());
   const [selected, select] = useState<Kind[]>([]),
-    [take, allow] = useState<string[]>([]),
+    [merged, allowMerge] = useState<string[]>([]),
+    [replaced, allowReplacement] = useState<string[]>([]),
     [full, replace] = useState(false);
+  const [take, allow] = full
+    ? ([replaced, allowReplacement] as const)
+    : ([merged, allowMerge] as const);
   const [checkpoint, stage] = useState<"start" | "saved" | "verified">("start"),
     [confirmText, type] = useState("");
   const past = useMemo(
     () =>
       new Map(
-        history(review?.log || "").map((r) => [
+        history(review?.log || "", review?.reviewedAt).map((r) => [
           r.id,
           new Date(r.at).toISOString(),
         ]),
@@ -69,18 +79,19 @@ export function Transfer() {
             full,
             [...past.keys()],
             choices,
-            skipped,
+            includedIds,
           )
         : null,
-    [review, selected, take, full, past, choices, skipped],
+    [review, selected, take, full, past, choices, includedIds],
   );
   function reset() {
     compose(new Map());
-    skip(new Set());
+    include(new Set());
     open(undefined);
     edit("");
     select([]);
-    allow([]);
+    allowMerge([]);
+    allowReplacement([]);
     replace(false);
     stage("start");
     type("");
@@ -108,12 +119,13 @@ export function Transfer() {
         const included = kinds.filter((k) =>
           image.rows.some((r) => r.kind === k),
         );
-        history(log);
+        const reviewedAt = Date.now();
+        history(log, reviewedAt);
         const snapshot = workspaceRevision();
         const rows = await readWorkspace();
         planRecovery(rows, image, included, []);
         reset();
-        open({ image, local: rows, log });
+        open({ image, local: rows, log, reviewedAt });
         select(included);
         try {
           const detail = await status.inspect(file, image, rows, snapshot);
@@ -156,7 +168,7 @@ export function Transfer() {
   async function commit() {
     if (!review || !plan || !ready || plan.errors.length || busy) return;
     const untracked = plan.uncertain.filter(
-      (r) => full || !skipped.has(r.id),
+      (r) => full || includedIds.has(r.id),
     ).length;
     const notice = untracked
       ? untracked +
@@ -187,6 +199,7 @@ export function Transfer() {
         plan.writes,
         full,
         review.log,
+        review.reviewedAt,
       );
       reset();
       report(
@@ -199,13 +212,18 @@ export function Transfer() {
           plan.removed.length +
           " removed. Verified " +
           plan.result.length +
-          " records.",
+          " records." +
+          (plan.warnings.length
+            ? " Review links. " + plan.warnings.join(" ")
+            : ""),
       );
       stamp("recovered");
-    } catch {
+    } catch (error) {
       reset();
       report(
-        "No changes committed. Check storage space and reopen the file for a fresh preview.",
+        error instanceof OutdatedReview
+          ? "Records changed. Reopen the comparison. No changes committed."
+          : "No changes committed. Check storage space and reopen the file for a fresh preview.",
       );
     } finally {
       lock(false);
@@ -354,13 +372,12 @@ export function Transfer() {
                   type="checkbox"
                   checked={full}
                   onChange={(e) => {
-                    compose(new Map());
-                    skip(new Set());
+                    // Preserve merge choices for this preview only.
                     replace(e.target.checked);
                     stage("start");
                     type("");
                     edit("");
-                    allow([]);
+                    allowReplacement([]);
                     report("");
                   }}
                 />
@@ -392,15 +409,6 @@ export function Transfer() {
                               ? [...selected, c.kind]
                               : selected.filter((k) => k !== c.kind),
                           );
-                          if (!e.target.checked) {
-                            const ids = new Set(
-                              review.image.rows
-                                .filter((r) => r.kind === c.kind)
-                                .map((r) => r.id),
-                            );
-                            allow(take.filter((id) => !ids.has(id)));
-                            if (c.kind === "note") compose(new Map());
-                          }
                         }}
                       />
                       Merge {c.kind}
@@ -424,21 +432,24 @@ export function Transfer() {
             </div>
             <p role="status">
               Planned changes · {plan.additions.length} additions ·{" "}
-              {plan.updates.length} updates · {plan.removed.length} removals
+              {plan.updates.length} updates · {plan.removed.length} removals ·{" "}
+              {review.image.rows.length - plan.writes.length} file records
+              skipped
             </p>
             {plan.uncertain.length > 0 && (
               <IncomingReview
+                key={String(masked)}
                 rows={plan.uncertain}
-                skipped={skipped}
-                skip={skip}
+                included={includedIds}
+                include={include}
                 full={full}
                 masked={masked}
               />
             )}
             {plan.revivals.length > 0 && (
               <p>
-                Keep deleted by default. Restore from file only if you want
-                these items back.
+                Previously deleted here. Keep deleted by default. Restore from
+                file only if you want these items back.
               </p>
             )}
             {plan.revivals.map((r) => (
@@ -488,7 +499,7 @@ export function Transfer() {
                   local={originals.get(r.id)!}
                   incoming={r}
                   whole={full || take.includes(r.id)}
-                  choice={choices.get(r.id)}
+                  choice={full ? undefined : choices.get(r.id)}
                   choose={
                     full || take.includes(r.id)
                       ? undefined

@@ -56,7 +56,10 @@ function references(rows: Row[], warnings = new Set<string>()) {
       continue;
     }
     if (kind === "revision" && ids.get(v.source)?.kind !== "note")
-      errors.set(id, "Include the note for each revision");
+      errors.set(
+        id,
+        "A linked note is missing. Review links. Include the note for each revision",
+      );
     if (kind.startsWith("codex") && v.project && !projects.has(v.project))
       errors.set(id, "Include the linked Codex project");
     if (
@@ -106,7 +109,7 @@ export function planRecovery(
   replaceAll = false,
   deleted: readonly string[] = [],
   choices: ReadonlyMap<string, NoteChoice> = new Map(),
-  skipped: ReadonlySet<string> = new Set(),
+  included: ReadonlySet<string> = new Set(),
 ) {
   const incoming = replaceAll
     ? image.rows
@@ -118,7 +121,7 @@ export function planRecovery(
   const revivals = missing.filter((r) => flagged.has(r.id));
   const uncertain = missing.filter((r) => !flagged.has(r.id));
   const additions = missing.filter((r) =>
-    flagged.has(r.id) ? approved.has(r.id) : replaceAll || !skipped.has(r.id),
+    flagged.has(r.id) ? approved.has(r.id) : replaceAll || included.has(r.id),
   );
   const originals = new Map(local.map((r) => [r.id, r]));
   const updates = conflicts.flatMap((r) => {

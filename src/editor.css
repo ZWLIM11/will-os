@@ -182,3 +182,12 @@
     position: static;
   }
 }
+
+@media (max-width: 660px) {
+  .review-result {
+    position: sticky;
+    top: 4.5rem;
+    z-index: 2;
+    background: var(--panel);
+  }
+}

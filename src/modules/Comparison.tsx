@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { combineNote, type NoteChoice } from "../database/recovery";
 import type { Row } from "../database/store";
 function display(value?: string) {
@@ -40,6 +40,7 @@ export function Comparison({
     : choice
       ? combineNote(local, incoming, choice)
       : local;
+  const resultTitle = useRef<HTMLHeadingElement>(null);
   const note = local.kind === "note";
   const [shown, reveal] = useState(false);
   const fields = Array.from(
@@ -63,6 +64,17 @@ export function Comparison({
       )}
       {selected.length > 0 && !whole && (
         <strong>Combining note · {selected.join(", ")} from backup</strong>
+      )}
+      {shown && note && choose && (
+        <button
+          className="review-result"
+          onClick={() => {
+            resultTitle.current?.focus();
+            resultTitle.current?.scrollIntoView({ block: "center" });
+          }}
+        >
+          Review result
+        </button>
       )}
       {shown &&
         fields.map((field) => (
@@ -103,7 +115,9 @@ export function Comparison({
         ))}
       {shown && note && (
         <section>
-          <h4>Resulting note</h4>
+          <h4 tabIndex={-1} ref={resultTitle}>
+            Resulting note
+          </h4>
           <strong>{display(result.v.title)}</strong>
           <p style={{ whiteSpace: "pre-wrap" }}>{display(result.v.body)}</p>
         </section>

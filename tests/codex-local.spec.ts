@@ -210,6 +210,22 @@ test("paired local execution with an offline adapter, review, follow-up, interru
     await expect(page.getByText(/Turn found/)).toBeVisible();
     await expect(page.getByText("Stop turn")).toBeVisible();
     expect(starts).toBe(3);
+    await page.reload();
+    await page.getByText("Missing a turn after reload?").click();
+    await expect(
+      page.getByText(/A new turn could use allowance again/),
+    ).toBeVisible();
+    for (let i = 0; i < 10; i++) {
+      const read = page.waitForRequest(
+        (r) => r.url() === origin + "/api/codex",
+      );
+      await page
+        .getByRole("button", { name: "Review recent activity" })
+        .click();
+      expect((await read).postDataJSON()).toEqual({ action: "status" });
+    }
+    expect(starts).toBe(3);
+    await expect(page.getByText("Stop turn")).toBeVisible();
     page.once("dialog", (d) => d.accept());
     await page.getByRole("button", { name: "Sign out", exact: true }).click();
     await expect(page).toHaveURL(origin + "/login");
@@ -376,4 +392,62 @@ test("denied preference storage keeps planning available without contacting the 
   await expect(page.getByText(/Mode changed for this view only/)).toBeVisible();
   await expect(page.getByLabel("Coding prompt")).toBeEditable();
   expect(requests).toEqual([]);
+});
+
+test("ten dropped starts and reloads never silently send a second request", async ({
+  page,
+}) => {
+  test.setTimeout(65000);
+  const code = randomBytes(18).toString("hex");
+  const room = new CodexRoom(async () => {
+    throw Error("Unexpected adapter");
+  }, Date.now);
+  const server = ownerServer(await verifier(code), 4288, Date.now, room);
+  const actions: string[] = [];
+  try {
+    await page.route("**/api/codex", async (route) => {
+      const body = route.request().postDataJSON();
+      actions.push(body.action);
+      if (body.action === "start") await route.abort();
+      else {
+        expect(body).toEqual({ action: "status" });
+        await route.fulfill({ json: { job: null } });
+      }
+    });
+    await page.goto("http://codex.localhost:4288/app/lab/codex");
+    await page.getByLabel("Local pairing code").fill(code);
+    await page.getByRole("button", { name: "Enter workspace" }).click();
+    for (let i = 1; i <= 10; i++) {
+      await expect(page.getByText("Ready for review")).toBeVisible();
+      await page.getByLabel("Coding prompt").fill("Synthetic trial " + i);
+      await page.getByText("Review request", { exact: true }).click();
+      await page.getByRole("button", { name: "Approve & run once" }).click();
+      await expect(
+        page.getByRole("heading", { name: "Outcome unknown" }),
+      ).toBeVisible();
+      await page.getByText("Check last turn", { exact: true }).click();
+      await expect(
+        page.getByText(/We cannot confirm whether it ran/),
+      ).toBeVisible();
+      await page.reload();
+      await page.getByText("Missing a turn after reload?").click();
+      await expect(
+        page.getByText(/A new turn could use allowance again/),
+      ).toBeVisible();
+      const status = page.waitForResponse((r) =>
+        r.url().endsWith("/api/codex"),
+      );
+      await page
+        .getByRole("button", { name: "Review recent activity" })
+        .click();
+      await status;
+      await expect(page.getByLabel("Coding prompt")).toHaveValue("");
+      expect(actions.filter((a) => a !== "status")).toEqual(
+        Array(i).fill("start"),
+      );
+    }
+  } finally {
+    server.closeAllConnections();
+    server.close();
+  }
 });

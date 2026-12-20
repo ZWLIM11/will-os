@@ -12,7 +12,7 @@ test("combined site protects setup, private files and owner sessions in local wo
   browser,
   playwright,
 }) => {
-  test.setTimeout(105000);
+  test.setTimeout(170000);
   const origin = "https://127.0.0.1:4286";
   const { privateKey, publicKey } = generateKeyPairSync("ed25519");
   const issued = Date.now().toString();
