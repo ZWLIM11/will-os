@@ -1,21 +1,25 @@
 # WILL OS releases
 
-## V3.4 D · Protected draft experiment and recovery decision · unreleased
+## V3.4 release · 20 December 2026 UTC
+
+Released milestones A through D at 8980843. Cloudflare served the verified Worker at 100% traffic. The protected draft experiment and offline recovery kit stay outside the production product.
+
+## V3.4 D · Protected draft experiment and recovery decision
 
 - Add an offline protected draft experiment outside the product and a separate recovery decision worksheet. Verify older and newer encrypted copies in empty profiles.
 - Add a manual session refresh after uncertain revocation, simplify Journal save feedback and make the repeated-entry comparison reproducible.
 
-## V3.4 C · Transfers and uncertain outcomes · unreleased
+## V3.4 C · Transfers and uncertain outcomes
 
 - File-only items start unchecked. Keep reviewed choices while switching modes and stop if deletion evidence expires. Review note combinations and linked-record warnings before merging.
 - Check an interrupted upload or turn without resending it. After a reload the gallery and Command Center explain what can still be verified.
 
-## V3.4 B · Repeat capture and deliberate reports · unreleased
+## V3.4 B · Repeat capture and deliberate reports
 
 - Keep the quick capture sheet ready for another entry. Retry failed writes and keep an unrelated tab draft when saving another capture type.
 - Show the last confirmed report time, local storage warning and changes since that copy. Preserve the date, text and selection when saving fails.
 
-## V3.4 A · Device loss and deletion safety · unreleased
+## V3.4 A · Device loss and deletion safety
 
 - Delete stops if the selected record changed or disappeared.
 - Lost a device? now separates hosted access, browser inventory and file recovery. The standalone practice kit tests temporary storage and browser support before use.

@@ -1,5 +1,11 @@
 # WILL OS · V3 continuity (legacy checklist 33/39)
 
+## V3.4 release · 20 December 2026 UTC
+
+With owner approval, GitHub main fast-forwarded from de7b17a to [8980843](https://github.com/ZWLIM11/will-os/commit/8980843e6edb795888f68e394be86d90fff12cf6). Workers Builds reported success for this commit. Deployment 0fd4dd75-fd00-414b-aa5b-6a77d0253034 received 100% of WILL OS traffic at 17:16 UTC. Five signed-out GET checks passed. The script-free homepage and existing password login returned 200, /app redirected to /login with 303, and both /api/session and /api/gallery/owner returned 401. No production sign-in or private data action. Me-Myself was unchanged.
+
+Next run the first independent synthetic phone recovery trial in [the V3.4 worksheet](docs/V34_RECOVERY.md). Physical recovery, native accessibility and human entry timings remain unverified. Hold live migration, sync, enrollment and plaintext retirement.
+
 ## V3.4 D · Protected draft experiment and recovery decision
 
 Completed A 153c011 → B 604001a → C 75e50e7 → D locally. Isolated draft test passed in Chrome and Edge. The first complete D run passed 111/112. A simulated owner revoke failed with an unconfirmed dialog. The cause was not visible in the first run. Added explicit refresh and response status checks, plus interruption coverage. The combined-site test also passed separately.
