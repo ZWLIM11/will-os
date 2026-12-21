@@ -1,4 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
 import { seal, unseal } from "../src/database/crypto";
 import { readFile } from "node:fs/promises";
 import { isDeepStrictEqual } from "node:util";
@@ -68,6 +69,146 @@ test.beforeEach(async ({ page }) => {
   await page.goto("/app/settings");
   await page.getByText("Merge from another device").click();
 });
+for (const zh of [false, true]) {
+  test(
+    "receiver settings stay local after reviewed merge · " +
+      (zh ? "中文" : "English"),
+    async ({ page }) => {
+      await page.setViewportSize({ width: 360, height: 740 });
+      await page.evaluate((zh) => {
+        localStorage.setItem("will.zone", "UTC");
+        localStorage.setItem("will.privacy", String(!zh));
+        localStorage.setItem("will.language", zh ? "中文" : "English");
+        localStorage.setItem("will.backupDays", "14");
+      }, zh);
+      await page.reload();
+      await page.getByText("Merge from another device").click();
+      const row = make("finance", {
+        title: "Synthetic private title",
+        type: "Expense",
+        amount: "231.47",
+      });
+      const saved = make("journal", {
+        title: "Archived text",
+        sourceIds: note.id,
+        sourceTimes: note.updated,
+      });
+      const rows = zh ? [row, saved] : [row];
+      const readPrefs = () =>
+        page.evaluate(() =>
+          [
+            "zone",
+            "privacy",
+            "language",
+            "backupDays",
+            "reminderDays",
+            "drafts",
+            "motion",
+            "deletionHistory",
+          ].map((k) => localStorage.getItem("will." + k)),
+        );
+      const before = await readPrefs();
+      await open(page, rows, zh);
+      const summary = page.getByText(
+        zh ? "检查此浏览器" : "Check this browser",
+        { exact: true },
+      );
+      await expect(
+        page.getByText(/0 records selected|尚未选择记录/),
+      ).toBeVisible();
+      await expect(summary).toHaveCount(0);
+      await includeReviewed(page);
+      if (zh)
+        await expect(
+          page.getByText(/Some journal sources are missing/),
+        ).toBeVisible();
+      page.once("dialog", (d) => d.accept());
+      await page.getByText("Confirm merge").click();
+      await expect(summary).toBeFocused();
+      await page.setViewportSize({ width: 320, height: 640 });
+      await page.addStyleTag({ content: "html{font-size:200% !important}" });
+      await summary.press("Enter");
+      const check = page.locator("#transfer .receiver-review");
+      await expect(check).toHaveAttribute("lang", zh ? "zh-Hans" : "en");
+      expect(
+        await check.evaluate((el) => el.scrollWidth <= el.clientWidth + 1),
+      ).toBe(true);
+      await expect(check).not.toContainText(
+        /Synthetic private title|231\.47|Archived text/,
+      );
+      expect(await check.ariaSnapshot()).not.toMatch(
+        /Synthetic private title|231\.47|Archived text/,
+      );
+      for (const display of [true, false]) {
+        const trigger = check.getByRole("button", {
+          name: display
+            ? zh
+              ? "检查显示设置"
+              : "Review display settings"
+            : zh
+              ? "检查提醒设置"
+              : "Review reminders",
+        });
+        await trigger.press("Enter");
+        const d = page.getByRole("dialog");
+        await expect(d).toBeVisible();
+        await expect(d).toHaveAccessibleName(await trigger.innerText());
+        expect(
+          (
+            await new AxeBuilder({ page })
+              .include(".receiver-review dialog")
+              .analyze()
+          ).violations.map((v) => v.id),
+        ).toEqual([]);
+        if (display) {
+          await expect(d.getByLabel(zh ? "时区" : "Time zone")).toHaveValue(
+            "UTC",
+          );
+          await expect(
+            d.getByLabel(zh ? "隐私模式" : "Privacy mode"),
+          ).toBeChecked({ checked: !zh });
+          await expect(
+            d.getByLabel(zh ? "减少动态效果" : "Reduce motion"),
+          ).toBeVisible();
+        } else {
+          await expect(
+            d.getByLabel(zh ? "任务和截止日期" : "Tasks and deadlines"),
+          ).toBeChecked();
+          await expect(
+            d.getByLabel(zh ? "备份提醒通知" : "Backup warnings"),
+          ).toBeChecked();
+          await expect(
+            d.getByLabel(zh ? /备份提醒间隔/ : /Remind me to back up/),
+          ).toHaveValue("14");
+        }
+        expect(
+          await d.evaluate((el) => el.scrollWidth <= el.clientWidth + 1),
+        ).toBe(true);
+        await page.keyboard.press("Escape");
+        await expect(trigger).toBeFocused();
+      }
+      expect(await readPrefs()).toEqual(before);
+      expect(await records(page)).toEqual(expect.arrayContaining(rows));
+      await check
+        .getByRole("button", {
+          name: zh ? "检查显示设置" : "Review display settings",
+        })
+        .click();
+      await page
+        .getByRole("dialog")
+        .getByLabel(zh ? "时区" : "Time zone")
+        .selectOption("Asia/Kuala_Lumpur");
+      await page.keyboard.press("Escape");
+      expect(await readPrefs()).toEqual([
+        "Asia/Kuala_Lumpur",
+        ...before.slice(1),
+      ]);
+      await open(page, rows, zh);
+      await expect(page.getByText("Confirm merge")).toBeDisabled();
+      await expect(summary).toHaveCount(0);
+    },
+  );
+}
 test("ordinary full export restores linked records after source closure", async ({
   page,
   browser,

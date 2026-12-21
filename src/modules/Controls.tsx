@@ -5,7 +5,8 @@ import { Bell, Star } from "lucide-react";
 import { apps, type Entry } from "../app/registry";
 import { pref, day, set, usePref } from "../app/prefs";
 import { useRowRead } from "../database/store";
-import { Choice, Toggle } from "../components/UI";
+import { Toggle } from "../components/UI";
+import { ReminderSchedule } from "./BrowserPreferences";
 function list(key: string) {
   return pref(key).split(",").filter(Boolean);
 }
@@ -271,16 +272,7 @@ export function Alerts() {
             ))}
             <details>
               <summary>Notification preferences</summary>
-              <Choice
-                label="Look ahead (days)"
-                name="reminderDays"
-                options={["7", "1", "3", "14", "30"]}
-              />
-              <Choice
-                label="Remind me to back up every (days)"
-                name="backupDays"
-                options={["30", "7", "14", "60"]}
-              />
+              <ReminderSchedule />
               <label className="row">
                 <input
                   type="checkbox"
@@ -302,14 +294,7 @@ export function Alerts() {
                 />
                 Warranty deadlines
               </label>
-              {[
-                ["taskAlerts", "Tasks and deadlines"],
-
-                ["backupAlerts", "Backup warnings"],
-                ["codexAlerts", "Manual Codex status"],
-              ].map(([key, label]) => (
-                <Toggle key={key} name={key} label={label} initial />
-              ))}
+              <Toggle name="codexAlerts" label="Manual Codex status" initial />
               <button onClick={() => set("dismiss", "")}>
                 Restore dismissed
               </button>

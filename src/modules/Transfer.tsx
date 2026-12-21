@@ -7,6 +7,7 @@ import { useFresh } from "../app/Session";
 import { set, usePref } from "../app/prefs";
 import { unseal, seal, type BackupImage } from "../database/crypto";
 import { IncomingReview } from "./IncomingReview";
+import { ReceiverReview } from "./ReceiverReview";
 import {
   planRecovery,
   isComplete,
@@ -39,6 +40,8 @@ export function Transfer() {
   }, []);
   const target = useLocation().hash;
   const masked = usePref("privacy", "true") === "true";
+  const zh = usePref("language") === "中文";
+  const [imported, showReview] = useState(false);
   const [review, open] = useState<Review>(),
     [pass, edit] = useState(""),
     [msg, report] = useState(""),
@@ -104,6 +107,7 @@ export function Transfer() {
     }
   }
   async function inspect(file: File, check: boolean) {
+    showReview(false);
     lock(true);
     report("");
     try {
@@ -218,6 +222,7 @@ export function Transfer() {
             : ""),
       );
       stamp("recovered");
+      showReview(true);
     } catch (error) {
       reset();
       report(
@@ -257,6 +262,7 @@ export function Transfer() {
               ref={(node) => {
                 if (!node) return;
                 function cancel() {
+                  showReview(false);
                   edit("");
                   report("Selection cancelled. No records changed.");
                 }
@@ -436,6 +442,13 @@ export function Transfer() {
               {review.image.rows.length - plan.writes.length} file records
               skipped
             </p>
+            {plan.uncertain.length > 0 && !full && !plan.writes.length && (
+              <p lang={zh ? "zh-Hans" : "en"}>
+                {zh
+                  ? "尚未选择记录。请先检查仅存在于文件中的记录。"
+                  : "0 records selected. Review file-only items to continue."}
+              </p>
+            )}
             {plan.uncertain.length > 0 && (
               <IncomingReview
                 key={String(masked)}
@@ -559,7 +572,10 @@ export function Transfer() {
           </>
         )}
       </fieldset>
-      <p role="status">{busy ? "Checking…" : msg}</p>
+      <p id="transfer-result" role="status">
+        {busy ? "Checking…" : msg}
+      </p>
+      {imported && <ReceiverReview />}
     </details>
   );
 }

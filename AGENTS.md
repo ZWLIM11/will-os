@@ -1,5 +1,9 @@
 # WILL OS
 
+## V3.5 C · Receiver preferences
+
+Keep the post-import review local to the successful transfer, masked even when preview masking is off. Reuse BrowserPreferences. Never import settings or verification history. Test the receiver in both languages with partial and full files, keyboard return and 320px reflow in tests/recovery.spec.ts.
+
 ## V3.5 B · Uncertain actions
 
 Run tests/session-interruption.spec.ts, connected.spec.ts, private.spec.ts and codex-local.spec.ts with synthetic identities. The status buttons must not trigger activity renewal. A lost reply after the browser accepted the rotated cookie can be checked. If the owner session cannot be verified, lock and report uncertainty. Never log or persist identifiers or request bodies.

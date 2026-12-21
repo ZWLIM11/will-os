@@ -1,4 +1,5 @@
 import { themes } from "../../design/v1.mjs";
+import { DisplayPreferences } from "./BrowserPreferences";
 import { Choice, Toggle } from "../components/UI";
 import changes from "../../CHANGELOG.md?raw";
 import { Backup } from "./Backup";
@@ -10,24 +11,7 @@ export default function Settings() {
     <>
       <section className="grid">
         <Choice name="theme" label="Theme" options={themes} />
-        <Choice
-          name="zone"
-          label="Time zone"
-          options={[
-            "Asia/Kuala_Lumpur",
-            ...Intl.supportedValuesOf("timeZone").filter(
-              (z) => z !== "Asia/Kuala_Lumpur",
-            ),
-            "UTC",
-          ]}
-        />
-        <Choice
-          name="language"
-          label="Report language"
-          options={["English", "中文"]}
-        />
-        <Toggle name="compact" label="Compact tables" />
-        <Toggle name="motion" label="Reduce motion" />
+        <DisplayPreferences />
       </section>
       <section id="devices">
         <DeviceGuide />
@@ -41,7 +25,7 @@ export default function Settings() {
           masking does not encrypt data.
         </p>
         <p>
-          WILL OS 3.4 · {navigator.onLine ? "Online" : "Offline"}. Workspace
+          WILL OS 3.5 · {navigator.onLine ? "Online" : "Offline"}. Workspace
           records are stored in this browser. Gallery Manager saves selected
           copies to Cloudflare. Check the Codex Command Center for your
           connection status.{" "}

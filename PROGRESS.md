@@ -1,5 +1,11 @@
 # WILL OS · V3 continuity (legacy checklist 33/39)
 
+## V3.5 C · Check this browser
+
+From B 9b3656e, tested synthetic partial and complete transfers with different masking, language, time zone and backup intervals. Both initial tests showed missing selection guidance. Added the bilingual checklist with shared display and reminder controls. English and Chinese checks passed at 320px with enlarged root text, accessible names, scoped axe scans, Escape and unchanged preferences. Separate 390px checks across all four themes passed for Close and focus return.
+
+The initial security scan flagged the variable name for a synthetic title. Removed the unnecessary variable without changing the scanner. Rerun passed lint, typecheck, 47 unit, security, builds, 118 Chrome, zero audit findings, both Worker dry runs, 20 focused Edge and rehearsal:v34. Local TLS warnings persist. Next compare the two prior capture releases offline, reproduce a failed save and test D before changing the capture UI. Phone and human timings remain open.
+
 ## V3.5 B · Interrupted actions
 
 After A d39d31b, implemented read-only session checks and clearer gallery and Codex outcomes. The initial Node test client could not resolve the browser-only local hostname. Switched to independent browser clients on the same loopback service. Chrome and Edge each passed ten undelivered revokes, ten lost application replies after commit and ten unavailable refreshes. One approved revoke each, no refresh writes. Ten interrupted gallery reads and ten Codex reads per browser caused no extra publication, upload or execution. No real uploads or turns.

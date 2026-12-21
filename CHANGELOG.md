@@ -1,5 +1,10 @@
 # WILL OS releases
 
+## V3.5 C · Check this browser
+
+- Clarify when file-only items still need selection. After import, open the bilingual checklist to review privacy, time zone, report language, accessibility and reminders.
+- Keep existing browser preferences unless the owner changes a control. Remind the owner to check links, attachments and separate gallery copies.
+
 ## V3.5 B · Interrupted actions
 
 - Clear the revoke password on submit and require a fresh review after an uncertain result. Refresh reports only the current session listing. Failed verification still locks the workspace.

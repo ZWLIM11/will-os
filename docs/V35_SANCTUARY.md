@@ -59,6 +59,20 @@ For an interrupted gallery draft, keep the queue and use **Check catalogue**. A 
 
 **Rollback** — Revert B interface changes with the corresponding expectations. Keep the server verification, session rotation, gallery receipts, per-turn approval and separate publication. Rolling back code cannot undo a committed operation.
 
+## C · Check this browser
+
+From a different synthetic profile open an ordinary backup, review excluded categories and deliberately choose what to merge. Zero selected rows cannot restore a populated workspace. A missing note blocks its revision. An unavailable optional journal source leaves the stored text and a warning.
+
+After a successful import use **Check this browser** / **检查此浏览器**. No names, titles or amounts appear in this reminder. It disappears on another inspection or reload.
+
+1. Choose **Review display settings** / **检查显示设置**. Check privacy mode before showing previews. Confirm the time zone before interpreting Today or a report date. Check report language, compact tables and reduced motion. Settings are shared with the existing controls. Edits apply immediately on this browser only.
+2. Choose **Review reminders** / **检查提醒设置** to check the look-ahead period, backup schedule and task and backup alerts. Reminders appear while WILL OS is open. Review remaining switches in Notifications. Escape or Close returns to the trigger.
+3. Inspect recurring tasks, journal links and saved attachments. Keep originals and processed gallery backups separately. Review deletion history before a later merge. Verification history stays on its original browser. Save intended reports before exporting. Reconfigure trusted integrations separately.
+
+Use the synthetic receiver tests in both languages. Include a partial file, an optional missing reference, a complete file, changed preferences and keyboard-only access. Confirm opening or closing either panel does not change preferences. A separate explicit time-zone change should alter only that field. Do not add a preferences format unless repeated independent trials demonstrate a material need and the owner approves it.
+
+**Rollback** — Revert C together with the shared display and notification components. Existing keys, storage and file formats remain compatible. No records need to be changed.
+
 ## Decisions still on hold
 
 Keep production migration, live vault encryption, new enrollment, sync, provider activation, new retention, replacement of real data and retirement of old copies separate. Before any migration decide on the hostname, demonstrate independent file and account recovery, inventory omissions and rehearse readback and rollback. Sync needs shared history, durable deletions, conflict and replay handling, device removal, late peers and a cost limit. Hold release for any unconfirmed success, repeated mutation, revoked access still working, lost records, approval bypass, exposed secret or unexplained failed regression.
