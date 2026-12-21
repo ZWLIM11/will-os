@@ -1,5 +1,9 @@
 # WILL OS
 
+## V3.6 UI release · 21 December 2026 UTC
+
+The owner-approved UI release shipped through GitHub main at 4449c12. Carry this release note forward from docs/v3.6-ui-release. Future production changes require separate approval. Keep physical device trials separate from emulation and synthetic sign-in tests.
+
 ## V3.6 UI and hover · 21 December 2026 UTC
 
 Keep the public site static and script-free. Preserve all eight launchers, their destination types, current-location and focus cues. Keep hover movement inside precise-pointer and motion media queries. Honor the private motion preference too. Today uses a container query for the capture group. Check the Professional profile, 320px, tablet and doubled text in tests/interactions.spec.ts and tests/overview-access.spec.ts. Use synthetic profiles only. The owner approved this tested WILL OS UI rollout through main. Leave Me-Myself unchanged.

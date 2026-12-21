@@ -1,5 +1,13 @@
 # WILL OS · V3 continuity (legacy checklist 33/39)
 
+## V3.6 UI release · 21 December 2026 UTC
+
+GitHub main advanced from 0b1d3fa to [4449c12](https://github.com/ZWLIM11/will-os/commit/4449c12c2d228d6b36935ed43c388dd33f038c1a) with owner approval. Cloudflare build 2271ccda-d79d-4d7e-9cae-f65a8e376dc1 succeeded for this commit at 15:38 UTC. Deployment 040d94ed-9b40-44db-9879-f25859730c46 served version 419539e1-490d-4241-ae6e-f74913272ab7 at 100% traffic.
+
+Five signed-out HTTPS checks passed. The homepage and enrolled login returned 200, /app redirected to /login with 303 and both session and owner gallery APIs returned 401. Login and protected routes were private and no-store. One early Chrome response showed old assets. Reload and a separate fresh browser both confirmed eight distinct illustrations, no scripts or horizontal overflow, a 4px hover lift and no movement with reduced motion. No production sign-in or changes to Me-Myself or gallery data.
+
+**Exact next action** · Carry docs/v3.6-ui-release forward at the next development checkpoint. Check the shortcuts on a physical phone and follow the [independent phone drill](docs/V36_SANCTUARY.md#phone-drill) using only synthetic files. The three physical trials remain unattempted.
+
 ## V3.6 UI and hover · 21 December 2026 UTC
 
 Continued from the V3.6 release record on feature/v3.6-ui. Gave the eight public launchers distinct etchings and directional feedback. Updated Today with a responsive mountain panorama, capture icons, aligned widget actions, active navigation and the correct footer version. Public routes and owner boundaries are unchanged. Me-Myself is outside this rollout.
