@@ -1,5 +1,11 @@
 # WILL OS releases
 
+## V3.6 UI and hover · 21 December 2026 UTC
+
+- Added distinct line illustrations and directional hover feedback to the eight public launchers.
+- Added a theme-aware landscape, icon shortcuts and aligned cards to Today. Corrected the workspace footer version to 3.6.
+- Improved keyboard focus, active navigation and pressed states. Added regression coverage for pointer, keyboard, reduced motion, touch and tablet layouts.
+
 ## V3.6 release · 21 December 2026 UTC
 
 - Released V3.6 from GitHub main to the existing WILL OS Worker. Verified the build version at 100% traffic and five signed-out production responses. Me-Myself stayed unchanged.

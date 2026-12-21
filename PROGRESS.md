@@ -1,5 +1,13 @@
 # WILL OS · V3 continuity (legacy checklist 33/39)
 
+## V3.6 UI and hover · 21 December 2026 UTC
+
+Continued from the V3.6 release record on feature/v3.6-ui. Gave the eight public launchers distinct etchings and directional feedback. Updated Today with a responsive mountain panorama, capture icons, aligned widget actions, active navigation and the correct footer version. Public routes and owner boundaries are unchanged. Me-Myself is outside this rollout.
+
+The first 15 focused Chrome checks passed. Fixed tablet wrapping found in the visual review and added a regression for the Professional profile. Checked eight public page and palette combinations at 15 widths from 320 to 1920px. Initial full verification caught a duplicate Quick capture accessible name and a batch test that timed out at photo 3 of 10. Named the shortcut group Add a record. Wait for the gallery preparation message and verify all ten drafts are selected and enabled. Final npm run verify passed lint, type checking, 48 unit tests, the security and tracker checks, builds and 145 Chrome checks including gallery preparation and owner sessions. Both Worker dry runs passed and npm audit found zero known vulnerabilities. Local workerd again logged CertificateUnknown warnings. TLS settings are unchanged. All 20 focused Edge checks passed. Both V3.4 and V3.6 rehearsal generators passed. No physical phone acceptance or real owner sign-in. No new storage, sync or migration.
+
+**Exact next action** · Fast-forward main for the owner-approved WILL OS release and check Cloudflare’s deployed version and signed-out routes.
+
 ## V3.6 release · 21 December 2026 UTC
 
 Owner-approved GitHub main fast-forward from cadb6c9 to [0b1d3fa](https://github.com/ZWLIM11/will-os/commit/0b1d3faa5a0c97e0e5968fa67b7bb952125ad816). Cloudflare Workers Build d20f2304-d05e-43ba-9453-c486fa377448 succeeded for this exact commit at 11:09 UTC. The logged Worker version db5ac535-d975-4e72-bab6-ee8860529707 matched deployment 552827ea-87c3-49f7-b519-3cb2bf60d087 serving 100% of WILL OS traffic.

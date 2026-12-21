@@ -94,8 +94,11 @@ function AppCard({
   return (
     <a
       className="tile"
+      data-art={icon}
+      data-direction={
+        external ? "external" : route === "/app" ? "private" : "forward"
+      }
       href={route}
-
       rel={external ? "noopener noreferrer" : undefined}
     >
       <Etching kind={icon} />
@@ -103,13 +106,15 @@ function AppCard({
         0{index + 1}
         {external ? " · ME-MYSELF" : route === "/app" ? " · PRIVATE" : ""}
       </small>
-      {external ? (
-        <ArrowUpRight />
-      ) : route === "/app" ? (
-        <LockKeyhole />
-      ) : (
-        <ArrowRight />
-      )}
+      <span className="tile-action" aria-hidden="true">
+        {external ? (
+          <ArrowUpRight />
+        ) : route === "/app" ? (
+          <LockKeyhole />
+        ) : (
+          <ArrowRight />
+        )}
+      </span>
       <div>
         <h3>{title}</h3>
         <p>{summary}</p>

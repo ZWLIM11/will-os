@@ -218,7 +218,16 @@ export async function checkGallery(
     page.getByText("Choose up to ten photos in total."),
   ).toBeVisible();
   await uploadFiles.setInputFiles(batchFiles.slice(0, 10));
-  await expect(page.getByLabel("Include draft 10")).toBeChecked();
+  // Ten full-resolution fixtures are resized in sequence. Wait for the
+  // completion message before checking every draft, including the last one.
+  await expect(page.getByText(/Review the prepared copies/)).toBeVisible({
+    timeout: 30000,
+  });
+  for (let n = 1; n <= 10; n++) {
+    const draft = page.getByLabel("Include draft " + n, { exact: true });
+    await expect(draft).toBeChecked();
+    await expect(draft).toBeEnabled();
+  }
   await click("Clear local queue");
   expect((await (await owner.get(api)).json()).photos).toEqual([]);
 
@@ -229,7 +238,9 @@ export async function checkGallery(
       { ...file, name: "bad.png", buffer: Buffer.from("broken") },
       { ...file, name: "also-private.png" },
     ]);
-  await expect(page.getByText(/Review the prepared copies/)).toBeVisible();
+  await expect(page.getByText(/Review the prepared copies/)).toBeVisible({
+    timeout: 15000,
+  });
   await expect(page.getByText(/could not be opened/)).toBeVisible();
   await page
     .getByRole("article", { name: "Batch photo 2" })

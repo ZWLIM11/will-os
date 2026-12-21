@@ -4,9 +4,10 @@
   font-variant-numeric: tabular-nums;
 }
 .today-page h1 {
-  font: 600 1.875rem/1.2 system-ui;
+  font: normal clamp(2rem, 3.6vw, 3.3rem)/1.06 var(--will-display);
+  color: var(--ink);
   letter-spacing: -0.04em;
-  margin: 16px 0 4px;
+  margin: 0;
 }
 .today-page h2,
 #recovery h2,
@@ -42,8 +43,7 @@
   border-color: var(--line);
   font-size: 1rem;
 }
-.capture-list button:hover,
-.today-task button:hover {
+.today-task button:enabled:hover {
   background: var(--raised);
   border-color: var(--muted);
 }
@@ -63,7 +63,7 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   margin: 0;
   gap: 16px;
-  align-items: start;
+  align-items: stretch;
 }
 .today-grid section,
 .portfolio-line {
@@ -267,12 +267,6 @@
     margin: 8px 0 16px;
     font-size: 0.94rem;
   }
-  .capture-list {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    width: 100%;
-    gap: 6px;
-  }
   .capture-list button {
     width: 100%;
     justify-content: center;
@@ -329,16 +323,8 @@
   }
 }
 @media (max-width: 510px) {
-  .capture-list svg {
-    display: none;
-  }
   .today-task button svg {
     display: none;
-  }
-}
-@media (max-width: 359px) {
-  .capture-list {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -423,4 +409,166 @@
 #sessions,
 #transfer {
   scroll-margin-top: 5rem;
+}
+
+/* A compact panorama leaves the title and shortcuts in normal flow. */
+.today-page .today-head {
+  container-type: inline-size;
+  position: relative;
+  isolation: isolate;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--panel);
+  padding: 20px;
+  margin-top: 16px;
+  gap: 14px;
+}
+.day-title {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  gap: 6px 16px;
+  max-width: 100%;
+}
+.day-title span {
+  grid-column: 1/-1;
+  overflow-wrap: anywhere;
+}
+.day-landscape {
+  order: 1;
+  pointer-events: none;
+  color: var(--ink);
+  height: 116px;
+  margin: -20px -14px;
+  flex: 1 1 0;
+  max-width: 530px;
+  mask-image: linear-gradient(
+    90deg,
+    transparent,
+    #000 32%,
+    #000 68%,
+    transparent
+  );
+}
+.today-page .capture-list {
+  order: 2;
+}
+.ridge-0 {
+  fill: color-mix(in srgb, var(--ink) 29%, var(--panel));
+}
+.ridge-1 {
+  fill: color-mix(in srgb, var(--ink) 20%, var(--panel));
+}
+.ridge-2 {
+  fill: color-mix(in srgb, var(--ink) 12%, var(--panel));
+}
+.ridge-3 {
+  fill: var(--bg);
+}
+.today-page .capture-list button {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  justify-content: center;
+  background: var(--raised);
+  border-radius: 12px;
+  padding: 12px 4px;
+  gap: 6px;
+  width: clamp(74px, 6vw, 92px);
+  max-width: 100%;
+  font-size: 0.94rem;
+  overflow-wrap: anywhere;
+}
+.capture-list svg {
+  width: 21px;
+  height: 21px;
+}
+.today-grid h2 {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  overflow-wrap: anywhere;
+}
+.today-grid h2 svg {
+  color: var(--muted);
+}
+.today-grid section:focus-within {
+  border-color: var(--muted);
+}
+.today-grid .daily > section > a:last-child {
+  margin-top: auto;
+  padding-top: 6px;
+  gap: 5px;
+}
+.today-grid .daily > section > a:last-child svg {
+  width: 16px;
+}
+@media (max-width: 1199px) {
+  .day-landscape {
+    height: 100px;
+    margin-block: -14px;
+  }
+  .today-page .today-head {
+    padding: 14px;
+  }
+  .today-page .capture-list button {
+    width: 68px;
+  }
+}
+@container (max-width: 45em) {
+  .today-page .capture-list {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .today-page .capture-list button {
+    width: 100%;
+    padding: 8px 2px;
+    gap: 4px;
+  }
+  .day-landscape {
+    height: 78px;
+    margin: -4px 0;
+    mask-image: linear-gradient(
+      90deg,
+      transparent,
+      #000 40%,
+      #000 70%,
+      transparent
+    );
+  }
+  .day-title {
+    gap: 4px 12px;
+  }
+  .today-page .today-profile {
+    font-size: 1rem;
+    padding: 6px;
+  }
+}
+@media (max-width: 480px) {
+  .today-page .today-head {
+    padding: 10px;
+  }
+  .today-page .capture-list button {
+    font-size: 0.875rem;
+  }
+}
+@container (max-width: 21em) {
+  .day-title {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .day-title span {
+    flex-basis: 100%;
+  }
+  .today-page .capture-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .day-landscape {
+    display: none;
+  }
+  .today-page .capture-list button {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
 }

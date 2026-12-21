@@ -5,13 +5,40 @@ import { CalendarOverview } from "./Calendar";
 import { completionDate, completed } from "./activity";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Plus, Check, ArrowUpRight } from "lucide-react";
+import { Horizon } from "../components/Horizon";
+import {
+  CircleCheck,
+  Wallet,
+  StickyNote,
+  BookOpen,
+  CalendarDays,
+  GraduationCap,
+  FolderOpen,
+  RefreshCw,
+  Activity,
+  Check,
+  ArrowUpRight,
+} from "lucide-react";
 import { useRowRead, type Row } from "../database/store";
 import { day, usePref, set } from "../app/prefs";
 import { capture } from "./Capture";
 import { cash, rm, net } from "./money";
 import { useLayout } from "../app/prefs";
 import { complete, undoCompletion, UndoConflict } from "../database/store";
+const captureIcons = {
+  Task: CircleCheck,
+  Expense: Wallet,
+  Note: StickyNote,
+  Journal: BookOpen,
+};
+const widgetIcons = [
+  CalendarDays,
+  Wallet,
+  GraduationCap,
+  FolderOpen,
+  RefreshCw,
+  Activity,
+];
 const widgets = [
   "Agenda",
   "Spending",
@@ -207,7 +234,9 @@ export function Daily() {
         </p>
       ))
     ) : (
-      <Link to={base}>{empty} ↗</Link>
+      <Link to={base}>
+        {empty} <ArrowUpRight aria-hidden="true" />
+      </Link>
     );
   }
   const finished = completed(agenda, today, today);
@@ -315,7 +344,9 @@ export function Daily() {
           )}
         </p>
       )}
-      <Link to="/app/life/finance">Open ledger ↗</Link>
+      <Link to="/app/life/finance">
+        Open ledger <ArrowUpRight aria-hidden="true" />
+      </Link>
     </>,
     <>
       <h3>
@@ -332,7 +363,9 @@ export function Daily() {
     <>
       <h3>Subscriptions</h3>
       {masked ? (
-        <Link to="/app/life/finance">View private renewals ↗</Link>
+        <Link to="/app/life/finance">
+          View private renewals <ArrowUpRight aria-hidden="true" />
+        </Link>
       ) : (
         list(renewals, "/app/life/finance", "Add a renewal date")
       )}
@@ -342,30 +375,36 @@ export function Daily() {
   return (
     <>
       <div className="today-head">
-        <div>
-          {now.toLocaleDateString("en-GB", {
-            dateStyle: "full",
-            timeZone: zone,
-          })}
+        <Horizon />
+        <div className="day-title">
+          <h1 tabIndex={-1}>Today</h1>
+          <select
+            className="today-profile"
+            aria-label="Profile"
+            value={profile}
+            onChange={(e) => set("profile", e.target.value)}
+          >
+            {["Personal", "Professional", "Developer"].map((label) => (
+              <option key={label}>{label}</option>
+            ))}
+          </select>
+          <span>
+            {now.toLocaleDateString("en-GB", {
+              dateStyle: "full",
+              timeZone: zone,
+            })}
+          </span>
         </div>
-        <select
-          className="today-profile"
-          aria-label="Profile"
-          value={profile}
-          onChange={(e) => set("profile", e.target.value)}
-        >
-          {["Personal", "Professional", "Developer"].map((label) => (
-            <option key={label}>{label}</option>
-          ))}
-        </select>
-
-        <div className="capture-list">
-          {(["Task", "Expense", "Note", "Journal"] as const).map((k) => (
-            <button key={k} onClick={() => capture(k)}>
-              <Plus />
-              {k}
-            </button>
-          ))}
+        <div className="capture-list" role="group" aria-label="Add a record">
+          {(["Task", "Expense", "Note", "Journal"] as const).map((k) => {
+            const Icon = captureIcons[k];
+            return (
+              <button key={k} onClick={() => capture(k)}>
+                <Icon aria-hidden="true" />
+                {k}
+              </button>
+            );
+          })}
         </div>
       </div>
       <div className="today-grid">
@@ -395,12 +434,18 @@ export function Daily() {
                     ][i],
                   ),
               )
-              .map((i) => (
-                <section key={i} className={i === 0 ? "next-up" : ""}>
-                  <h2>{i === 0 ? "Next up" : widgets[i]}</h2>
-                  {cards[i]}
-                </section>
-              ))
+              .map((i) => {
+                const Icon = widgetIcons[i];
+                return (
+                  <section key={i} className={i === 0 ? "next-up" : ""}>
+                    <h2>
+                      <Icon aria-hidden="true" />
+                      {i === 0 ? "Next up" : widgets[i]}
+                    </h2>
+                    {cards[i]}
+                  </section>
+                );
+              })
           )}
         </div>
       </div>

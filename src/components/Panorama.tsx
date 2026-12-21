@@ -220,6 +220,70 @@ export function Etching({ kind }: { kind: string }) {
             <ellipse cx="119" cy="89" rx="6" ry="7" />
           </g>
         </g>
+      ) : kind === "book" ? (
+        <g strokeLinejoin="round">
+          {steps.slice(0, 9).map((i) => (
+            <path
+              key={i}
+              d={`M90 122 Q62 ${83 - i * 4} 18 ${104 - i * 7} L18 ${112 - i * 6} Q62 ${96 - i * 4} 90 124 Q118 ${96 - i * 4} 162 ${112 - i * 6} L162 ${104 - i * 7} Q118 ${83 - i * 4} 90 122`}
+            />
+          ))}
+          <path
+            d="M9 54V120 Q52 108 84 130 H96 Q128 108 171 120V54 M90 122V67"
+            strokeWidth="2"
+          />
+        </g>
+      ) : kind === "bowl" ? (
+        <g>
+          <ellipse cx="86" cy="67" rx="67" ry="20" strokeWidth="2" />
+          <ellipse cx="86" cy="67" rx="60" ry="16" />
+          {steps.map((i) => (
+            <path
+              key={i}
+              d={`M${19 + i * 3.2} ${67 + i * 4.5} c0 ${27 - i * 1.4} ${134 - i * 6.4} ${27 - i * 1.4} ${134 - i * 6.4} 0`}
+            />
+          ))}
+          <path
+            d="M19 67Q31 126 86 128Q141 126 153 67M65 125V132Q86 139 107 132V125 M87 77L155 12 M96 79L170 22"
+            strokeWidth="2.5"
+          />
+          <path
+            d="M52 55C66 39 39 36 55 19M70 57C85 36 58 32 74 13M88 55C102 39 75 36 91 19"
+            strokeWidth="1.6"
+          />
+        </g>
+      ) : kind === "pad" ? (
+        <g strokeWidth="2">
+          {steps.slice(0, 4).map((i) => (
+            <path
+              key={i}
+              transform={`translate(0 ${i * 3})`}
+              d="M62 34Q44 25 31 49Q18 76 13 108Q10 139 38 121L63 96H117L142 121Q170 139 167 108Q162 76 149 49Q136 25 118 34Z"
+            />
+          ))}
+          <path d="M45 49H54V59H64V68H54V78H45V68H35V59H45ZM79 58H87M93 58H101" />
+          {[
+            [120, 64],
+            [130, 54],
+            [140, 64],
+            [130, 74],
+            [76, 80],
+            [104, 80],
+          ].map(([x, y]) => (
+            <circle key={x + "-" + y} cx={x} cy={y} r={y === 80 ? 9 : 3} />
+          ))}
+        </g>
+      ) : kind === "arch" ? (
+        <g>
+          {steps.map((i) => (
+            <path
+              key={i}
+              d={`M${25 + i * 4} 136V74a${65 - i * 4} ${65 - i * 4} 0 0 1 ${130 - i * 8} 0V136`}
+            />
+          ))}
+          <path d="M77 114L25 136H155L103 114Z M66 119H114 M55 124H125M40 130H140" />
+          <circle cx="90" cy="82" r="8" fill="currentColor" />
+        </g>
       ) : kind === "land" ? (
         <g>
           <circle cx="109" cy="49" r="25" strokeWidth="1.3" />

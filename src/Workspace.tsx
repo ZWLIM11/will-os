@@ -1,6 +1,7 @@
 import { PendingTurn } from "./app/turn";
 import "./overview.css";
 import "./editor.css";
+import "./interactions.css";
 import { useEditGuard } from "./app/edits";
 import { useRecoveryModel, RecoveryContext } from "./modules/backupStatus";
 import { CalendarSession } from "./modules/Calendar";
@@ -517,9 +518,9 @@ function Shell() {
                   : "· SAMPLE DATA ONLY"}
             </small>
           </div>
-          <h1 tabIndex={-1}>
-            {app?.id === "home" ? "Today" : app?.label || "Page unavailable"}
-          </h1>
+          {app?.id !== "home" && (
+            <h1 tabIndex={-1}>{app?.label || "Page unavailable"}</h1>
+          )}
           <Boundary key={path}>
             <Suspense fallback={<p role="status">Loading workspace…</p>}>
               {app ? <Screen app={app} /> : <Link to="/app">Return home</Link>}
@@ -527,7 +528,7 @@ function Shell() {
           </Boundary>
           <footer className="between">
             <small>
-              WILL OS &nbsp; / &nbsp; 3.3{" "}
+              WILL OS &nbsp; / &nbsp; 3.6{" "}
               {privateBuild ? "private workspace" : "local demo"}
             </small>
             <small>MY WORLD. REDEFINED. &nbsp; MMXXVI</small>

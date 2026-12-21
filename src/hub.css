@@ -28,7 +28,7 @@
   background: none;
   text-decoration: none;
 }
-.mast nav [aria-current]:after {
+.mast nav a::after {
   content: "";
   position: absolute;
   bottom: 0;
@@ -36,6 +36,11 @@
   right: 0;
   height: 1px;
   background: currentColor;
+  opacity: 0;
+  transform-origin: left;
+}
+.mast nav a:is([aria-current], :focus-visible)::after {
+  opacity: 1;
 }
 .hub .logo {
   font-size: 27px;
@@ -52,8 +57,7 @@
   font-size: 13px;
   border-radius: 24px;
 }
-.hub .lock:hover,
-.tile:hover {
+.hub .lock:is(:hover, :focus-visible) {
   background: var(--raised);
   border-color: var(--muted);
 }
@@ -176,7 +180,11 @@
 }
 .tile {
   border: 1px solid var(--line);
-  background: linear-gradient(116deg, var(--panel), var(--raised));
+  background: linear-gradient(
+    115deg,
+    var(--panel) 18%,
+    color-mix(in srgb, var(--panel) 38%, var(--raised))
+  );
   border-radius: var(--will-card);
   width: 100%;
   display: flex;
@@ -188,9 +196,10 @@
   overflow: hidden;
   min-height: clamp(164px, 13vw, 198px);
   padding: clamp(20px, 2vw, 30px);
+  gap: 40px;
   transition:
-    background-color 0.2s,
-    border-color 0.2s;
+    border-color var(--will-fast),
+    box-shadow var(--will-fast);
 }
 .tile h3 {
   font: 400 clamp(24px, 2vw, 30px)/1.15 Georgia;
@@ -202,29 +211,73 @@
   font-size: 13px;
   color: var(--muted);
 }
-.tile > svg:not(.etch) {
+.tile-action {
   position: absolute;
-  right: 20px;
-  top: 20px;
-  width: 20px;
-  height: 20px;
-  color: var(--muted);
+  right: 16px;
+  top: 16px;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--ink);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  transition:
+    background-color var(--will-fast),
+    color var(--will-fast),
+    border-color var(--will-fast);
+}
+.tile small {
+  max-width: calc(54% - 18px);
+  text-wrap: balance;
+}
+.tile-action svg {
+  width: 16px;
+  height: 16px;
 }
 .tile .etch {
   position: absolute;
-  width: 41%;
+  width: 45%;
   height: auto;
-  top: 15%;
-  right: 4%;
+  top: 5%;
+  right: 11%;
   color: var(--muted);
-  opacity: 0.48;
+  opacity: 0.62;
   z-index: -1;
-  stroke-width: 1;
-  mask-image: linear-gradient(120deg, transparent 4%, black 65%);
-  transition: transform 0.2s;
+  stroke-width: 1.1;
+  mask-image: linear-gradient(
+    160deg,
+    transparent 4%,
+    black 42%,
+    black 75%,
+    transparent
+  );
+  pointer-events: none;
 }
-.tile:hover .etch {
-  transform: translateY(-5px);
+.tile::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background: radial-gradient(
+    ellipse at 70% 8%,
+    color-mix(in srgb, var(--focus) 16%, transparent),
+    transparent 70%
+  );
+  opacity: 0;
+  transition: opacity var(--will-fast);
+}
+.tile:is(:focus-visible, :active) {
+  border-color: var(--muted);
+}
+.tile:is(:focus-visible, :active)::before {
+  opacity: 1;
+}
+.tile:is(:focus-visible, :active) .tile-action {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--bg);
 }
 .hub footer {
   margin: 40px 0 20px;
@@ -401,16 +454,28 @@
     min-height: 212px;
   }
 }
-.launcher .tile .etch {
-  top: 14%;
-  width: 38%;
+.tiles .tile .etch {
+  width: clamp(96px, 42%, 152px);
+  right: max(14%, 48px);
+  max-height: 49%;
+}
+@media (max-width: 700px) {
+  .tiles .tile .etch {
+    right: 50px;
+    top: 4%;
+    width: min(35%, 134px);
+  }
+  .tile {
+    gap: 30px;
+  }
+  .tile small {
+    max-width: calc(65% - 44px);
+  }
 }
 .launcher .tile > div {
   position: relative;
 }
-.launcher .tile:hover {
-  border-color: var(--muted);
-}
+
 .prints {
   margin: 36px 0;
   padding: clamp(16px, 3vw, 38px);
@@ -479,5 +544,91 @@
   }
   .hub .mast .lock {
     font-size: 11px;
+  }
+}
+
+.intro .primary:focus-visible {
+  outline-color: var(--will-paper);
+}
+.hub .tile:active {
+  box-shadow: inset 0 0 0 1px var(--muted);
+}
+.hub .prints button:has(img) {
+  overflow: hidden;
+}
+@media (hover: hover) and (pointer: fine) {
+  .mast nav a:hover::after,
+  .tile:hover::before {
+    opacity: 1;
+  }
+  .hub .tile:hover {
+    border-color: color-mix(in srgb, var(--muted) 72%, var(--line));
+    box-shadow: 0 10px 24px #0001;
+  }
+  .tile:hover .etch {
+    opacity: 0.95;
+  }
+  .tile:hover .tile-action,
+  .hub .mast .lock:hover {
+    color: var(--bg);
+    background: var(--ink);
+    border-color: var(--ink);
+  }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .mast nav a::after {
+    transform: scaleX(0);
+    transition:
+      transform 240ms var(--will-ease),
+      opacity var(--will-fast);
+  }
+  .mast nav a:is([aria-current], :focus-visible, :hover)::after {
+    transform: scaleX(1);
+  }
+  .tile .etch,
+  .tile-action svg,
+  .intro .primary svg,
+  .hub .will-toggle svg,
+  .hub .prints button img {
+    transition:
+      transform 320ms var(--will-ease),
+      opacity var(--will-fast);
+  }
+  .tile:hover .etch {
+    transform: translateY(-3px) scale(1.06);
+  }
+  .tile:is([data-art="globe"], [data-art="dice"]):hover .etch {
+    transform: rotate(8deg) scale(1.07);
+  }
+  .tile[data-direction="forward"]:hover .tile-action svg {
+    transform: translateX(2px);
+  }
+  .tile[data-direction="external"]:hover .tile-action svg,
+  .intro .primary:hover svg {
+    transform: translate(2px, -2px);
+  }
+  .hub .will-toggle:hover svg {
+    transform: rotate(12deg);
+  }
+  .hub .prints button:hover img {
+    transform: scale(1.035);
+  }
+  .hub .tile {
+    transition:
+      transform 260ms var(--will-ease),
+      border-color var(--will-fast),
+      box-shadow var(--will-fast);
+  }
+  .hub .tile:hover {
+    transform: translateY(-4px);
+  }
+  .hub .tile:active {
+    transform: translateY(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hub *::before,
+  .hub *::after {
+    transition: none;
   }
 }

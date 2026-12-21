@@ -1,5 +1,9 @@
 # WILL OS
 
+## V3.6 UI and hover · 21 December 2026 UTC
+
+Keep the public site static and script-free. Preserve all eight launchers, their destination types, current-location and focus cues. Keep hover movement inside precise-pointer and motion media queries. Honor the private motion preference too. Today uses a container query for the capture group. Check the Professional profile, 320px, tablet and doubled text in tests/interactions.spec.ts and tests/overview-access.spec.ts. Use synthetic profiles only. The owner approved this tested WILL OS UI rollout through main. Leave Me-Myself unchanged.
+
 ## V3.6 release · 21 December 2026 UTC
 
 V3.6 shipped from main at 0b1d3fa to the existing WILL OS Worker. The owner approved this release, superseding the earlier local-only hold for V3.6. Carry docs/v3.6-release forward next time. Physical phone trials are still open. New production changes, paid services, account enrollment, migration and sync need separate authorization.

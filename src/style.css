@@ -144,9 +144,15 @@ textarea {
   min-height: 105px;
   resize: vertical;
 }
-button:hover,
-.card:hover,
-nav a:hover,
+@media (hover: hover) and (pointer: fine) {
+  button:enabled:hover,
+  .card:hover,
+  nav a:hover {
+    background: var(--raised);
+    color: var(--ink);
+    border-color: var(--muted);
+  }
+}
 nav [aria-current] {
   background: var(--raised);
   color: var(--ink);
@@ -164,9 +170,11 @@ button:disabled {
   padding: 10px 18px;
   border-radius: var(--will-control);
 }
-.primary:hover {
-  background: var(--muted);
-  color: var(--bg);
+@media (hover: hover) and (pointer: fine) {
+  .primary:not(:disabled):hover {
+    background: var(--muted);
+    color: var(--bg);
+  }
 }
 .between {
   justify-content: space-between;

@@ -42,7 +42,9 @@ export function Shortcuts({ hidden }: { hidden: string[] }) {
   return (
     <section>
       <div className="between">
-        <h2>Favorites</h2>
+        <h2>
+          <Star aria-hidden="true" /> Favorites
+        </h2>
         <small>{profile}</small>
       </div>
       <div className="row">

@@ -36,7 +36,7 @@ export const launcher = (
       "Reading Room",
       "Browse my books",
       identity.url + "#books",
-      "cube",
+      "book",
       "Library",
     ],
     [
@@ -52,7 +52,7 @@ export const launcher = (
       "Makan Mana",
       "Find a place to eat",
       identity.url + "projects/makan-mana/",
-      "globe",
+      "bowl",
       "Food",
     ],
     [
@@ -60,7 +60,7 @@ export const launcher = (
       "Gaming Room",
       "Explore my Steam collection",
       identity.url + "#steam",
-      "dice",
+      "pad",
       "Play",
     ],
     [
@@ -68,7 +68,7 @@ export const launcher = (
       "The Sanctuary",
       "Enter private workspace",
       "/app",
-      "land",
+      "arch",
       "Owner",
     ],
   ] as const
