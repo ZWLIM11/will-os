@@ -1,5 +1,9 @@
 # WILL OS
 
+## V3.5 release · 21 December 2026 UTC
+
+The owner approved V3.5 on main. Cloudflare served cadb6c9 at 100% traffic. This supersedes the V3.5 local-only deployment hold below for this release. Carry forward docs/v3.5-release at the next development checkpoint. Keep physical acceptance distinct from rollout. New production changes, live migration, sync, enrollment and paid services still need separate authorization.
+
 ## V3.5 D · Capture reliability
 
 Use npm run compare:capture for the historical 3.3/3.4 baseline and npm run compare:capture -- --candidate --extended for ten independent 3.4/working-tree openings per condition. Use the original commit objects and run separately from browser suites. Do not treat simulated viewport resizing, composition events or automated input as physical phone or human speed evidence. Keep Retry focused after write failures and preserve title, details, date and amount until a successful write. See tests/repeat.spec.ts, editor-safety.spec.ts and transaction-safety.spec.ts.

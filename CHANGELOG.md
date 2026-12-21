@@ -1,5 +1,9 @@
 # WILL OS releases
 
+## V3.5 release · 21 December 2026 UTC
+
+Released V3.5 A through D at cadb6c9 via the existing GitHub integration. Cloudflare served the verified version at 100% traffic. Signed-out checks passed. Physical recovery trials remain pending.
+
 ## V3.5 D · Capture and retry
 
 - Keep the focused field and Save above a phone keyboard when the visible area shrinks. Explain invalid decimal amounts at the amount field.
