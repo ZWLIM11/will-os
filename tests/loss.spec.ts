@@ -52,9 +52,12 @@ test("recover practice files independently after closing the source profile", as
 }, info) => {
   test.setTimeout(160000);
   const path = info.outputPath("loss.html");
-  await lossCheck(path);
+  await lossCheck(path, true);
   const errors: string[] = [];
   const laptop = await setup(browser, path, 1440, errors);
+  const unverified = (await download(laptop, "#save-report")).toString();
+  expect(unverified).toContain("Result · Unverified");
+  expect(unverified).toContain("Total time in seconds · Unknown");
   await laptop.locator("#prepare").click();
   await expect(laptop.locator("output")).toHaveText(/Copy ready|Incomplete/, {
     timeout: 20000,
@@ -97,6 +100,20 @@ test("recover practice files independently after closing the source profile", as
         await clean(page);
         results.push(JSON.parse((await out.getAttribute("data-metrics"))!));
         if (i === 0) {
+          await page.getByLabel("Native file picker").selectOption("Blocked");
+          await page.getByLabel(/Total time including/).fill("130");
+          const report = await download(page, "#save-report");
+          expect(report.toString()).toContain(
+            "Synthetic records, rollback and cleanup checked",
+          );
+          expect(report.toString()).toContain("Native file picker · Blocked");
+          expect(report.toString()).toContain("Total time in seconds · 130");
+          expect(report.toString()).toMatch(/Unlock in ms · [0-9]+/);
+          expect(report.toString()).not.toMatch(
+            /WILL-PRACTICE|synthetic\.will|Practice note|file:\/\/|blob:/i,
+          );
+          expect(report.includes(proof.subarray(17))).toBe(false);
+          await clean(page);
           await page.addStyleTag({ content: "html{font-size:200%}" });
           expect(
             await page.evaluate(() => document.documentElement.scrollWidth),
@@ -166,6 +183,9 @@ test("recover practice files independently after closing the source profile", as
     await expect(wrong.getByRole("status")).toContainText("Incomplete", {
       timeout: 15000,
     });
+    const report = (await download(wrong, "#save-report")).toString();
+    expect(report).toContain("Result · Incomplete");
+    expect(report).toContain("Unlock in ms · Unknown");
     await clean(wrong);
   } finally {
     await wrong.context().close();
@@ -183,7 +203,7 @@ test("practice bundles and recovery materials stay outside application builds", 
       if (!/\.(m?js|html|map)$/i.test(file)) continue;
       const text = await readFile(join(root, file), "utf8");
       expect(
-        /WILL-PRACTICE-33|test-vault-bench-|test-vault-only|WILL-DRAFT-LAB-34|Fixture-only report 34|draftLab/.test(
+        /WILL_OS_V36_TRIAL|WILL-PRACTICE-33|test-vault-bench-|test-vault-only|WILL-DRAFT-LAB-34|Fixture-only report 34|draftLab/.test(
           text,
         ),
         file,

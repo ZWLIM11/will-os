@@ -21,3 +21,22 @@ export async function records(p: Page, insert: Row[] = []) {
     insert,
   );
 }
+
+// Detect identical writes that a final row comparison would miss.
+export function countWrites(clean: Page) {
+  return clean.evaluateHandle(() => {
+    const counts = { writes: 0 };
+    for (const method of ["put", "add", "delete", "clear"] as const) {
+      const original = IDBObjectStore.prototype[method];
+      Object.defineProperty(IDBObjectStore.prototype, method, {
+        configurable: true,
+        writable: true,
+        value(this: IDBObjectStore, ...args: unknown[]) {
+          if (this.name === "rows") counts.writes++;
+          return Reflect.apply(original, this, args);
+        },
+      });
+    }
+    return counts;
+  });
+}

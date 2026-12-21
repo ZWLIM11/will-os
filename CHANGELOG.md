@@ -1,5 +1,10 @@
 # WILL OS releases
 
+## V3.6 D · Independent restore checks
+
+- Verify ordinary encrypted export and recovery across a full receiver browser restart with all categories populated. Compare every record, link and attachment and count writes.
+- Check a separate local sign-in after closing the source. Add an optional offline worksheet that downloads a Markdown trial report without collecting personal entries.
+
 ## V3.6 C · Backup content comparison
 
 - Distinguish a successful file open from the contents of a full backup. Count missing, changed and file-only records in English and Chinese without revealing titles.

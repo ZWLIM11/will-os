@@ -21,7 +21,7 @@ const keep = [
   make("agenda", { status: "Open" }),
   make("document", { file: "data:application/pdf;base64,JVBERi0=" }),
 ];
-import { records } from "./records";
+import { records, countWrites } from "./records";
 async function open(
   p: Page,
   rows: Row[],
@@ -309,21 +309,7 @@ test("ordinary full export restores linked records after source closure", async 
     };
     await expect(transfer.getByText(/No backup selected/)).toBeVisible();
     expect(await records(clean)).toHaveLength(0);
-    const writes = await clean.evaluateHandle(() => {
-      const counts = { writes: 0 };
-      for (const method of ["put", "add", "delete", "clear"] as const) {
-        const original = IDBObjectStore.prototype[method];
-        Object.defineProperty(IDBObjectStore.prototype, method, {
-          configurable: true,
-          writable: true,
-          value(this: IDBObjectStore, ...args: unknown[]) {
-            if (this.name === "rows") counts.writes++;
-            return Reflect.apply(original, this, args);
-          },
-        });
-      }
-      return counts;
-    });
+    const writes = await countWrites(clean);
     await password.fill(pass);
     await pick.dispatchEvent("cancel");
     expect((await password.inputValue()).length).toBe(0);

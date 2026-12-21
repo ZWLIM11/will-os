@@ -1,10 +1,11 @@
 import { practiceBrowser } from "./practice-browser.mjs";
+import { worksheet, reportScript } from "./trial-report.mjs";
 import { build } from "vite";
 import { writeFile, mkdir } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-export async function lossCheck(path) {
+export async function lossCheck(path, withReport = false) {
   const out = await build({
     configFile: false,
     envFile: false,
@@ -37,8 +38,9 @@ section,output{display:block;padding:1.1rem;border-radius:16px;background:#1e202
 button,input,a{font:inherit;min-height:44px;max-width:100%;display:block;margin:.6rem 0;padding:.65rem;border:1px solid #73777b;border-radius:9px;color:inherit}
 input{width:100%}button{color:#181919;background:#f4f1e9;cursor:pointer}button:disabled{opacity:.65}a{color:#e1d0ae}h2{margin:0}
 :focus-visible{outline:3px solid #96ceff;outline-offset:3px}
+${withReport ? "#worksheet input,#worksheet select{color-scheme:dark;display:block;width:100%;min-height:44px;margin:.35rem 0 1rem;padding:.5rem;color:inherit;background:#101112;border:1px solid #938b78;border-radius:9px;font:inherit}" : ""}
 </style><main>
-<small>W I L L .　 /　 3.4　 /　 OFFLINE</small>
+<small>W I L L .　 /　 ${withReport ? "3.6" : "3.4"}　 /　 OFFLINE</small>
 <h1>Practice losing a laptop</h1>
 <p>Use a disposable browser profile and synthetic files only. Never select personal backups, passwords or real recovery codes. Signing in cannot recreate a missing backup.</p>
 <p>If Check this browser does nothing, record “Viewer blocked”. Do not upload this kit.</p>
@@ -54,7 +56,9 @@ input{width:100%}button{color:#181919;background:#f4f1e9;cursor:pointer}button:d
 <label>Separate practice proof<input id="paper" type="file" accept=".willproof" disabled></label>
 <button id="restore" disabled>Run recovery check</button></section>
 <p>Reload in a fresh disposable profile to repeat. A practice pass does not authorize migration or confirm recovery of personal files.</p>
+${withReport ? worksheet : ""}
 </main><script>
+${withReport ? reportScript : ""}
 (${practiceBrowser.toString()})(()=>{
 ${code}
 });
@@ -66,7 +70,10 @@ if (
   resolve(process.argv[1]) === fileURLToPath(import.meta.url)
 )
   await lossCheck(
-    process.argv.includes("--v34")
-      ? "test-results/WILL_OS_V34_RECOVERY.html"
-      : "test-results/WILL_OS_V33_RECOVERY.html",
+    process.argv.includes("--v36")
+      ? "test-results/WILL_OS_V36_RECOVERY.html"
+      : process.argv.includes("--v34")
+        ? "test-results/WILL_OS_V34_RECOVERY.html"
+        : "test-results/WILL_OS_V33_RECOVERY.html",
+    process.argv.includes("--v36"),
   );

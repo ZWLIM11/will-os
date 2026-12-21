@@ -24,6 +24,31 @@ The preview counts records missing from the file, present only in it or differin
 
 Use tests/backup-status.spec.ts, sanctuary.spec.ts, recovery.spec.ts, overview-access.spec.ts and unit.test.ts. Verify the phone result without opening record previews. Stop if a preview writes workspace rows, preselects incoming records or presents stale contents as matching. Revert C to ad5ebf6 retaining all files. The backup format is unchanged.
 
-## Remaining scope
+## D · Recovery after a browser restart
 
-- D · Exercise persistent-profile restart and independent retrieval separately. Retain the [physical phone worksheet](V35_SANCTUARY.md) and disclose any unattempted trials.
+Run the normal Windows setup with Node 24 and the project's existing dependencies. After npm run build and npm run build:private, run the following checks one browser at a time. The test server uses local ports. Run the generators after browser checks because Playwright clears test-results.
+
+```powershell
+npm run test:e2e -- tests/restart.spec.ts tests/private.spec.ts tests/recovery.spec.ts tests/loss.spec.ts
+$env:WILL_BROWSER = "edge"
+npm run test:e2e -- tests/restart.spec.ts tests/private.spec.ts tests/recovery.spec.ts tests/loss.spec.ts
+Remove-Item Env:WILL_BROWSER
+npm run rehearsal:v34
+npm run rehearsal:v36
+```
+
+### What each test proves
+
+- **Ordinary encrypted file** · tests/restart.spec.ts seeds synthetic rows in IndexedDB, exports through Settings, saves a real .will file in an isolated temporary directory and closes the source context. The receiver opens that file from disk. Both pages of the review queue must start unchecked. Preview makes zero workspace writes. Confirmed import makes one write per row. The persistent receiver closes completely. A new browser process opens the same disposable profile and compares all IDs, values, links, timestamps and attachment bytes. Reopening the file must produce zero additional writes. The temporary directory and test profile are removed after the test.
+- **Coverage** · tests/ordinary-fixture.ts populates all 36 categories with 39 rows. Agenda includes a completed weekly task and next occurrence. Finance includes a subscription and its payment. Journal includes a linked snapshot and saved report. The fixture includes a bilingual note and revision, a generated 1024 × 768 PNG, PDF archive entries, linked inventory, a Codex planning project and its related records. This checks backup round trips. It does not exercise every editor or the full file size limit.
+- **Account access** · tests/private.spec.ts uses a disposable local owner service. Save one synthetic task, close the source and sign in with a fresh isolated browser. The new profile must be empty and offer import. This does not test live Cloudflare account recovery, forgotten passwords or the loss of a physical device.
+- **Practice only** · tests/loss.spec.ts exercises the offline practice format including failed and interrupted attempts. This is a separate 1,002-record exercise. Its test preferences and sample draft do not change ordinary export exclusions.
+
+### Phone drill
+
+1. Open test-results/WILL_OS_V36_RECOVERY.html locally in a disposable laptop profile. Check this browser, then create the synthetic practice files once. Keep the practice copy and separate proof independently accessible. Never provide a real password, recovery code or personal backup. Keep the HTML offline.
+2. Make the laptop unavailable. In a fresh disposable phone profile, time retrieval including the kit and both files. Test the native picker. Keep the verification in the foreground. Test lock and resume separately. Stop for a blocked viewer, insufficient storage, a failed check or incomplete cleanup. Use the [private fallback instructions](V34_RECOVERY.md) if needed.
+3. Record one attempt in the worksheet at the bottom of the kit. Download its Markdown report locally if useful. It contains only predefined outcomes and numeric metrics. Answers are temporary until downloaded. The worksheet cannot establish an independent phone pass. Record blocked viewers separately when scripting is unavailable.
+4. Repeat for three independent trials. Keep failures visible. Use [the acceptance table](V35_SANCTUARY.md) and track a separate ordinary synthetic import and independent disposable account check. Sign-in does not restore records. The practice proof cannot open an ordinary .will file.
+
+No physical trials are recorded here. Do not infer battery, screen reader or account readiness from a viewport. Retain all personal copies. Roll back D to 9299430 without changing application storage, the account or existing backup formats. Future sync and local encryption migration need independent acceptance and approval.

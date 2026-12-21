@@ -1,5 +1,9 @@
 # WILL OS
 
+## V3.6 D · Independent restore checks
+
+V3.6 A through D are implemented and tested locally on feature/v3.6-sanctuary. Read [V3.6](docs/V36_SANCTUARY.md) and the newest progress entry before resuming. Keep main and deployment unchanged absent release authorization. Use Node 24 and disposable profiles. Run restart, private, recovery and loss suites sequentially by browser. After Playwright, generate rehearsal:v34 and rehearsal:v36 last. Do not commit generated HTML, practice files, local trial reports or profiles. V3.6 adds a manual observations worksheet. Do not equate a desktop exercise or a synthetic local sign-in with phone or production acceptance.
+
 ## V3.6 C · Backup content comparison
 
 Use [C](docs/V36_SANCTUARY.md). Keep comparison counts in memory. Only compare full snapshots with validated unique IDs. A file fingerprint never establishes that current contents match. Leave import selection, replacement approval, reminder timing and transactional stale checks independent. Cover counts, peer edits during export and comparison, focus and both languages.

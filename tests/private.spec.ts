@@ -1,4 +1,5 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Page } from "@playwright/test";
+import { records } from "./records";
 import { randomBytes } from "node:crypto";
 import { ownerServer, verifier } from "../server/owner.mjs";
 import { generateKeyPair, exportJWK, SignJWT } from "jose";
@@ -150,6 +151,54 @@ test("owner login, file isolation, sign-out, expiry and cross-tab lock", async (
     ).toBeVisible();
     await context.setOffline(false);
     expect((await request.get("http://127.0.0.1:4275/app")).status()).toBe(403);
+  } finally {
+    server.closeAllConnections();
+    server.close();
+  }
+});
+test("fresh owner access after source closure does not recreate local records", async ({
+  page,
+  browser,
+}) => {
+  const phrase = randomBytes(24).toString("hex");
+  const server = ownerServer(await verifier(phrase), 4275);
+  const origin = "http://sanctuary.localhost:4275";
+  async function enter(client: Page) {
+    await client.goto(origin + "/app");
+    await expect(client).toHaveURL(origin + "/login");
+    await client.getByLabel("Owner passphrase").fill(phrase);
+    await client.getByRole("button").click();
+    await expect(
+      client.getByRole("heading", { name: "Today", level: 1 }),
+    ).toBeVisible();
+  }
+  try {
+    await enter(page);
+    await page.getByRole("button", { name: "Task", exact: true }).click();
+    const dialog = page.getByRole("dialog");
+    await dialog.getByLabel("Title").fill("Synthetic local record");
+    await dialog.getByLabel("Title").press("Enter");
+    await expect(dialog.getByRole("status")).toHaveText("Task saved.");
+    expect(await records(page)).toHaveLength(1);
+    await page.context().close();
+    const receiver = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      hasTouch: true,
+    });
+    try {
+      const clean = await receiver.newPage();
+      await enter(clean);
+      await clean.goto(origin + "/app/settings#recovery");
+      await expect(
+        clean.getByText("This browser has no local records", { exact: true }),
+      ).toBeVisible();
+      expect(await records(clean)).toHaveLength(0);
+      await expect(
+        clean.getByRole("link", { name: "Import an encrypted backup" }),
+      ).toBeVisible();
+    } finally {
+      await receiver.close();
+    }
   } finally {
     server.closeAllConnections();
     server.close();

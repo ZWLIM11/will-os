@@ -1,5 +1,15 @@
 # WILL OS · V3 continuity (legacy checklist 33/39)
 
+## V3.6 D · Independent restore checks
+
+From 9299430, added all-category synthetic export from the app, independent receiver process restart, duplicate write counts, attachment comparisons and a separate fresh local owner sign-in test. Initial Chrome checks passed. Added the optional offline V3.6 worksheet. No real files, accounts or external service changes.
+
+Integrated npm run verify passed 48 unit tests and 141 Chrome checks, lint, type checking, security, tracker consistency and builds. The optional worksheet was validated separately after the integrated run. Corrected an axe contrast failure on the time input, then passed both Chrome loss tests including six synthetic recoveries, wrong proof, interruption, redaction and build exclusion. Final static checks passed, audit returned zero advisories and both Worker dry runs passed. Existing local CertificateUnknown warnings remain unexplained. TLS settings are unchanged. The sandbox closed Edge before 16 tests could launch. All 18 focused checks passed when the group was rerun outside the sandbox in disposable profiles. Both rehearsal generators passed. The final V3.6 HTML produced a local unverified report with blocked picker marked, no horizontal overflow at 320px and 200% text, and no network requests in an offline smoke test.
+
+Milestones A 5352a8d → B ad5ebf6 → C 9299430 → D in this checkpoint are complete locally on feature/v3.6-sanctuary. No deployment, push, paid services, migration, real provider call or sync. The ordinary backup reader and format are unchanged.
+
+**Exact next action** · Follow [the V3.6 phone drill](docs/V36_SANCTUARY.md#phone-drill). Prepare the standalone kit and separate synthetic practice files. Make the laptop unavailable, then attempt physical trial 1. All three physical trials remain unattempted. Independent account access, ordinary file retrieval on an actual phone, native controls, screen readers, human typing speed and battery use remain unverified. Preserve all original files. Keep production changes, automatic sync and any migration on hold pending approval.
+
 ## V3.6 C · Backup content comparison
 
 From ad5ebf6, reproduced the obsolete verified message after a second tab added a note. Added counts and a fresh comparison action. Added a guard for writes between selection and encrypted export. Initial Chrome checks passed including peer edits, cancellation, denied storage, read-only preview and four-theme reflow.
