@@ -1,5 +1,7 @@
 Verified tasks: 33/39 (task count only). Owner authorized all six local phases. See PROGRESS.md for scope, acceptance evidence and open release gates. Commit references use local tags phase-N.
 
+V3.5 · [Private Sanctuary](V35_SANCTUARY.md) — A ordinary recovery, B interrupted operations, C receiver settings, D first entry and retry. Track hardware evidence separately.
+
 Gallery Manager connects Archive to Me-Myself Photography. See docs/GALLERY.md for the administrator flow, media limits, isolated storage and test coverage. Keep local archive backups separate.
 
 

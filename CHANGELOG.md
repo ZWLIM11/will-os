@@ -1,5 +1,10 @@
 # WILL OS releases
 
+## V3.5 A · Ordinary backup recovery
+
+- Add a full encrypted export and restore test with linked rows, a dated report, attachment byte checks and a clean receiving profile.
+- Separate the Windows results, offline practice, physical phone trials and account access in the recovery worksheet. No change to the backup format or reader.
+
 ## V3.4 release · 20 December 2026 UTC
 
 Released milestones A through D at 8980843. Cloudflare served the verified Worker at 100% traffic. The protected draft experiment and offline recovery kit stay outside the production product.

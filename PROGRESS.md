@@ -1,5 +1,13 @@
 # WILL OS · V3 continuity (legacy checklist 33/39)
 
+## V3.5 A · Ordinary file recovery
+
+Started with clean main 8980843 and carried forward the release-only record e02d7f8552d36d0a2a985be139e8f637fe71d4a6 as rollback point on feature/v3.5-sanctuary. Added a full UI export, source closure, empty receiver, zero preview writes, deliberate inclusion and re-opened comparison. All 36 categories declared, eight exact rows in seven kinds including the linked PNG. Existing partial, legacy, stale, interruption and quota protections retained. No reader change.
+
+Initial test instrumentation incorrectly expected the passphrase field to remain mounted and missed cached database transactions. Switched to checking cleared or removed inputs and counting row mutations with a positive control. Sandboxed verify passed 112/113. The disposable Worker returned 503 before enrollment. Same isolated GET returned 200 outside the sandbox. Full local rerun passed lint, typecheck, 47 unit, security, builds and 113 Chrome. npm audit found zero issues. Both Wrangler dry runs, 17 Edge and rehearsal:v34 passed. Local workerd also emitted CertificateUnknown warnings. No certificate checks changed.
+
+Next implement B using ten interruptions per case and service. Physical trials 0/3, real keyboard, independent file access and disposable account recovery remain open. See [V3.5 worksheet](docs/V35_SANCTUARY.md).
+
 ## V3.4 release · 20 December 2026 UTC
 
 With owner approval, GitHub main fast-forwarded from de7b17a to [8980843](https://github.com/ZWLIM11/will-os/commit/8980843e6edb795888f68e394be86d90fff12cf6). Workers Builds reported success for this commit. Deployment 0fd4dd75-fd00-414b-aa5b-6a77d0253034 received 100% of WILL OS traffic at 17:16 UTC. Five signed-out GET checks passed. The script-free homepage and existing password login returned 200, /app redirected to /login with 303, and both /api/session and /api/gallery/owner returned 401. No production sign-in or private data action. Me-Myself was unchanged.

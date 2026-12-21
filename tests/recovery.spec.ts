@@ -1,5 +1,7 @@
 import { test, expect, type Page } from "@playwright/test";
-import { seal } from "../src/database/crypto";
+import { seal, unseal } from "../src/database/crypto";
+import { readFile } from "node:fs/promises";
+import { isDeepStrictEqual } from "node:util";
 import { kinds, type Row } from "../src/database/store";
 const phrase = "synthetic recovery fixture";
 const now = "2026-12-14T02:00:00.000Z";
@@ -25,7 +27,7 @@ async function records(p: Page, insert: Row[] = []) {
         const request = indexedDB.open("will-local-demo");
         request.onsuccess = () => {
           const db = request.result,
-            tx = db.transaction("rows", "readwrite"),
+            tx = db.transaction("rows", rows.length ? "readwrite" : "readonly"),
             store = tx.objectStore("rows");
           rows.forEach((row) => store.put(row));
           const list = store.getAll();
@@ -65,6 +67,242 @@ async function includeReviewed(p: Page) {
 test.beforeEach(async ({ page }) => {
   await page.goto("/app/settings");
   await page.getByText("Merge from another device").click();
+});
+test("ordinary full export restores linked records after source closure", async ({
+  page,
+  browser,
+  baseURL,
+}) => {
+  test.setTimeout(60000);
+  const linked = make("note", { title: "行程 Trip", body: "路线 Route" });
+  const task = make("agenda", { status: "Open", title: "Check receipts" });
+  const photo = make("photo", {
+    file: await page.evaluate(() => {
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = 2;
+      canvas.getContext("2d")!.fillRect(0, 0, 1, 2);
+      return canvas.toDataURL("image/png");
+    }),
+  });
+  const expected = await records(page, [
+    linked,
+    task,
+    photo,
+    make("inventory", { photo: photo.id }),
+    make("revision", { source: linked.id, body: "旧路线 Previous route" }),
+    make("finance", { title: "午餐 Lunch", type: "Expense", amount: "12.50" }),
+    make("journal", {
+      title: "Saved source text",
+      sourceIds: [linked.id, task.id].join(","),
+      sourceTimes: [linked.updated, task.updated].join(","),
+    }),
+    make("journal", {
+      type: "Saved report",
+      title: "Weekly totals",
+      date: "2026-12-12",
+    }),
+  ]);
+  await page.evaluate(() => {
+    localStorage.setItem("will.zone", "UTC");
+    localStorage.setItem("will.privacy", "false");
+    localStorage.setItem("will.drafts", "true");
+    localStorage.setItem(
+      "will.deletionHistory",
+      JSON.stringify([
+        { id: crypto.randomUUID(), kind: "agenda", at: Date.now() },
+      ]),
+    );
+    sessionStorage.setItem(
+      "will.capture.draft",
+      JSON.stringify({
+        type: "Task",
+        form: {
+          title: "Unsaved local example",
+          body: "",
+          amount: "",
+          date: "2026-12-14",
+        },
+      }),
+    );
+  });
+  await page.reload();
+  await expect(page.getByText("journal (2)", { exact: true })).toBeVisible();
+  await expect(page.getByText(/Full workspace · 36 of 36/)).toBeVisible();
+  const pass = crypto.randomUUID();
+  await page.getByLabel("Backup passphrase").fill(pass);
+  const start = Date.now();
+  const download = page.waitForEvent("download");
+  await page.getByText("Export encrypted backup", { exact: true }).click();
+  const file = await download;
+  expect(file.suggestedFilename()).toBe("backup.will");
+  const buffer = await readFile(await file.path());
+  const end = Date.now();
+  expect(
+    await page.evaluate(
+      () =>
+        !!localStorage.getItem("will.fullEvidence") &&
+        !!sessionStorage.getItem("will.capture.draft"),
+    ),
+  ).toBe(true);
+  await page.context().close();
+  expect(page.isClosed()).toBe(true);
+  const image = await unseal(new Blob([Uint8Array.from(buffer)]), pass);
+  if (image.version !== 2) throw Error("Expected ordinary v2 file");
+  expect(Date.parse(image.created)).toBeGreaterThanOrEqual(start);
+  expect(Date.parse(image.created)).toBeLessThanOrEqual(end);
+  expect(image.coverage.slice().sort()).toEqual([...kinds].sort());
+  expect(
+    isDeepStrictEqual(
+      image.rows.sort((a, b) => (a.id < b.id ? -1 : 1)),
+      expected,
+    ),
+  ).toBe(true);
+
+  const receiver = await browser.newContext({ baseURL });
+  try {
+    const clean = await receiver.newPage();
+    await clean.goto("/app/settings#transfer");
+    const transfer = clean.locator("#transfer");
+    const password = transfer.getByLabel("Transfer passphrase");
+    const pick = transfer.getByLabel("Open transfer");
+    const confirm = transfer.getByText("Confirm merge");
+    const selectFile = async (bytes = buffer, phrase = pass) => {
+      await password.fill(phrase);
+      await pick.setInputFiles({
+        name: "ordinary.will",
+        mimeType: "application/octet-stream",
+        buffer: bytes,
+      });
+      await expect
+        .poll(() =>
+          transfer
+            .locator('input[type="password"]')
+            .evaluateAll((inputs) =>
+              inputs.every((i) => !(i as HTMLInputElement).value),
+            ),
+        )
+        .toBe(true);
+    };
+    await expect(transfer.getByText(/No backup selected/)).toBeVisible();
+    expect(await records(clean)).toHaveLength(0);
+    const writes = await clean.evaluateHandle(() => {
+      const counts = { writes: 0 };
+      for (const method of ["put", "add", "delete", "clear"] as const) {
+        const original = IDBObjectStore.prototype[method];
+        Object.defineProperty(IDBObjectStore.prototype, method, {
+          configurable: true,
+          writable: true,
+          value(this: IDBObjectStore, ...args: unknown[]) {
+            if (this.name === "rows") counts.writes++;
+            return Reflect.apply(original, this, args);
+          },
+        });
+      }
+      return counts;
+    });
+    await password.fill(pass);
+    await pick.dispatchEvent("cancel");
+    expect((await password.inputValue()).length).toBe(0);
+    expect(await records(clean)).toHaveLength(0);
+    for (const bad of ["truncated", "wrong"]) {
+      if (bad === "truncated") await selectFile(buffer.subarray(0, -1));
+      else await selectFile(buffer, crypto.randomUUID());
+      await expect(transfer.getByText(/Cannot verify this file/)).toBeVisible();
+      expect(await records(clean)).toHaveLength(0);
+    }
+    await selectFile();
+    await expect(
+      transfer.getByText(/Other full file checked separately/),
+    ).toBeVisible();
+    const stamp = await clean.evaluate(
+      (created) =>
+        new Date(created).toLocaleString("en-GB", {
+          dateStyle: "medium",
+          timeStyle: "medium",
+          timeZone: "Asia/Kuala_Lumpur",
+        }),
+      image.created,
+    );
+    await expect(transfer).toContainText(stamp);
+    await transfer.getByText("What this backup leaves out").click();
+    await expect(transfer.getByText(/Excluded categories/)).toContainText(
+      "None",
+    );
+    await expect(
+      transfer.getByText(/Settings, deletion history/),
+    ).toBeVisible();
+    await expect(transfer.getByText(/Hosted gallery/)).toBeVisible();
+    await expect(transfer.getByText("All categories included")).toBeVisible();
+    await transfer.getByText(/deletion history uncertain/).click();
+    const checks = transfer.locator(".queue-review input");
+    await expect(checks).toHaveCount(expected.length);
+    await expect(transfer.locator(".queue-review input:checked")).toHaveCount(
+      0,
+    );
+    await expect(confirm).toBeDisabled();
+    await transfer.getByLabel(/Include revision/).check();
+    await expect(transfer.getByText(/A linked note is missing/)).toBeVisible();
+    await expect(confirm).toBeDisabled();
+    await transfer.getByText(/Include all reviewed items/).click();
+    await expect(transfer.getByText(/8 additions/)).toBeVisible();
+    await expect(transfer.getByRole("alert")).toHaveCount(0);
+    await expect(transfer).not.toContainText(linked.v.title);
+    expect(await writes.evaluate((x) => x.writes)).toBe(0);
+    expect(await records(clean)).toHaveLength(0);
+    clean.once("dialog", (d) => d.accept());
+    await confirm.click();
+    await expect(
+      transfer.getByText(/Merged successfully.*Verified 8 records/),
+    ).toBeVisible();
+    expect(await writes.evaluate((x) => x.writes)).toBe(expected.length);
+    await clean.close();
+    const reopened = await receiver.newPage();
+    await reopened.goto("/app/settings#transfer");
+    await expect(
+      reopened.getByText("journal (2)", { exact: true }),
+    ).toBeVisible();
+    const restored = await records(reopened);
+    expect(isDeepStrictEqual(restored, expected)).toBe(true);
+    const bytes = (row: Row) => Buffer.from(row.v.file.split(",")[1], "base64");
+    expect(
+      bytes(restored.find((r) => r.id === photo.id)!).equals(bytes(photo)),
+    ).toBe(true);
+    expect(
+      await reopened.evaluate(() => ({
+        sourceKeys: [
+          "zone",
+          "privacy",
+          "drafts",
+          "deletionHistory",
+          "fullEvidence",
+          "matchedFull",
+        ].filter((k) => localStorage.getItem("will." + k) !== null),
+        draft: !!sessionStorage.getItem("will.capture.draft"),
+        localCheck: localStorage
+          .getItem("will.otherVerification")
+          ?.startsWith("Other full file"),
+        imported: !!localStorage.getItem("will.recovered"),
+      })),
+    ).toEqual({
+      sourceKeys: [],
+      draft: false,
+      localCheck: true,
+      imported: true,
+    });
+    await reopened.getByLabel("Transfer passphrase").fill(pass);
+    await reopened.getByLabel("Open transfer").setInputFiles({
+      name: "repeat.will",
+      mimeType: "application/octet-stream",
+      buffer,
+    });
+    await expect(
+      reopened.getByText(/Latest full export verified/),
+    ).toBeVisible();
+    await expect(reopened.getByText("Confirm merge")).toBeDisabled();
+    expect(isDeepStrictEqual(await records(reopened), expected)).toBe(true);
+  } finally {
+    await receiver.close();
+  }
 });
 test("partial recovery preserves unrelated categories, rejects stale previews and verifies conflicts", async ({
   page,

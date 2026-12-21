@@ -1,5 +1,9 @@
 # WILL OS
 
+## V3.5 · Private Sanctuary
+
+The owner requested A through D locally, in sequence. Continue on feature/v3.5-sanctuary from the V3.4 release record e02d7f8. Follow docs/V35_SANCTUARY.md. Preserve unrelated work. Test each checkpoint with npm run verify, npm audit, both Worker dry runs and focused Edge. Run the V3.4 rehearsal generator last. Keep ordinary .will tests, practice kits, hardware trials and account access separate. Use disposable profiles and local synthetic fixtures. Keep generated materials, personal content and secrets out of commits, traces and logs. No push, deployment, paid access, real account, live upload, companion turn, enrollment, migration or sync in this scope.
+
 ## V3.4 release · 20 December 2026 UTC
 
 V3.4 shipped from GitHub main at 8980843 after owner approval. This supersedes the local-only release instructions below for V3.4. Carry this release record forward from docs/v3.4-release. Production draft encryption remains off. Keep new releases, enrollment, migration and sync subject to separate owner approval.

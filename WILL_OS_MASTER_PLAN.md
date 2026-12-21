@@ -1,5 +1,9 @@
 # WILL OS — Master Product & Engineering Plan
 
+## V3.5 · Can I get my work back?
+
+Use docs/V35_SANCTUARY.md for sequential milestones A–D. Verify ordinary encrypted recovery, resolve interrupted operations without repeating them, guide receiver setup and measure bilingual first capture. Preserve existing formats, approvals, privacy, public identity, Me-Myself and the four themes. Keep physical acceptance and production decisions separate.
+
 ## V3.4 · Recovery and daily reliability
 
 Follow docs/V34_RECOVERY.md for local milestones A through D, combining device-loss guidance with the V3.3 review findings. Keep the deployment, live vault, enrollment and sync on separate approval paths.

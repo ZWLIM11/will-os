@@ -1,5 +1,7 @@
 # Recovery runbook
 
+See [V3.5 ordinary recovery](V35_SANCTUARY.md) for the independent receiver test, physical trials and account access boundaries.
+
 See [V3.4 device loss and offline diagnostics](V34_RECOVERY.md) before practicing recovery.
 
 See the [offline practice guide](V33_RECOVERY.md) for the separate synthetic exercise and hold decision.
