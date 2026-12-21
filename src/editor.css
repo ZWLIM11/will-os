@@ -39,6 +39,14 @@
   display: grid;
   gap: 10px;
 }
+.capture-decision {
+  display: grid;
+  gap: 12px;
+  overflow-wrap: anywhere;
+}
+.capture-decision button {
+  white-space: normal;
+}
 .capture-sheet p {
   font-size: 0.94rem;
 }

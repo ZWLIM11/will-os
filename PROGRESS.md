@@ -1,5 +1,13 @@
 # WILL OS · V3 continuity (legacy checklist 33/39)
 
+## V3.6 B · Draft decisions and local dates
+
+From 5352a8d, reproduced the false discard and stale date with synthetic browser tests. Implemented explicit tab draft choices, guarded removal, date rollover and monthly filter behavior. Six new checks passed initially. Narrowed a test selector matching multiple phrases and added two more cases. Real touch and human timing are unmeasured.
+
+Passed lint, types, 47 unit, security and tracker, builds, both Worker dry runs, dependency audit (zero advisories), 43 focused Chrome and 25 focused Edge tests and rehearsal:v34. An additional offline four-theme check at 320px and 200% root text had zero horizontal overflow in the close dialog and default focus on Keep editing.
+
+**Exact next action** · Reproduce the stale backup result in C. D and hardware acceptance remain open.
+
 ## V3.6 A · Recurring task completion
 
 Started feature/v3.6-sanctuary from 4577388 including the V3.5 rollout record. Reproduced a missing successor through Edit before changing code. All three completion paths now use the same transaction. Historical completed entries are untouched. See [V3.6](docs/V36_SANCTUARY.md).

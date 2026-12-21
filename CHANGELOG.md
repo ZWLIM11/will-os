@@ -1,5 +1,10 @@
 # WILL OS releases
 
+## V3.6 B · Draft decisions and local dates
+
+- Show which entries will be lost before closing quick capture. Keep an opted-in converted tab draft or explicitly discard it. Warn on blocked removal.
+- Update untouched dates and the default spending month across midnight. Preserve selected dates, historical filters, unsaved entries and retries.
+
 ## V3.6 A · Recurring task completion
 
 - Apply edited dates and repeat settings when completing an open task. Link the next occurrence transactionally and show its date on Calendar and Today.

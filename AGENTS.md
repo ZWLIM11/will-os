@@ -1,5 +1,9 @@
 # WILL OS
 
+## V3.6 B · Draft decisions and local dates
+
+See [B](docs/V36_SANCTUARY.md). Run tests/capture-choice.spec.ts and the existing retry, editor and transaction tests. Keep the active and parked draft identities separate from unrelated retained copies. Do not persist expenses or journals. A deliberate date, unsaved input and a failed write survive rollover. Test with the workspace time zone.
+
 ## V3.6 A · Recurring task completion
 
 Use [the V3.6 procedure](docs/V36_SANCTUARY.md) and latest PROGRESS entry. Local A through D in sequence from 4577388. Keep the two master plans identical. Inspect npm run check:cloudflare for dry runs only. Run lint, types, unit, security, audit, builds, relevant Chrome and Edge checks per checkpoint. Run rehearsal:v34 after browser suites. Use disposable fixtures only and log no personal contents or secrets. No release, live uploads, provider calls, migration, sync or paid access. Route open-to-done edits through complete and preserve the persisted successor link. See tests/recurrence.spec.ts.

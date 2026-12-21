@@ -30,12 +30,16 @@ test("mobile capture keeps types private, guards close and survives simulated ke
   expect(
     await page.evaluate(() => JSON.stringify([sessionStorage, localStorage])),
   ).not.toContain("Private test expense");
-  page.once("dialog", (a) => a.dismiss());
   await page.keyboard.press("Escape");
+  await expect(d.getByText(/^Unsaved entries ·/)).toContainText("Expense");
+  await d.getByText("Keep editing").click();
   await expect(title).toHaveValue("Private test expense");
-  page.once("dialog", (a) => a.accept());
   await d.getByText("Cancel", { exact: true }).click();
+  await d.getByText("Discard all unsaved entries").click();
   await expect(d).toHaveCount(0);
+  expect(
+    await page.evaluate(() => sessionStorage.getItem("will.capture.draft")),
+  ).toBeNull();
   await page.reload();
   await page.getByRole("button", { name: "Expense", exact: true }).click();
   await expect(title).toHaveValue("");

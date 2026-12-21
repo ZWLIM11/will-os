@@ -24,7 +24,10 @@ const draftKey = "will.capture.draft";
 function blank() {
   return { title: "", date: day(), body: "", amount: "" };
 }
-type Draft = ReturnType<typeof blank>;
+type Draft = ReturnType<typeof blank> & { pinned?: boolean };
+function changed(d: Draft) {
+  return !!(d.title || d.body || d.amount || d.pinned);
+}
 function safeDraft() {
   try {
     const data = JSON.parse(sessionStorage.getItem(draftKey) || "null");
@@ -44,7 +47,10 @@ export function CaptureTools() {
   const amountError = zh
     ? "请输入有效的马币金额，最多两位小数。"
     : "Enter a valid MYR amount with up to two decimal places.";
-  const openedDay = useRef("");
+  const [today, refreshDay] = useState(day);
+  const [closing, ask] = useState(false);
+  const [storageWarning, warn] = useState(false);
+  const keepEditing = useRef<HTMLButtonElement>(null);
   const amountInput = useRef<HTMLInputElement>(null),
     writing = useRef(false),
     composing = useRef(false);
@@ -53,7 +59,7 @@ export function CaptureTools() {
   const dialog = useRef<HTMLDialogElement>(null),
     titleInput = useRef<HTMLInputElement>(null),
     [type, choose] = useState<Capture>("Task"),
-    [form, edit] = useState(blank),
+    [form, edit] = useState<Draft>(blank),
     [msg, report] = useState(""),
     [retry, offerRetry] = useState(false),
     [busy, wait] = useState(false),
@@ -62,19 +68,45 @@ export function CaptureTools() {
     [recovery, recover] = useState(safeDraft);
   const masked = usePref("privacy", "true") === "true",
     drafts = usePref("drafts") === "true";
-  function changed(d: Draft) {
-    return !!(d.title || d.body || d.amount || d.date !== openedDay.current);
+  const pending = Object.entries({ ...parked, [type]: form }).filter(([, d]) =>
+    changed(d),
+  );
+  const dirty = visible && pending.length > 0;
+  const retained =
+    drafts && recovery && pending.find(([, d]) => d === recovery.form);
+  const retainedType: Capture =
+    retained && retained[0] === "Note" ? "Note" : "Task";
+  function keepCopy() {
+    if (!retained || !recovery) return;
+    if (recovery.type !== retainedType) {
+      const copy = { type: retainedType, form: recovery.form };
+      try {
+        sessionStorage.setItem(draftKey, JSON.stringify(copy));
+        recover(copy);
+      } catch {
+        ask(false);
+        report(
+          zh
+            ? "无法保留转换后的草稿。"
+            : "This tab cannot keep the converted draft.",
+        );
+        return;
+      }
+    }
+    dialog.current?.close();
   }
-  const dirty =
-    visible && (changed(form) || Object.values(parked).some(changed));
+  const pendingNames = pending
+    .map(([name]) =>
+      zh
+        ? { Task: "任务", Note: "笔记", Expense: "支出", Journal: "日记" }[name]
+        : name,
+    )
+    .join(zh ? "、" : ", ");
   useEdits(dirty, busy);
   function close() {
-    if (
-      !writing.current &&
-      (!dirty ||
-        confirm("Close and discard unsaved changes across capture types?"))
-    )
-      dialog.current?.close();
+    if (writing.current) return;
+    if (dirty) ask(!closing);
+    else dialog.current?.close();
   }
   function switchType(next: Capture) {
     const previous = { ...parked, [type]: form };
@@ -88,7 +120,14 @@ export function CaptureTools() {
     park(previous);
     // Keep the draft identity across compatible conversions. A parked or
     // unrelated tab draft must survive the next successful write.
-    edit(restored ?? (compatible ? form : { ...blank(), date: form.date }));
+    edit(
+      restored ??
+        (compatible
+          ? form
+          : form.pinned
+            ? { ...blank(), date: form.date, pinned: true }
+            : blank()),
+    );
     offerRetry(false);
     choose(next);
     remember(undefined);
@@ -97,10 +136,13 @@ export function CaptureTools() {
   function clear() {
     try {
       sessionStorage.removeItem(draftKey);
+      warn(false);
+      recover(undefined);
+      return true;
     } catch {
-      /* Tab storage may be unavailable. */
+      warn(true);
+      return false;
     }
-    recover(undefined);
   }
   useEffect(() => {
     if (!drafts) clear();
@@ -109,7 +151,8 @@ export function CaptureTools() {
     function show(e: Event) {
       const target = (e as CustomEvent<Capture>).detail;
       if (dialog.current?.open || !Object.hasOwn(captures, target)) return;
-      openedDay.current = day();
+      refreshDay(day());
+      ask(false);
       choose(target);
       offerRetry(false);
       edit(blank());
@@ -121,11 +164,23 @@ export function CaptureTools() {
     return () => window.removeEventListener("will-capture", show);
   }, []);
   useEffect(() => {
-    if (visible) {
+    if (visible && !closing) {
       dialog.current?.showModal();
       (type === "Expense" ? amountInput : titleInput).current?.focus();
-    }
-  }, [visible, type]);
+    } else if (closing) keepEditing.current?.focus();
+  }, [visible, type, closing]);
+  useEffect(() => {
+    if (!visible) return;
+    const refresh = () => refreshDay(day());
+    const interval = setInterval(refresh, 30000);
+    window.addEventListener("pageshow", refresh);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      clearInterval(interval);
+      window.removeEventListener("pageshow", refresh);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, [visible]);
   useLayoutEffect(() => {
     if (undo && dialog.current?.open) {
       (type === "Expense" ? amountInput : titleInput).current?.focus();
@@ -181,6 +236,11 @@ export function CaptureTools() {
   }, [visible]);
   const invalidAmount = type === "Expense" && msg === amountError;
   function change(next: Draft) {
+    // Timers can be paused while the browser is in the background.
+    if (!changed(form) && !next.pinned) {
+      next.date = day();
+      refreshDay(next.date);
+    }
     offerRetry(false);
     edit(next);
     remember(undefined);
@@ -193,6 +253,7 @@ export function CaptureTools() {
         }
         const candidate = { form: next, type };
         sessionStorage.setItem(draftKey, JSON.stringify(candidate));
+        warn(false);
         recover(candidate);
       } catch {
         report("This tab cannot save drafts.");
@@ -226,8 +287,9 @@ export function CaptureTools() {
           e.preventDefault();
           close();
         }}
-        aria-labelledby="capture-title"
+        aria-labelledby={closing ? "capture-decision" : "capture-title"}
         onClose={() => {
+          ask(false);
           park({});
           composing.current = false;
           mount(false);
@@ -236,8 +298,68 @@ export function CaptureTools() {
           remember(undefined);
         }}
       >
+        {visible && storageWarning && (
+          <p role="alert">
+            {zh
+              ? "无法删除草稿。此标签页可能仍保留未加密的副本。"
+              : "Could not remove the draft. This tab may still contain an unencrypted copy."}
+          </p>
+        )}
+        {visible && closing && (
+          <div className="capture-decision" lang={zh ? "zh-Hans" : "en"}>
+            <h2 id="capture-decision">
+              {zh ? "关闭快速记录？" : "Close quick capture?"}
+            </h2>
+            <p>
+              {zh ? "未保存的内容" : "Unsaved entries"} · {pendingNames}
+            </p>
+            {retained && (
+              <p>
+                {zh
+                  ? "仅可保留此标签页中未加密的" +
+                    (retainedType === "Task" ? "任务" : "笔记") +
+                    "草稿。其他未保存的内容将丢失。"
+                  : "Only the " +
+                    retainedType.toLowerCase() +
+                    " draft can stay in this tab, unencrypted. Other unsaved entries will be lost."}
+              </p>
+            )}
+            {!retained && drafts && recovery && (
+              <p>
+                {zh
+                  ? "之前保留的草稿不会被删除。"
+                  : "Your previously retained tab draft will stay."}
+              </p>
+            )}
+            <button ref={keepEditing} onClick={() => ask(false)}>
+              {zh ? "继续编辑" : "Keep editing"}
+            </button>
+            {retained && (
+              <button onClick={keepCopy}>
+                {zh ? "关闭并保留此标签页草稿" : "Close and keep tab draft"}
+              </button>
+            )}
+            <button
+              onClick={() => {
+                if (!retained || clear()) dialog.current?.close();
+              }}
+            >
+              {pending.length > 1
+                ? zh
+                  ? "放弃所有未保存的内容"
+                  : "Discard all unsaved entries"
+                : retained
+                  ? zh
+                    ? "放弃此草稿"
+                    : "Discard this draft"
+                  : zh
+                    ? "放弃未保存的内容"
+                    : "Discard unsaved entry"}
+            </button>
+          </div>
+        )}
         {visible && (
-          <>
+          <div hidden={closing}>
             <div className="between">
               <h2 id="capture-title">Quick capture</h2>
               <button onClick={close}>Close</button>
@@ -299,7 +421,10 @@ export function CaptureTools() {
                   report("Add a title.");
                   return;
                 }
-                const v: Values = { title: form.title.trim(), date: form.date };
+                const v: Values = {
+                  title: form.title.trim(),
+                  date: form.date,
+                };
                 if (type === "Task")
                   Object.assign(v, {
                     type: "Task",
@@ -321,7 +446,7 @@ export function CaptureTools() {
                   const record = await save(captures[type], v);
                   if (form === recovery?.form) clear();
                   offerRetry(false);
-                  openedDay.current = day();
+                  refreshDay(day());
                   edit(blank());
                   remember(record);
                   report(
@@ -399,10 +524,30 @@ export function CaptureTools() {
                     type="date"
                     required
                     max="9999-12-31"
-                    value={form.date}
-                    onChange={(e) => change({ ...form, date: e.target.value })}
+                    value={changed(form) ? form.date : today}
+                    onChange={(e) =>
+                      change({ ...form, date: e.target.value, pinned: true })
+                    }
                   />
                 </label>
+                {changed(form) && !form.pinned && form.date !== today && (
+                  <div className="row">
+                    <button
+                      type="button"
+                      onClick={() => change({ ...form, pinned: true })}
+                    >
+                      {(zh ? "保留 " : "Keep ") + form.date}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        change({ ...form, pinned: true, date: day() })
+                      }
+                    >
+                      {(zh ? "使用 " : "Use ") + today}
+                    </button>
+                  </div>
+                )}
 
                 <details key={type}>
                   <summary>Details</summary>
@@ -465,6 +610,11 @@ export function CaptureTools() {
               </div>
             </form>
             {!retry && !invalidAmount && <p role="status">{msg}</p>}
+            {undo?.kind === "finance" && (
+              <p>
+                {zh ? "已保存在此设备" : "Saved on this device"} · {undo.v.date}
+              </p>
+            )}
             {undo && (
               <button
                 disabled={busy}
@@ -501,7 +651,7 @@ export function CaptureTools() {
               Other unsaved edits can be lost when the tab closes. Never enter
               passwords.
             </p>
-          </>
+          </div>
         )}
       </dialog>
     </>

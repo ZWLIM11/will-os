@@ -145,11 +145,19 @@ export function Daily() {
     zone = usePref("zone", "Asia/Kuala_Lumpur"),
     zh = usePref("language") === "中文",
     today = day(now, zone),
-    [month, pick] = useState(today.slice(0, 7)),
+    [chosenMonth, pick] = useState(""),
+    month = chosenMonth || today.slice(0, 7),
     masked = usePref("privacy", "true") === "true";
   useEffect(() => {
-    const interval = setInterval(() => clock(new Date()), 30000);
-    return () => clearInterval(interval);
+    const refresh = () => clock(new Date());
+    const interval = setInterval(refresh, 30000);
+    window.addEventListener("pageshow", refresh);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      clearInterval(interval);
+      window.removeEventListener("pageshow", refresh);
+      document.removeEventListener("visibilitychange", refresh);
+    };
   }, []);
   const { rows, failed, loading } = useRowRead([
     "agenda",
@@ -277,9 +285,14 @@ export function Daily() {
         <input
           type="month"
           value={month}
-          onChange={(e) => pick(e.target.value || today.slice(0, 7))}
+          onChange={(e) => pick(e.target.value)}
         />
       </label>
+      {chosenMonth && (
+        <button onClick={() => pick("")}>
+          {zh ? "返回本月" : "Follow current month"}
+        </button>
+      )}
       <h3>{masked ? "Amounts hidden" : rm(cash(spending).expenses)}</h3>
       {!masked &&
         spending.slice(0, 2).map((r) => (
