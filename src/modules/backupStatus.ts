@@ -13,7 +13,7 @@ import {
   workspaceRevision,
   workspaceIndex,
   kinds,
-  sameRows,
+  sameRow,
   type Row,
 } from "../database/store";
 import type { BackupImage } from "../database/crypto";
@@ -63,6 +63,29 @@ export function generated(info: z.infer<typeof full>) {
   set("fullEvidence", JSON.stringify(info));
   set("fullBackup", info.created);
 }
+// A fingerprint identifies a file. Only a comparison of the full rows can
+// establish that its contents cover this local snapshot.
+export function compareCoverage(local: Row[], file: Row[]) {
+  const incoming = new Map(file.map((row) => [row.id, row]));
+  let missing = 0,
+    changed = 0;
+  for (const row of local) {
+    const candidate = incoming.get(row.id);
+    if (!candidate) missing++;
+    else if (!sameRow(row, candidate)) changed++;
+  }
+  const extra = file.length - local.length + missing;
+  return {
+    missing,
+    extra,
+    changed,
+    equal: missing === 0 && extra === 0 && changed === 0,
+  };
+}
+export type Inspection =
+  | { scope: "full"; id: string; coverage: ReturnType<typeof compareCoverage> }
+  | { scope: "legacy" | "partial" };
+
 export async function inspected(
   file: Blob,
   image: BackupImage,
@@ -70,34 +93,32 @@ export async function inspected(
   current: () => boolean,
   compare: (raw: string, at: string, equal: boolean) => void,
   alive: () => boolean,
-) {
+): Promise<Inspection | undefined> {
   const at = new Date().toISOString();
   if (isComplete(image)) {
     const id = await hash(await file.arrayBuffer());
-    if (!alive()) return "";
+    if (!alive()) return;
     // Older exports have no fingerprint. Adopt only exact complete matches before any tracked export exists.
-    const equal = sameRows(rows, image.rows);
+    const coverage = compareCoverage(rows, image.rows);
+    const { equal } = coverage;
     const fresh = current();
     if (!pref("fullEvidence") && fresh && equal) {
       const info = await describe(file, image.rows, image.created);
       if (current()) generated(info);
     }
     const latest = parse(full, pref("fullEvidence"));
-    if (!alive()) return "";
+    if (!alive()) return;
     if (latest?.id === id) {
       set("matchedFull", JSON.stringify({ id, at }));
       if (fresh) compare(pref("fullEvidence"), at, equal);
-      return "Latest full export verified.";
+    } else {
+      set("otherVerification", "Other full file · " + at);
     }
+    return { scope: "full", id, coverage };
   }
-  const scope =
-    image.version === 1
-      ? "Legacy backup"
-      : isComplete(image)
-        ? "Other full file"
-        : "Partial file";
+  const scope = image.version === 1 ? "Legacy backup" : "Partial file";
   set("otherVerification", scope + " · " + at);
-  return scope + " checked separately.";
+  return { scope: image.version === 1 ? "legacy" : "partial" };
 }
 export function backupState(
   raw: string,
@@ -282,7 +303,7 @@ export function useRecoveryModel() {
     rows: Row[],
     snapshot: number,
   ) {
-    if (!mounted.current) return "";
+    if (!mounted.current) return;
     const ticket = ++generation.current;
     const alive = () => mounted.current && ticket === generation.current;
     wait(true);
@@ -307,6 +328,7 @@ export function useRecoveryModel() {
   }
   return {
     ...state,
+    revision,
     mode,
     title,
     action,

@@ -16,7 +16,14 @@ A blank date follows the workspace time zone. The first edit checks again in cas
 
 Use tests/capture-choice.spec.ts, editor-safety.spec.ts, repeat.spec.ts and transaction-safety.spec.ts. In a disposable profile on each real device type ten bilingual tasks and ten MYR expenses with the normal keyboard. Include a converted note, a cancelled discard and an entry across midnight. Use [the timing worksheet](V34_RECOVERY.md). Target nine of ten under 30 seconds per group, zero losses or duplicates, at most 10% first-entry slowdown. Stop on any unexpected recovery, deletion or date change. Revert B to 5352a8d without clearing browser data. No human trials recorded here.
 
+## C · Backup contents and file identity
+
+Reopen an ordinary synthetic full export after adding a record. The top of the preview should identify the missing record count. Create updated backup restores the full category selection and focuses Export. It never downloads automatically. Exact file reopening evidence and the reminder schedule stay separate from this in-memory comparison.
+
+The preview counts records missing from the file, present only in it or differing by timestamp, category or fields. A difference cannot establish which copy is newer. Only a complete comparison against a fresh snapshot can show a match. Another tab changing records invalidates the preview. Discard preview and compare again clears choices and returns focus to the passphrase. A write during export stops the stale download. Older and partial files retain their existing merge rules.
+
+Use tests/backup-status.spec.ts, sanctuary.spec.ts, recovery.spec.ts, overview-access.spec.ts and unit.test.ts. Verify the phone result without opening record previews. Stop if a preview writes workspace rows, preselects incoming records or presents stale contents as matching. Revert C to ad5ebf6 retaining all files. The backup format is unchanged.
+
 ## Remaining scope
 
-- C · Show the result of comparing current contents alongside file identity. Keep previews read-only with no automatic inclusion.
 - D · Exercise persistent-profile restart and independent retrieval separately. Retain the [physical phone worksheet](V35_SANCTUARY.md) and disclose any unattempted trials.

@@ -1,5 +1,10 @@
 # WILL OS releases
 
+## V3.6 C · Backup content comparison
+
+- Distinguish a successful file open from the contents of a full backup. Count missing, changed and file-only records in English and Chinese without revealing titles.
+- Invalidate comparisons on local changes and offer a fresh check. Stop an outdated export if the workspace changes while it is being prepared.
+
 ## V3.6 B · Draft decisions and local dates
 
 - Show which entries will be lost before closing quick capture. Keep an opted-in converted tab draft or explicitly discard it. Warn on blocked removal.

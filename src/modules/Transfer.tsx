@@ -1,8 +1,9 @@
 import { Comparison } from "./Comparison";
 import { history, key, remember } from "../database/deletion";
-import { useBackupStatus } from "./backupStatus";
-import { useLocation } from "react-router-dom";
-import { useState, useMemo, useEffect } from "react";
+import { useBackupStatus, type Inspection } from "./backupStatus";
+import { coverageMessage } from "./coverageMessage";
+import { Link, useLocation } from "react-router-dom";
+import { useState, useMemo, useEffect, useRef } from "react";
 import { useFresh } from "../app/Session";
 import { set, usePref } from "../app/prefs";
 import { unseal, seal, type BackupImage } from "../database/crypto";
@@ -31,8 +32,13 @@ type Review = {
   log: string;
   reviewedAt: number;
 };
-export function Transfer() {
+export function Transfer({ selectAll }: { selectAll: () => void }) {
   const status = useBackupStatus();
+  const passwordInput = useRef<HTMLInputElement>(null);
+  const [inspection, checked] = useState<{
+    result: Inspection;
+    revision: number;
+  }>();
   const verify = useFresh();
   const log = usePref(key);
   useEffect(() => {
@@ -88,6 +94,7 @@ export function Transfer() {
     [review, selected, take, full, past, choices, includedIds],
   );
   function reset() {
+    checked(undefined);
     compose(new Map());
     include(new Set());
     open(undefined);
@@ -133,10 +140,12 @@ export function Transfer() {
         select(included);
         try {
           const detail = await status.inspect(file, image, rows, snapshot);
-          report("File verified. No records changed. " + detail);
+          if (detail) checked({ result: detail, revision: snapshot });
         } catch {
           report(
-            "File verified. No records changed. Could not record the verification.",
+            zh
+              ? "文件已打开。未更改任何记录。无法保存检查结果。"
+              : "File opened. No records changed. Could not record the verification.",
           );
         }
       }
@@ -240,6 +249,7 @@ export function Transfer() {
         <label>
           {check ? "Checkpoint passphrase" : "Transfer passphrase"}
           <input
+            ref={check ? undefined : passwordInput}
             autoComplete="off"
             type="password"
             value={pass}
@@ -280,6 +290,9 @@ export function Transfer() {
       </>
     );
   }
+  const stale = inspection?.revision !== status.revision;
+  const result = inspection?.result;
+  const tracked = result?.scope === "full" && result.id === status.info?.id;
   return (
     <details
       tabIndex={-1}
@@ -287,6 +300,33 @@ export function Transfer() {
       open={target === "#transfer" || undefined}
     >
       <summary>Merge from another device or verify a backup</summary>
+      <p id="transfer-result" role="status">
+        {busy
+          ? zh
+            ? "正在检查…"
+            : "Checking…"
+          : msg || (result && coverageMessage(result, stale, tracked, zh))}
+      </p>
+      {!busy && !msg && stale && result && (
+        <button
+          onClick={() => {
+            reset();
+            report(
+              zh
+                ? "预览已关闭。请重新打开文件。"
+                : "Preview discarded. Reopen the file to compare again.",
+            );
+            requestAnimationFrame(() => passwordInput.current?.focus());
+          }}
+        >
+          {zh ? "放弃预览并重新比较" : "Discard preview and compare again"}
+        </button>
+      )}
+      {!busy && !msg && !stale && tracked && !result.coverage.equal && (
+        <Link to="/app/settings#export" onClick={selectAll}>
+          {zh ? "创建最新备份" : "Create updated backup"}
+        </Link>
+      )}
       <p>
         Open a trusted .will file here. Merge keeps unrelated records. Items
         deleted before tracking began or outside its limits can return.
@@ -357,7 +397,7 @@ export function Transfer() {
             <p>
               Version {review.image.version} ·{" "}
               {status.format(review.image.created)} · {review.image.rows.length}{" "}
-              records
+              {review.image.rows.length === 1 ? "record" : "records"}
             </p>
             <p>
               {isComplete(review.image)
@@ -572,9 +612,6 @@ export function Transfer() {
           </>
         )}
       </fieldset>
-      <p id="transfer-result" role="status">
-        {busy ? "Checking…" : msg}
-      </p>
       {imported && <ReceiverReview />}
     </details>
   );

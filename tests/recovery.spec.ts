@@ -89,6 +89,9 @@ for (const zh of [false, true]) {
         );
       const before = await readPrefs();
       await open(page, rows, zh);
+      await expect(page.locator("#transfer-result")).toContainText(
+        zh ? "2 条记录仅在文件中存在" : "Full workspace coverage is unknown",
+      );
       const summary = page.getByText(
         zh ? "检查此浏览器" : "Check this browser",
         { exact: true },
@@ -417,7 +420,7 @@ test("ordinary full export restores linked records after source closure", async 
       buffer,
     });
     await expect(
-      reopened.getByText(/Latest full export verified/),
+      reopened.getByText(/All backed-up categories matched/),
     ).toBeVisible();
     await expect(reopened.getByText("Confirm merge")).toBeDisabled();
     expect(isDeepStrictEqual(await records(reopened), expected)).toBe(true);
@@ -437,6 +440,9 @@ test("partial recovery preserves unrelated categories, rejects stale previews an
   await expect(page.getByText(/Cannot verify this file/)).toBeVisible();
   expect(await records(page)).toEqual(before);
   await open(page, [finance]);
+  await expect(page.locator("#transfer-result")).toContainText(
+    "Full workspace coverage is unknown.",
+  );
   await expect(page.getByLabel("Replace the entire")).toHaveCount(0);
   await includeReviewed(page);
   await page.getByText("Confirm merge").click();
@@ -469,6 +475,9 @@ test("legacy recovery and checkpoint-gated replacement, cancellation and transac
   page,
 }) => {
   await open(page, keep, false, true);
+  await expect(page.locator("#transfer-result")).toContainText(
+    "Category coverage is unknown.",
+  );
   await includeReviewed(page);
   await expect(page.getByText(/Legacy file/)).toBeVisible();
   page.once("dialog", (d) => d.accept());

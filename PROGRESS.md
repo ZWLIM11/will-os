@@ -1,5 +1,15 @@
 # WILL OS · V3 continuity (legacy checklist 33/39)
 
+## V3.6 C · Backup content comparison
+
+From ad5ebf6, reproduced the obsolete verified message after a second tab added a note. Added counts and a fresh comparison action. Added a guard for writes between selection and encrypted export. Initial Chrome checks passed including peer edits, cancellation, denied storage, read-only preview and four-theme reflow.
+
+Final lint, type checking, 48 unit tests, security, tracker, dependency audit (zero advisories), builds and both Worker dry runs passed. Initial 31 focused Chrome tests included the four theme layouts. Final 26 recovery checks passed after the copy and keyboard focus changes. Offline 320px checks with 200% root text showed no title exposure or horizontal clipping in the result across all four themes.
+
+All 12 focused Edge tests and rehearsal:v34 passed.
+
+**Exact next action** · Start D with the persistent receiver test. Physical trials are outstanding.
+
 ## V3.6 B · Draft decisions and local dates
 
 From 5352a8d, reproduced the false discard and stale date with synthetic browser tests. Implemented explicit tab draft choices, guarded removal, date rollover and monthly filter behavior. Six new checks passed initially. Narrowed a test selector matching multiple phrases and added two more cases. Real touch and human timing are unmeasured.

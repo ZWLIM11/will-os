@@ -1,5 +1,9 @@
 # WILL OS
 
+## V3.6 C · Backup content comparison
+
+Use [C](docs/V36_SANCTUARY.md). Keep comparison counts in memory. Only compare full snapshots with validated unique IDs. A file fingerprint never establishes that current contents match. Leave import selection, replacement approval, reminder timing and transactional stale checks independent. Cover counts, peer edits during export and comparison, focus and both languages.
+
 ## V3.6 B · Draft decisions and local dates
 
 See [B](docs/V36_SANCTUARY.md). Run tests/capture-choice.spec.ts and the existing retry, editor and transaction tests. Keep the active and parked draft identities separate from unrelated retained copies. Do not persist expenses or journals. A deliberate date, unsaved input and a failed write survive rollover. Test with the workspace time zone.

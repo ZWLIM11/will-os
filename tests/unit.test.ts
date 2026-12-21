@@ -603,7 +603,37 @@ it("fails closed on broader grants, malformed events, expired grants and late re
   await expect(client.list()).rejects.toThrow("Cancelled");
 });
 
-import { backupState } from "../src/modules/backupStatus";
+import { backupState, compareCoverage } from "../src/modules/backupStatus";
+import { coverageMessage } from "../src/modules/coverageMessage";
+
+it("separates absent, extra and changed records even with identical timestamps", () => {
+  const fixture = (title: string): Row => ({
+    id: crypto.randomUUID(),
+    kind: "note",
+    updated: "2026-01-01T00:00:00Z",
+    v: { title, date: "2026-01-01" },
+  });
+  const shared = fixture("unchanged"),
+    edited = fixture("private");
+  const local = [shared, edited, fixture("private local")];
+  const file = [
+    { ...edited, v: { ...edited.v, title: "private copy" } },
+    shared,
+    fixture("private file"),
+  ];
+  const coverage = compareCoverage(local, file);
+  expect(coverage).toEqual({ missing: 1, extra: 1, changed: 1, equal: false });
+  expect(compareCoverage(local, [...local].reverse()).equal).toBe(true);
+  const check = { scope: "full" as const, coverage, id: "hidden" };
+  for (const zh of [true, false]) {
+    const text = coverageMessage(check, false, true, zh);
+    expect(text).not.toMatch(/private|hidden|verified/);
+    expect(text).toContain(
+      zh ? "1 条记录仅在文件中存在" : "1 record is only in the file",
+    );
+    expect(coverageMessage(check, true, true, zh)).not.toContain("1");
+  }
+});
 it("keeps historical, partial and unmatched backup evidence separate", () => {
   const id = "1".repeat(64),
     now = Date.now(),

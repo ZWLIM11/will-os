@@ -51,6 +51,69 @@ test("only reopening the latest complete download clears verification across tab
     .fill("Additional note");
   await overview.getByText("Save note", { exact: true }).click();
   await expect(page.getByText(/Local records differ/)).toBeVisible();
+  const result = page.locator("#transfer-result");
+  await expect(result).toContainText("Records changed. Compare again.");
+  await page.getByText("Discard preview and compare again").click();
+  await expect(page.getByLabel("Transfer passphrase")).toBeFocused();
+  await inspect(current);
+  await expect(result).toContainText(
+    "1 record on this device is missing from this backup.",
+  );
+  await expect(result).not.toContainText("verified");
+  await expect(page.getByText("Confirm merge")).toBeDisabled();
+  await page
+    .locator("#transfer")
+    .getByRole("link", { name: "Create updated backup" })
+    .click();
+  await expect(page.locator("#export")).toBeFocused();
+  await expect(page.getByText(/Full workspace · 36 of 36/)).toBeVisible();
+});
+test("a concurrent local write during export stops the stale download", async ({
+  page,
+  context,
+}) => {
+  const peer = await context.newPage();
+  await peer.goto("/app");
+  async function task() {
+    await peer.getByRole("button", { name: "Task", exact: true }).click();
+    const d = peer.getByRole("dialog");
+    await d.getByLabel("Title").fill("Synthetic task");
+    await d.getByLabel("Title").press("Enter");
+    await d.getByText("Task saved.").waitFor();
+    await peer.keyboard.press("Escape");
+  }
+  await task();
+  await page.goto("/app/settings#export");
+  await page.evaluate(() => {
+    const encrypt = crypto.subtle.encrypt.bind(crypto.subtle);
+    crypto.subtle.encrypt = async (...args) => {
+      const data = await encrypt(...args);
+      await new Promise<void>((resolve) => {
+        window.addEventListener("resume-export", () => resolve(), {
+          once: true,
+        });
+        document.body.dataset.exporting = "yes";
+      });
+      return data;
+    };
+  });
+  let downloads = 0;
+  page.on("download", () => downloads++);
+  await page
+    .getByLabel("Backup passphrase")
+    .fill("temporary synthetic example");
+  await page.getByText("Export encrypted backup").click();
+  await expect(page.locator("body")).toHaveAttribute("data-exporting", "yes");
+  await task();
+  await expect(page.getByText("agenda (2)", { exact: true })).toBeVisible();
+  await page.evaluate(() => window.dispatchEvent(new Event("resume-export")));
+  await expect(
+    page.getByText(/Review the current selection and export again/),
+  ).toBeVisible();
+  expect(downloads).toBe(0);
+  expect(
+    await page.evaluate(() => localStorage.getItem("will.fullEvidence")),
+  ).toBeNull();
 });
 test("Overview and notifications agree for each schedule and dismissal", async ({
   page,

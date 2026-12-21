@@ -89,8 +89,16 @@ for (const kind of ["note", "document", "equal"]) {
         : "Local records differ from the export";
     await expect(page.getByText(title, { exact: true })).toBeVisible();
     await expect(
-      page.getByText(/File verified. No records changed/),
+      page.getByText(/File opened. No records changed/),
     ).toBeVisible();
+    await expect(page.locator("#transfer-result")).toContainText(
+      kind === "equal"
+        ? "All backed-up categories matched"
+        : "1 record differs.",
+    );
+    await expect(page.locator("#transfer-result")).not.toContainText(
+      note.v.title,
+    );
     await expect(page.getByText("No restore test recorded here")).toBeVisible();
     await expect(
       page.getByText("Last successful import").locator(".."),
@@ -245,6 +253,9 @@ test("a peer deletion during the file hash cannot certify a stale preview", asyn
   await expect(
     page.getByText("Exact file reopened").locator(".."),
   ).toContainText("Asia/Kuala_Lumpur");
+  await expect(page.locator("#transfer-result")).toContainText(
+    "Records changed. Compare again.",
+  );
   await page.getByText("Create updated backup").click();
   await expect(page.locator("#export")).toBeFocused();
 });
@@ -360,9 +371,7 @@ test("a peer export replaces a matching baseline without a reload", async ({
   await expect(page.getByText("File checked · records matched")).toHaveCount(0);
   await page.getByText("Discard transfer").click();
   await check(page, file);
-  await expect(
-    page.getByText(/File verified. No records changed/),
-  ).toBeVisible();
+  await expect(page.getByText(/File opened. No records changed/)).toBeVisible();
   await expect(
     page.getByText("Download requested · file unchecked"),
   ).toBeVisible();

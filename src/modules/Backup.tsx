@@ -8,7 +8,15 @@ import {
 } from "./backupStatus";
 import { useFresh } from "../app/Session";
 import { useState, useEffect } from "react";
-import { useRowRead, download, applyRecovery, kinds } from "../database/store";
+import {
+  useRowRead,
+  download,
+  applyRecovery,
+  kinds,
+  workspaceRevision,
+  readWorkspace,
+  sameRows,
+} from "../database/store";
 import { seal } from "../database/crypto";
 import { usePref, set } from "../app/prefs";
 import { Transfer } from "./Transfer";
@@ -89,7 +97,9 @@ export function Backup() {
             {status.format(status.info?.created || legacy)}
             {status.info && (
               <span>
-                {status.info.records} records · {fullCoverage} categories
+                {status.info.records}{" "}
+                {status.info.records === 1 ? "record" : "records"} ·{" "}
+                {fullCoverage} categories
               </span>
             )}
           </dd>
@@ -267,13 +277,27 @@ export function Backup() {
           try {
             setBusy(true);
             if (!(await verify("Export encrypted backup"))) return;
-            const selected = rows.filter((r) => chosen.includes(r.kind));
+            const snapshot = workspaceRevision();
+            const latest = await readWorkspace();
+            if (!sameRows(rows, latest)) {
+              report(
+                "Records changed. Review the current selection and export again.",
+              );
+              return;
+            }
+            const selected = latest.filter((r) => chosen.includes(r.kind));
             const file = await seal(selected, pwd, chosen);
             const created = new Date().toISOString();
             const info =
               chosen.length === kinds.length
                 ? await describe(file, selected, created)
                 : null;
+            if (snapshot !== workspaceRevision()) {
+              report(
+                "Records changed. Review the current selection and export again.",
+              );
+              return;
+            }
             download("backup.will", file);
             try {
               if (info) generated(info);
@@ -297,7 +321,7 @@ export function Backup() {
         Export encrypted backup
       </button>
       <p role="status">{msg}</p>
-      <Transfer />
+      <Transfer selectAll={() => choose([...kinds])} />
       <details>
         <summary>Danger zone</summary>
         <button
