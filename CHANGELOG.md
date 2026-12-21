@@ -1,5 +1,9 @@
 # WILL OS releases
 
+## V3.6 release · 21 December 2026 UTC
+
+- Released V3.6 from GitHub main to the existing WILL OS Worker. Verified the build version at 100% traffic and five signed-out production responses. Me-Myself stayed unchanged.
+
 ## V3.6 D · Independent restore checks
 
 - Verify ordinary encrypted export and recovery across a full receiver browser restart with all categories populated. Compare every record, link and attachment and count writes.

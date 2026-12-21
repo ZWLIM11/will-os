@@ -1,5 +1,13 @@
 # WILL OS · V3 continuity (legacy checklist 33/39)
 
+## V3.6 release · 21 December 2026 UTC
+
+Owner-approved GitHub main fast-forward from cadb6c9 to [0b1d3fa](https://github.com/ZWLIM11/will-os/commit/0b1d3faa5a0c97e0e5968fa67b7bb952125ad816). Cloudflare Workers Build d20f2304-d05e-43ba-9453-c486fa377448 succeeded for this exact commit at 11:09 UTC. The logged Worker version db5ac535-d975-4e72-bab6-ee8860529707 matched deployment 552827ea-87c3-49f7-b519-3cb2bf60d087 serving 100% of WILL OS traffic.
+
+Five signed-out production checks passed at 11:09 UTC. Script-free homepage and enrolled password page returned 200. /app redirected to /login with 303. Session and owner gallery endpoints returned 401. The login and protected responses included private, no-store. No live login, account or record changes, or Me-Myself deployment.
+
+**Exact next action** · Follow [the phone drill](docs/V36_SANCTUARY.md#phone-drill) with synthetic files on an independent device. All three physical trials remain unattempted. Carry forward this release record from docs/v3.6-release at the next development checkpoint.
+
 ## V3.6 D · Independent restore checks
 
 From 9299430, added all-category synthetic export from the app, independent receiver process restart, duplicate write counts, attachment comparisons and a separate fresh local owner sign-in test. Initial Chrome checks passed. Added the optional offline V3.6 worksheet. No real files, accounts or external service changes.

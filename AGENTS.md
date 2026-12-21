@@ -1,5 +1,9 @@
 # WILL OS
 
+## V3.6 release · 21 December 2026 UTC
+
+V3.6 shipped from main at 0b1d3fa to the existing WILL OS Worker. The owner approved this release, superseding the earlier local-only hold for V3.6. Carry docs/v3.6-release forward next time. Physical phone trials are still open. New production changes, paid services, account enrollment, migration and sync need separate authorization.
+
 ## V3.6 D · Independent restore checks
 
 V3.6 A through D are implemented and tested locally on feature/v3.6-sanctuary. Read [V3.6](docs/V36_SANCTUARY.md) and the newest progress entry before resuming. Keep main and deployment unchanged absent release authorization. Use Node 24 and disposable profiles. Run restart, private, recovery and loss suites sequentially by browser. After Playwright, generate rehearsal:v34 and rehearsal:v36 last. Do not commit generated HTML, practice files, local trial reports or profiles. V3.6 adds a manual observations worksheet. Do not equate a desktop exercise or a synthetic local sign-in with phone or production acceptance.
