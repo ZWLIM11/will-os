@@ -1,5 +1,10 @@
 # WILL OS releases
 
+## V3.6 A · Recurring task completion
+
+- Apply edited dates and repeat settings when completing an open task. Link the next occurrence transactionally and show its date on Calendar and Today.
+- Exercise all repeat choices, concurrent changes, retry and reopening using disposable tasks.
+
 ## V3.5 release · 21 December 2026 UTC
 
 Released V3.5 A through D at cadb6c9 via the existing GitHub integration. Cloudflare served the verified version at 100% traffic. Signed-out checks passed. Physical recovery trials remain pending.

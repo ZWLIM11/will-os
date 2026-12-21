@@ -352,7 +352,7 @@ export function reconcile(local: Row[], incoming: Row[]) {
   return { additions, conflicts };
 }
 import { nextDue } from "../modules/tasks";
-export async function complete(task: Row) {
+export async function complete(task: Row, fields: Values = task.v) {
   return db.transaction("rw", db.rows, async () => {
     const current = await db.rows.get(task.id);
     if (
@@ -362,7 +362,11 @@ export async function complete(task: Row) {
       current.v.status === "Done"
     )
       throw Error("Task changed");
-    const v = { ...current.v };
+    // Only the persisted link owns an existing occurrence, even after reopen.
+    const v = { ...fields };
+    delete v.completedOn;
+    delete v.successor;
+    if (current.v.successor) v.successor = current.v.successor;
     let successor: Row | undefined;
     if (v.repeat && v.repeat !== "None" && !v.successor) {
       const next = await save("agenda", {
@@ -434,6 +438,12 @@ export async function saveReview(sources: Row[], date: string, title: string) {
   });
 }
 export async function editRecord(before: Row, values: Values) {
+  if (
+    before.kind === "agenda" &&
+    before.v.status !== "Done" &&
+    values.status === "Done"
+  )
+    return (await complete(before, values)).done;
   return db.transaction("rw", db.rows, async () => {
     const latest = await db.rows.get(before.id);
     if (!latest || !sameRows([before], [latest])) throw Error("Stale edit");
@@ -444,10 +454,7 @@ export async function editRecord(before: Row, values: Values) {
       v.date !== before.v.date
     )
       throw Error("Linked date");
-    if (before.kind === "agenda") {
-      if (v.status === "Open") delete v.completedOn;
-      else if (before.v.status !== "Done") v.completedOn = day();
-    }
+    if (before.kind === "agenda" && v.status === "Open") delete v.completedOn;
     return save(before.kind, v, before.id);
   });
 }

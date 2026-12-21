@@ -1,5 +1,7 @@
 # WILL OS documentation
 
+[V3.6 daily reliability and recovery](V36_SANCTUARY.md) · Milestone checks and rollback
+
 [V3.5 recovery and reliability](V35_SANCTUARY.md) · Local milestones, trial worksheets and open decisions
 
 [Project home](../README.md) · [Current progress](../PROGRESS.md) · [Changelog](../CHANGELOG.md)

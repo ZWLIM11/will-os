@@ -1,6 +1,7 @@
 import { Records, title, date, notes } from "../components/Records";
 import { editRecord, useRows, complete } from "../database/store";
-import { day } from "../app/prefs";
+import { day, usePref } from "../app/prefs";
+import { nextDueMessage } from "./tasks";
 
 export function Quick() {
   return (
@@ -11,6 +12,10 @@ import Calendar from "./Calendar";
 export default function Agenda() {
   const today = day(),
     rows = useRows("agenda"),
+    zh = usePref("language") === "中文",
+    upcoming = new Map(
+      rows.filter((r) => r.v.status === "Open").map((r) => [r.id, r.v.date]),
+    ),
     end = new Date(Date.parse(today) + 6 * 86400000).toISOString().slice(0, 10);
   return (
     <>
@@ -64,6 +69,11 @@ export default function Agenda() {
             <p>
               {r.v.time} · {r.v.repeat} · {r.v.priority} · {r.v.notes}
             </p>
+            {r.v.status === "Done" && upcoming.has(r.v.successor) && (
+              <p role="status">
+                {nextDueMessage(upcoming.get(r.v.successor)!, zh)}
+              </p>
+            )}
             <button
               onClick={() =>
                 void (

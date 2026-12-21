@@ -1,5 +1,15 @@
 # WILL OS · V3 continuity (legacy checklist 33/39)
 
+## V3.6 A · Recurring task completion
+
+Started feature/v3.6-sanctuary from 4577388 including the V3.5 rollout record. Reproduced a missing successor through Edit before changing code. All three completion paths now use the same transaction. Historical completed entries are untouched. See [V3.6](docs/V36_SANCTUARY.md).
+
+Lint, types, 47 unit tests, security, tracker, builds, both Worker dry runs and dependency audit passed (zero advisories). Chrome passed 128 of 129 in the sandbox. The isolated Worker setup test passed on rerun outside it, with existing local CertificateUnknown warnings. No TLS settings changed. An additional Chinese linked-occurrence test passed in Chrome.
+
+All 15 focused Edge cases and the offline rehearsal generator passed.
+
+**Exact next action** · Begin B with synthetic draft retention and midnight tests. C and D remain queued. Physical phone trials remain 0/3 attempted. No production actions.
+
 ## V3.5 release · 21 December 2026 UTC
 
 With owner approval, GitHub main fast-forwarded from 8980843 to [cadb6c9](https://github.com/ZWLIM11/will-os/commit/cadb6c9a60e6d29d73d07132b70c5ed0976becc3). Automatic Workers Build 02b4e7cb-4c57-43dd-b8c8-c883f1e6c169 succeeded. Its logged version a078a1fa-b28c-4c1a-aa62-03c5706f871c matched deployment 742dad43-4af2-4bb0-b16d-0cf2ca445fc7 serving 100% of WILL OS traffic at 06:16 UTC. Five signed-out GET checks passed. The script-free homepage and existing password page returned 200. /app redirected to /login with 303. /api/session and /api/gallery/owner returned 401. All four protected or login responses used private, no-store. No live sign-in or data operation. Me-Myself remained unchanged.

@@ -1,5 +1,9 @@
 # WILL OS — Master Product & Engineering Plan
 
+## V3.6 · Daily reliability and recovery
+
+Follow docs/V36_SANCTUARY.md in order. Unify recurring task completion, make draft retention and dates predictable, distinguish readable backups from current content and prove recovery across a browser restart. Test isolated fixtures and preserve local formats, the public websites, all themes and manual approvals. Record physical recovery separately from automation.
+
 ## V3.5 · Can I get my work back?
 
 Use docs/V35_SANCTUARY.md for sequential milestones A–D. Verify ordinary encrypted recovery, resolve interrupted operations without repeating them, guide receiver setup and measure bilingual first capture. Preserve existing formats, approvals, privacy, public identity, Me-Myself and the four themes. Keep physical acceptance and production decisions separate.

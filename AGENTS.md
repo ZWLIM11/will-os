@@ -1,5 +1,9 @@
 # WILL OS
 
+## V3.6 A · Recurring task completion
+
+Use [the V3.6 procedure](docs/V36_SANCTUARY.md) and latest PROGRESS entry. Local A through D in sequence from 4577388. Keep the two master plans identical. Inspect npm run check:cloudflare for dry runs only. Run lint, types, unit, security, audit, builds, relevant Chrome and Edge checks per checkpoint. Run rehearsal:v34 after browser suites. Use disposable fixtures only and log no personal contents or secrets. No release, live uploads, provider calls, migration, sync or paid access. Route open-to-done edits through complete and preserve the persisted successor link. See tests/recurrence.spec.ts.
+
 ## V3.5 release · 21 December 2026 UTC
 
 The owner approved V3.5 on main. Cloudflare served cadb6c9 at 100% traffic. This supersedes the V3.5 local-only deployment hold below for this release. Carry forward docs/v3.5-release at the next development checkpoint. Keep physical acceptance distinct from rollout. New production changes, live migration, sync, enrollment and paid services still need separate authorization.

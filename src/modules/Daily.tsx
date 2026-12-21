@@ -1,4 +1,5 @@
 import { Shortcuts } from "./Controls";
+import { nextDueMessage } from "./tasks";
 import { RecoverySummary } from "./RecoverySummary";
 import { CalendarOverview } from "./Calendar";
 import { completionDate, completed } from "./activity";
@@ -142,6 +143,7 @@ export function Daily() {
     { hidden } = useLayout(),
     [now, clock] = useState(new Date()),
     zone = usePref("zone", "Asia/Kuala_Lumpur"),
+    zh = usePref("language") === "中文",
     today = day(now, zone),
     [month, pick] = useState(today.slice(0, 7)),
     masked = usePref("privacy", "true") === "true";
@@ -167,6 +169,8 @@ export function Daily() {
           b.v.date + (b.v.time || "24:00"),
         ),
       );
+  const scheduled =
+    change && active.find((r) => r.id === change.done.v.successor);
   const spending = rows.filter(
       (r) =>
         r.kind === "finance" &&
@@ -220,6 +224,7 @@ export function Daily() {
         </div>
       )}
       <CalendarOverview />
+      {scheduled && <p role="status">{nextDueMessage(scheduled.v.date, zh)}</p>}
       {change && (
         <button
           onClick={async () => {
