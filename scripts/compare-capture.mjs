@@ -1,5 +1,6 @@
 // Optional two-version comparison. Both UI builds stay in memory and use the
-// current toolchain. Supply a clean checkout containing the V3.3 commit.
+// current toolchain. Supply the V3.3 and V3.4 commits. Use --candidate for
+// V3.4 vs working tree and --extended for ten independent first entries.
 // Each version runs two five-item batches with the order reversed. Count focus
 // corrections separately. Synthetic input cannot establish human typing speed.
 import { build } from "vite";
@@ -8,11 +9,16 @@ import { execFileSync } from "node:child_process";
 import { relative } from "node:path";
 import assert from "node:assert/strict";
 const git = (...args) => execFileSync("git", args, { encoding: "utf8" });
-const baseline = "de7b17a72733e90d9ca093bdf22d1807ad5821a0";
-const changed = new Set(
-  git("diff", "--name-only", baseline, "--", "src").trim().split(/\r?\n/),
-);
+const v33 = "de7b17a72733e90d9ca093bdf22d1807ad5821a0";
+const v34 = "8980843e6edb795888f68e394be86d90fff12cf6";
+const candidate = process.argv.includes("--candidate");
+const batches = process.argv.includes("--extended") ? 10 : 2;
 async function bundle(previous) {
+  const changed =
+    previous &&
+    new Set(
+      git("diff", "--name-only", previous, "--", "src").trim().split(/\r?\n/),
+    );
   const output = await build({
     mode: "production",
     envFile: false,
@@ -25,7 +31,7 @@ async function bundle(previous) {
             enforce: "pre",
             load(id) {
               const key = relative(process.cwd(), id).replaceAll("\\", "/");
-              if (changed.has(key)) return git("show", baseline + ":" + key);
+              if (changed.has(key)) return git("show", previous + ":" + key);
             },
           },
         ]
@@ -38,13 +44,16 @@ async function bundle(previous) {
     ]),
   );
 }
-const builds = [await bundle(true), await bundle(false)];
+const builds = candidate
+  ? [await bundle(v34), await bundle(null)]
+  : [await bundle(v33), await bundle(v34)];
 // Confirm the two builds used different capture implementations.
 for (const [version, files] of builds.entries())
   assert.equal(
     [...files.values()].some(
       (body) =>
-        typeof body === "string" && body.includes("Expense saved here."),
+        typeof body === "string" &&
+        body.includes(candidate ? "capture-feedback" : "Expense saved here."),
     ),
     version === 1,
   );
@@ -53,8 +62,8 @@ const measurements = [];
 try {
   for (const width of [390, 1440])
     for (const type of ["Task", "Expense"])
-      for (const batch of [0, 1])
-        for (const version of batch ? [1, 0] : [0, 1]) {
+      for (let batch = 0; batch < batches; batch++)
+        for (const version of batch % 2 ? [1, 0] : [0, 1]) {
           const touch = width === 390;
           const page = await browser.newPage({
             viewport: { width, height: touch ? 844 : 960 },
@@ -117,6 +126,7 @@ try {
               .waitFor();
             const ms = Math.round(performance.now() - start);
             assert.equal(await title.inputValue(), "");
+            if (type === "Expense") assert.equal(await amount.inputValue(), "");
             writes.push({ first: i === 0, extra, ms });
           }
           const rows = await page.evaluate(
@@ -174,7 +184,13 @@ try {
           JSON.stringify({
             width,
             type,
-            version: version ? "3.4" : "3.3",
+            version: (candidate ? ["3.4", "3.5"] : ["3.3", "3.4"])[version],
+            openings: batches,
+            under30s: all.filter((t) => t.ms < 30000).length,
+            entries: all.length,
+            firstCorrections: all
+              .filter((t) => t.first)
+              .reduce((sum, t) => sum + t.extra, 0),
             first: median(all.filter((t) => t.first)),
             repeat: median(repeat),
             corrections: repeat.reduce((sum, t) => sum + t.extra, 0),

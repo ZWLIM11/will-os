@@ -1,5 +1,11 @@
 # WILL OS releases
 
+## V3.5 D · Capture and retry
+
+- Keep the focused field and Save above a phone keyboard when the visible area shrinks. Explain invalid decimal amounts at the amount field.
+- Focus Retry and show the error next to it after a failed save. Preserve the original entry and effective date. Keep the usual first field ready after success.
+- Compare prior releases separately from the working tree with offline, synthetic task and expense batches.
+
 ## V3.5 C · Check this browser
 
 - Clarify when file-only items still need selection. After import, open the bilingual checklist to review privacy, time zone, report language, accessibility and reminders.

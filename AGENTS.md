@@ -1,5 +1,9 @@
 # WILL OS
 
+## V3.5 D · Capture reliability
+
+Use npm run compare:capture for the historical 3.3/3.4 baseline and npm run compare:capture -- --candidate --extended for ten independent 3.4/working-tree openings per condition. Use the original commit objects and run separately from browser suites. Do not treat simulated viewport resizing, composition events or automated input as physical phone or human speed evidence. Keep Retry focused after write failures and preserve title, details, date and amount until a successful write. See tests/repeat.spec.ts, editor-safety.spec.ts and transaction-safety.spec.ts.
+
 ## V3.5 C · Receiver preferences
 
 Keep the post-import review local to the successful transfer, masked even when preview masking is off. Reuse BrowserPreferences. Never import settings or verification history. Test the receiver in both languages with partial and full files, keyboard return and 320px reflow in tests/recovery.spec.ts.

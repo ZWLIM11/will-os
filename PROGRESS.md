@@ -1,5 +1,15 @@
 # WILL OS · V3 continuity (legacy checklist 33/39)
 
+## V3.5 D · Local milestones complete, hardware acceptance open
+
+Branch feature/v3.5-sanctuary started at e02d7f8 with the verified V3.4 release record. A d39d31b → B 9b3656e → C a7c473c → D in this checkpoint. No push or deployment. Revert D against a7c473c to roll back capture only. Keep data and copies. See [V3.5 procedures and timings](docs/V35_SANCTUARY.md).
+
+Ran the 80-entry offline baseline. Four regressions first failed with covered Save, invalid exponent amounts reaching the storage path and incorrect focus after failed Task and Expense writes. Passed after fixes. A second inspection showed the action bar covering the field. Verified four viewport configurations after correcting scroll alignment. Added Chinese retry, duplicate submission, retained date and readback checks.
+
+The extended 400-entry automated 3.4/3.5 comparison had no missing, duplicate or misclassified entries and no focus corrections. Maximum first median increase 0.8%. Best repeat gain 12.9%, below the 15% aspiration. No claim about human speed. Final npm run verify passed lint, typecheck, 47 unit, security, builds and 124 Chrome tests. npm audit found zero issues. Both Worker dry runs, 26 focused Edge and rehearsal:v34 passed. Local workerd still logged CertificateUnknown warnings. No TLS setting changed.
+
+**Exact next action** · With an independently accessible physical phone, run trial 1 in docs/V35_SANCTUARY.md using the standalone synthetic kit, copy and separate proof with the laptop unavailable. All three are unattempted. Ordinary phone import, independent disposable account access, native assistive technology, real keyboard and human entry comparisons remain unverified. Investigate local TLS warnings separately. Keep migration, real sync, enrollment, provider changes, retirement of copies and production deployment on hold pending independent authorization.
+
 ## V3.5 C · Check this browser
 
 From B 9b3656e, tested synthetic partial and complete transfers with different masking, language, time zone and backup intervals. Both initial tests showed missing selection guidance. Added the bilingual checklist with shared display and reminder controls. English and Chinese checks passed at 320px with enlarged root text, accessible names, scoped axe scans, Escape and unchanged preferences. Separate 390px checks across all four themes passed for Close and focus return.

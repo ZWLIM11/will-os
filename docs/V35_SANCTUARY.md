@@ -73,6 +73,51 @@ Use the synthetic receiver tests in both languages. Include a partial file, an o
 
 **Rollback** — Revert C together with the shared display and notification components. Existing keys, storage and file formats remain compatible. No records need to be changed.
 
+## D · First entry and failed saves
+
+In Today choose Expense, enter an MYR amount such as 12.50 and a bilingual title, then check the date. For a Task, Enter in Title saves after composition has finished. Enter in a multiline field inserts a line break. After a successful write check for blank fields and focus on Amount or Title. Undo must refuse a changed or linked row.
+
+The original interface allowed a software keyboard to cover Save when only the visible viewport shrank. It returned focus to Title on a storage failure. A numeric exponent could pass the browser check and then fail the stored decimal rule. The revised sheet uses the visible viewport when it shrinks at normal zoom. A decimal validation error describes Amount. A rejected write keeps the fields and date, puts the message with **Retry** / **重试** and focuses that button. Review the values before retrying. Closing or locking can discard unsaved input. Only opted-in tasks and notes can have tab drafts.
+
+### Reproducible Windows automation
+
+Run separately from other suites. Both builds use the current toolchain and in-memory browser routing with network access off. The historical app source comes from local Git objects. A new browser context is used per batch, alternating version order. The tests time automated input through visible confirmation. Each batch checks stored counts, types, bilingual titles and MYR amounts. Values below are median milliseconds. The 390px touch viewport is emulated.
+
+`npm run compare:capture` compared de7b17a with 8980843 across 80 entries. Each group has two openings and eight repeats.
+
+| Width and flow | First 3.3 → 3.4 | Repeat 3.3 → 3.4 | Repeat focus corrections |
+| --- | --- | --- | --- |
+| 390 Task | 142.5 → 146.5 | 77 → 60 | 8 → 0 |
+| 390 Expense | 164.5 → 175.5 | 106 → 90 | 8 → 0 |
+| 1440 Task | 124 → 123.5 | 61 → 45 | 8 → 0 |
+| 1440 Expense | 132.5 → 130.5 | 87 → 76 | 8 → 0 |
+
+`npm run compare:capture -- --candidate --extended` compared 8980843 with the V3.5 working tree across 400 entries. Each version has ten independent first entries and forty repeats per condition.
+
+| Width and flow | First 3.4 → 3.5 | Repeat 3.4 → 3.5 | Maximum 3.4 → 3.5 |
+| --- | --- | --- | --- |
+| 390 Task | 136.5 → 136.5 | 60 → 60 | 161 → 161 |
+| 390 Expense | 164 → 161 | 89 → 77.5 | 182 → 167 |
+| 1440 Task | 118.5 → 116.5 | 45 → 45 | 131 → 131 |
+| 1440 Expense | 123 → 124 | 75 → 73.5 | 132 → 137 |
+
+All 400 completed within 30 seconds with no focus corrections, lost, duplicate or misclassified rows. The largest first-entry increase was 0.8%. The best repeat reduction was 12.9%. The aspirational 15% repeat improvement was not reached. Keep the reliability changes without claiming a human speedup. Separate browser regressions exercise dirty exits, bilingual composition events, repeated quota errors, duplicate submission, date preservation, protected Undo and overlay heights of 210–380px. Actual OS keyboards can behave differently.
+
+### Human acceptance still open
+
+Run [the 80-entry owner worksheet](V34_RECOVERY.md) for 3.3 versus 3.4 first. Then repeat with 3.4 and the candidate on isolated profiles. No downgrading an active profile. Use real English and Chinese input, one-handed phone use and MYR decimals. Start first timings on Today and repeat timings in the open sheet. Alternate two five-entry batches per condition. Keep aggregates only. If a build is unavailable, mark that comparison blocked.
+
+| Device and task | First median, s · 3.4 / 3.5 | Repeat median, s · 3.4 / 3.5 | Under 30 s, out of ten · 3.4 / 3.5 | Corrections, keyboard issues, errors |
+| --- | --- | --- | --- | --- |
+| Windows Task | — | — | — | Unattempted |
+| Windows Expense | — | — | — | Unattempted |
+| Phone Task | — | — | — | Unattempted |
+| Phone Expense | — | — | — | Unattempted |
+
+Require at least 9/10 under 30 seconds per group, zero lost, duplicate, misclassified or exposed records and at most 10% first median slowdown. Aim for 15% lower repeat median or one fewer correction without a slower median. Recheck marginal first-entry results with ten independent openings. Investigate any lost text immediately. Record any blocked Save or three or more corrections in ten.
+
+**Rollback** — Revert the D capture changes, matching editor test expectations and the shared amount check together. Preserve repeat focus, opt-in tab drafts and all existing records. Reverting code cannot restore an unsaved entry.
+
 ## Decisions still on hold
 
 Keep production migration, live vault encryption, new enrollment, sync, provider activation, new retention, replacement of real data and retirement of old copies separate. Before any migration decide on the hostname, demonstrate independent file and account recovery, inventory omissions and rehearse readback and rollback. Sync needs shared history, durable deletions, conflict and replay handling, device removal, late peers and a cost limit. Hold release for any unconfirmed success, repeated mutation, revoked access still working, lost records, approval bypass, exposed secret or unexplained failed regression.

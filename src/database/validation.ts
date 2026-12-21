@@ -13,6 +13,9 @@ const template = z
   .min(1)
   .max(40);
 const monetary = /^\d{1,9}(\.\d{1,2})?$/;
+export function validAmount(value: string) {
+  return monetary.test(value) && Number(value) > 0;
+}
 export function validRecord({ kind, v }: { kind: Kind; v: Values }) {
   if (
     Object.keys(v).length > 48 ||
@@ -109,8 +112,8 @@ export function validRecord({ kind, v }: { kind: Kind; v: Values }) {
         "Worth snapshot",
         "EPF contribution",
       ].includes(v.type) &&
-      Number(v.amount) > 0 &&
-      ["amount", "fixed", "variable", "deductions", "saved"].every((k) =>
+      validAmount(v.amount) &&
+      ["fixed", "variable", "deductions", "saved"].every((k) =>
         monetary.test(v[k] || "0"),
       )
     );

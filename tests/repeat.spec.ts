@@ -13,6 +13,232 @@ async function rejectWrite(page: Page) {
     };
   });
 }
+// A soft keyboard can shrink only the visual viewport, leaving 100dvh unchanged.
+async function keyboard(page: Page, height: number, offset = 0) {
+  await page.evaluate(
+    ({ height, offset }) => {
+      const viewport = window.visualViewport!;
+      Object.defineProperties(viewport, {
+        height: { configurable: true, value: height },
+        offsetTop: { configurable: true, value: offset },
+      });
+      viewport.dispatchEvent(new Event("resize"));
+      viewport.dispatchEvent(new Event("scroll"));
+    },
+    { height, offset },
+  );
+}
+test("phone keyboard keeps Save reachable while the layout viewport stays tall", async ({
+  page,
+}) => {
+  await page.goto("/app");
+  await page.getByRole("button", { name: "Expense", exact: true }).tap();
+  const d = page.getByRole("dialog");
+  await d.getByLabel("Amount").fill("12.50");
+  await d.getByLabel("Title").fill("午餐 Lunch");
+  const save = d.getByText("Save expense");
+  for (const [height, offset] of [
+    [380, 0],
+    [335, 40],
+    [844, 0],
+  ]) {
+    await keyboard(page, height, offset);
+    await expect
+      .poll(() =>
+        save.evaluate((el) => {
+          const r = el.getBoundingClientRect(),
+            v = window.visualViewport!;
+          return r.top >= v.offsetTop && r.bottom <= v.offsetTop + v.height;
+        }),
+      )
+      .toBe(true);
+    await expect(d.getByLabel("Title")).toBeFocused();
+    await expect
+      .poll(() =>
+        d.evaluate((el) => {
+          const field = document.activeElement!.getBoundingClientRect();
+          const bar = el
+            .querySelector(".capture-actions")!
+            .getBoundingClientRect();
+          return (
+            field.top >= visualViewport!.offsetTop && field.bottom <= bar.top
+          );
+        }),
+      )
+      .toBe(true);
+  }
+});
+test("a short keyboard viewport keeps the field above the actions at large text and landscape widths", async ({
+  page,
+}) => {
+  await page.goto("/app");
+  await page.getByRole("button", { name: "Expense", exact: true }).tap();
+  const d = page.getByRole("dialog");
+  await d.getByLabel("Amount").fill("12.50");
+  const title = d.getByLabel("Title");
+  await title.fill("午餐 Lunch");
+  for (const [width, height, size] of [
+    [320, 300, 100],
+    [320, 330, 200],
+    [740, 210, 100],
+  ]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.evaluate(
+      (size) => (document.documentElement.style.fontSize = size + "%"),
+      size,
+    );
+    await keyboard(page, height);
+    await expect
+      .poll(() =>
+        d.evaluate((el) => {
+          const field = document.activeElement!.getBoundingClientRect();
+          const bar = el
+            .querySelector(".capture-actions")!
+            .getBoundingClientRect();
+          return (
+            field.top >= 0 &&
+            field.bottom <= bar.top &&
+            bar.bottom <= window.visualViewport!.height &&
+            el.scrollWidth <= el.clientWidth
+          );
+        }),
+      )
+      .toBe(true);
+    await expect(title).toBeFocused();
+  }
+});
+test("Chinese retry stays available after repeated failed writes", async ({
+  page,
+}) => {
+  await page.goto("/app/settings");
+  await page.getByLabel("Report language").selectOption("中文");
+  await page.goto("/app");
+  await page.getByRole("button", { name: "Expense", exact: true }).tap();
+  const d = page.getByRole("dialog"),
+    amount = d.getByLabel("Amount");
+  await amount.fill("1e2");
+  await d.getByLabel("Title").fill("午餐 Lunch");
+  await d.getByText("Save expense").tap();
+  await expect(amount).toHaveAccessibleDescription(/请输入有效的马币金额/);
+  await amount.fill("12.50");
+  const retry = d.getByRole("button", { name: "重试" });
+  for (const button of [d.getByText("Save expense"), retry]) {
+    await rejectWrite(page);
+    await button.tap();
+    await expect(retry).toBeFocused();
+    await expect(retry).toHaveAccessibleDescription(/未能保存/);
+    await expect(amount).toHaveValue("12.50");
+  }
+  await retry.press("Enter");
+  await expect(amount).toHaveValue("");
+  await expect(amount).toBeFocused();
+  await expect(retry).toHaveCount(0);
+});
+test("nondecimal MYR input gives field guidance instead of a storage retry", async ({
+  page,
+}) => {
+  await page.goto("/app");
+  await page.getByRole("button", { name: "Expense", exact: true }).tap();
+  const dialog = page.getByRole("dialog");
+  const amount = dialog.getByLabel("Amount");
+  await amount.fill("1e2");
+  await dialog.getByLabel("Title").fill("Synthetic");
+  await dialog.getByText("Save expense").tap();
+  await expect(dialog.getByRole("status")).toContainText(
+    "Enter a valid MYR amount",
+  );
+  await expect(amount).toBeFocused();
+  await expect(amount).toHaveAccessibleDescription(/Enter a valid MYR amount/);
+  await expect(amount).toHaveAttribute("aria-invalid", "true");
+  await amount.fill("9.90");
+  await expect(amount).not.toHaveAttribute("aria-invalid", "true");
+  await expect(dialog.getByRole("button", { name: "Retry" })).toHaveCount(0);
+});
+for (const type of ["Task", "Expense"]) {
+  test(
+    "failure keeps Retry, date and bilingual input together · " + type,
+    async ({ page }) => {
+      await page.goto("/app/settings");
+      await page.getByLabel(/Keep the latest/).check();
+      await page.goto("/app");
+      await page.getByRole("button", { name: type, exact: true }).tap();
+      const d = page.getByRole("dialog"),
+        title = d.getByLabel("Title"),
+        amount = d.getByLabel("Amount");
+      const text = type === "Task" ? "整理收据 Review receipts" : "午餐 Lunch";
+      if (type === "Expense") await amount.fill("12.50");
+      await title.fill(text);
+      await d.getByLabel(/date/i).fill("2026-08-12");
+      await d.getByText("Details", { exact: true }).tap();
+      await d.locator("textarea").fill("Synthetic detail");
+      await keyboard(page, 350);
+      await rejectWrite(page);
+      await title.press("Enter");
+      const retry = d.getByRole("button", { name: "Retry" });
+      await expect(retry).toBeFocused();
+      await expect(retry).toHaveAccessibleDescription(/Could not save/);
+      await expect(d.getByRole("status")).toContainText(
+        "Your entry is still here",
+      );
+      await expect(title).toHaveValue(text);
+      await expect(d.getByLabel(/date/i)).toHaveValue("2026-08-12");
+      await expect(d.locator("textarea")).toHaveValue("Synthetic detail");
+      if (type === "Expense") {
+        await expect(amount).toHaveValue("12.50");
+        expect(
+          await page.evaluate(() =>
+            sessionStorage.getItem("will.capture.draft"),
+          ),
+        ).toBeNull();
+      }
+      for (const control of [retry, d.getByRole("status")]) {
+        await expect
+          .poll(() =>
+            control.evaluate((el) => {
+              const r = el.getBoundingClientRect();
+              return r.top >= 0 && r.bottom <= window.visualViewport!.height;
+            }),
+          )
+          .toBe(true);
+      }
+      const snapshot = () =>
+        page.evaluate(
+          () =>
+            new Promise<{ kind: string; v: Record<string, string> }[]>(
+              (resolve, reject) => {
+                const db = indexedDB.open("will-local-demo");
+                db.onsuccess = () => {
+                  const request = db.result
+                    .transaction("rows")
+                    .objectStore("rows")
+                    .getAll();
+                  request.onsuccess = () => resolve(request.result);
+                  request.onerror = () => reject(request.error);
+                  db.result.close();
+                };
+                db.onerror = () => reject(db.error);
+              },
+            ),
+        );
+      expect(await snapshot()).toHaveLength(0);
+      await retry.evaluate((el: HTMLButtonElement) => {
+        el.click();
+        el.click();
+      });
+      await expect(d.getByRole("status")).toContainText(type + " saved");
+      await expect(type === "Task" ? title : amount).toBeFocused();
+      await expect(title).toHaveValue("");
+      await expect(d.locator("textarea")).toHaveValue("");
+      if (type === "Expense") await expect(amount).toHaveValue("");
+      const rows = await snapshot();
+      expect(rows).toHaveLength(1);
+      expect(rows[0].kind).toBe(type === "Task" ? "agenda" : "finance");
+      expect(rows[0].v.date).toBe("2026-08-12");
+      expect(rows[0].v.title === text).toBe(true);
+      if (type === "Expense") expect(rows[0].v.amount).toBe("12.50");
+    },
+  );
+}
 for (const type of ["Task", "Expense"]) {
   test(
     "repeat " +

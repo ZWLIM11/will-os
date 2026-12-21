@@ -68,7 +68,9 @@ test("composition and multiline Enter stay in the editor, failures preserve inpu
   });
   await title.press("Enter");
   await expect(d.getByRole("status")).toContainText("Could not save");
-  await expect(title).toBeFocused();
+  const retry = d.getByRole("button", { name: "Retry" });
+  await expect(retry).toBeFocused();
+  await expect(retry).toHaveAccessibleDescription(/Your entry is still here/);
   await expect(title).toHaveValue("记录进度");
   await d.locator("form").evaluate((f: HTMLFormElement) => {
     f.requestSubmit();

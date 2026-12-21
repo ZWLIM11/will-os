@@ -58,11 +58,21 @@
 .capture-sheet .capture-actions button {
   flex: auto;
 }
+.capture-sheet .capture-actions [role="status"] {
+  flex-basis: 100%;
+  margin: 0;
+}
 .capture-sheet {
   scroll-padding-bottom: 90px;
 }
 .phone-nav {
   display: none;
+}
+.capture-sheet[open][data-keyboard] {
+  inset: var(--capture-top) 0 auto;
+  height: var(--capture-height);
+  max-height: var(--capture-height);
+  margin-block: 0;
 }
 @media (max-width: 660px) {
   .shell .editor-page {

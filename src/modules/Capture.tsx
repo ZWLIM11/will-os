@@ -2,6 +2,7 @@ import { useEdits } from "../app/edits";
 import { useState, useRef, useEffect, useLayoutEffect } from "react";
 import { Plus, Eye, EyeOff } from "lucide-react";
 import { day, set, usePref } from "../app/prefs";
+import { validAmount } from "../database/validation";
 import {
   save,
   UndoConflict,
@@ -38,6 +39,11 @@ function safeDraft() {
   }
 }
 export function CaptureTools() {
+  const submit = useRef<HTMLButtonElement>(null);
+  const zh = usePref("language") === "中文";
+  const amountError = zh
+    ? "请输入有效的马币金额，最多两位小数。"
+    : "Enter a valid MYR amount with up to two decimal places.";
   const openedDay = useRef("");
   const amountInput = useRef<HTMLInputElement>(null),
     writing = useRef(false),
@@ -125,6 +131,55 @@ export function CaptureTools() {
       (type === "Expense" ? amountInput : titleInput).current?.focus();
     }
   }, [undo, type]);
+  useLayoutEffect(() => {
+    if (retry && !busy && dialog.current?.open) submit.current?.focus();
+  }, [retry, busy]);
+  useEffect(() => {
+    const sheet = dialog.current,
+      viewport = window.visualViewport;
+    if (!visible || !sheet || !viewport) return;
+    // Keyboard overlays can reduce the visible height without resizing the layout.
+    const reset = () => {
+      sheet.removeAttribute("data-keyboard");
+      sheet.style.removeProperty("--capture-height");
+      sheet.style.removeProperty("--capture-top");
+    };
+    const fit = () => {
+      if (viewport.scale !== 1 || viewport.height >= window.innerHeight) {
+        reset();
+        return;
+      }
+      sheet.setAttribute("data-keyboard", "");
+      sheet.style.setProperty("--capture-height", viewport.height + "px");
+      sheet.style.setProperty("--capture-top", viewport.offsetTop + "px");
+      const field = document.activeElement;
+      const actions = sheet.querySelector(".capture-actions");
+      if (
+        !field ||
+        !actions ||
+        !sheet.contains(field) ||
+        !field.matches("input,select,textarea")
+      )
+        return;
+      const { top, bottom } = field.getBoundingClientRect();
+      const lower = actions.getBoundingClientRect().top - 8;
+      const upper = viewport.offsetTop + 8;
+      if (bottom > lower)
+        sheet.scrollTop += Math.min(top - upper, bottom - lower);
+      else if (top < upper) sheet.scrollTop += top - upper;
+    };
+    fit();
+    sheet.addEventListener("focusin", fit);
+    viewport.addEventListener("resize", fit);
+    viewport.addEventListener("scroll", fit);
+    return () => {
+      sheet.removeEventListener("focusin", fit);
+      viewport.removeEventListener("resize", fit);
+      viewport.removeEventListener("scroll", fit);
+      reset();
+    };
+  }, [visible]);
+  const invalidAmount = type === "Expense" && msg === amountError;
   function change(next: Draft) {
     offerRetry(false);
     edit(next);
@@ -233,6 +288,12 @@ export function CaptureTools() {
               onSubmit={async (e) => {
                 e.preventDefault();
                 if (busy || writing.current || composing.current) return;
+                if (type === "Expense" && !validAmount(form.amount)) {
+                  offerRetry(false);
+                  amountInput.current?.focus();
+                  report(amountError);
+                  return;
+                }
                 if (!form.title.trim()) {
                   titleInput.current?.focus();
                   report("Add a title.");
@@ -270,11 +331,10 @@ export function CaptureTools() {
                   );
                 } catch {
                   offerRetry(true);
-                  requestAnimationFrame(() => {
-                    if (dialog.current?.open) titleInput.current?.focus();
-                  });
                   report(
-                    "Could not save. Your entry is still here. Check the date and available space.",
+                    zh
+                      ? "未能保存。内容仍在，请重试。"
+                      : "Could not save. Your entry is still here.",
                   );
                 } finally {
                   writing.current = false;
@@ -301,9 +361,13 @@ export function CaptureTools() {
                     Amount (MYR)
                     <input
                       ref={amountInput}
+                      aria-invalid={invalidAmount || undefined}
+                      aria-describedby={
+                        invalidAmount ? "amount-error" : undefined
+                      }
                       onInvalid={() => {
                         offerRetry(false);
-                        report("Enter a valid MYR amount.");
+                        report(amountError);
                       }}
                       inputMode="decimal"
                       type="number"
@@ -334,6 +398,7 @@ export function CaptureTools() {
                   <input
                     type="date"
                     required
+                    max="9999-12-31"
                     value={form.date}
                     onChange={(e) => change({ ...form, date: e.target.value })}
                   />
@@ -371,16 +436,35 @@ export function CaptureTools() {
                   </button>
                 ))}
               <div className="capture-actions">
-                {changed(form) && <span>Unsaved</span>}
+                {retry || invalidAmount ? (
+                  <p
+                    id={retry ? "capture-feedback" : "amount-error"}
+                    role="status"
+                    lang={zh ? "zh-Hans" : "en"}
+                  >
+                    {msg}
+                  </p>
+                ) : (
+                  changed(form) && <span>Unsaved</span>
+                )}
                 <button type="button" disabled={busy} onClick={close}>
                   Cancel
                 </button>
-                <button disabled={busy} className="primary">
-                  {retry ? "Retry" : "Save " + type.toLowerCase()}
+                <button
+                  ref={submit}
+                  disabled={busy}
+                  className="primary"
+                  aria-describedby={retry ? "capture-feedback" : undefined}
+                >
+                  {retry
+                    ? zh
+                      ? "重试"
+                      : "Retry"
+                    : "Save " + type.toLowerCase()}
                 </button>
               </div>
             </form>
-            <p role="status">{msg}</p>
+            {!retry && !invalidAmount && <p role="status">{msg}</p>}
             {undo && (
               <button
                 disabled={busy}
