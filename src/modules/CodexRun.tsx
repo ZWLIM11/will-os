@@ -308,7 +308,11 @@ export default function CodexRun({
       warn("");
     } catch (e) {
       if (current === sequence.current) {
-        warn(errorText(e, desktop));
+        warn(
+          uncertain
+            ? "Status check unavailable. Turn outcome unknown. Check the companion connection and try again. No prompt was resent."
+            : errorText(e, desktop),
+        );
         setReady(false);
       }
     }

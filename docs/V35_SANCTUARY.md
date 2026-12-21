@@ -41,6 +41,24 @@ Unattempted means the trial has not started. Blocked means a prerequisite preven
 
 **Rollback** — Revert the A tests and documentation together. The starting release record is e02d7f8. No file conversion or account changes. Keep all copies.
 
+## B · Recovering an uncertain result
+
+After an interrupted revoke, choose **Close and refresh sessions**. The password clears on submission. Another revoke requires a new approval. Read the refreshed list. Active, ended and absent describe only what is currently listed. Absence alone gives no reason for the change. If owner verification fails the workspace locks with the other session’s status unknown. Sign in again and review sessions. Refresh must not extend idle time. Ending a hosted session cannot erase local records or downloads.
+
+Test the local owner service with two disposable clients. Repeat each path ten times. Count requests and outcomes only. Do not collect cookies, session IDs, credentials, form bodies, labels or request traces.
+
+| Interruption | What the other client should get | What the owner sees |
+| --- | --- | --- |
+| Revoke never delivered | 200 | Still listed as active |
+| Server commits and the browser receives its rotated cookie, then the app loses the reply | 401 | Listed as ended |
+| Revoke never delivered and status refresh gets 401 or 503 | 200 in this fixture | Locked, outcome unknown |
+
+The real browser may lose a rotated cookie too. In that case the current session may no longer be verifiable. Keep the lock. Never infer the other client’s access from a failed refresh.
+
+For an interrupted gallery draft, keep the queue and use **Check catalogue**. A failed read gives no new evidence. Review confirmed pending items before retrying with the same ID. Publication stays separate. For a Codex turn use **Check last turn** while the reference is available. After reload use **Review recent activity** to inspect the conversation. Missing or unrelated status cannot confirm the outcome. Always review a new turn separately. The gallery and Codex tests interrupt ten reads each and then recover using local services. No new identifiers survive reload.
+
+**Rollback** — Revert B interface changes with the corresponding expectations. Keep the server verification, session rotation, gallery receipts, per-turn approval and separate publication. Rolling back code cannot undo a committed operation.
+
 ## Decisions still on hold
 
 Keep production migration, live vault encryption, new enrollment, sync, provider activation, new retention, replacement of real data and retirement of old copies separate. Before any migration decide on the hostname, demonstrate independent file and account recovery, inventory omissions and rehearse readback and rollback. Sync needs shared history, durable deletions, conflict and replay handling, device removal, late peers and a cost limit. Hold release for any unconfirmed success, repeated mutation, revoked access still working, lost records, approval bypass, exposed secret or unexplained failed regression.

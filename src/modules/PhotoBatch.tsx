@@ -211,7 +211,11 @@ export default function PhotoBatch({
           "Review the hosted list before continuing.",
       );
     } catch {
-      say("Could not check the gallery. Check sign-in and connection.");
+      say(
+        unresolved
+          ? "Catalogue check unavailable. Upload outcome unknown. Check your connection, then select Check catalogue again."
+          : "Could not check the gallery. Check sign-in and connection.",
+      );
     } finally {
       workingOn(false);
       wait(false);

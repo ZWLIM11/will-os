@@ -1,5 +1,11 @@
 # WILL OS · V3 continuity (legacy checklist 33/39)
 
+## V3.5 B · Interrupted actions
+
+After A d39d31b, implemented read-only session checks and clearer gallery and Codex outcomes. The initial Node test client could not resolve the browser-only local hostname. Switched to independent browser clients on the same loopback service. Chrome and Edge each passed ten undelivered revokes, ten lost application replies after commit and ten unavailable refreshes. One approved revoke each, no refresh writes. Ten interrupted gallery reads and ten Codex reads per browser caused no extra publication, upload or execution. No real uploads or turns.
+
+Passed lint, typecheck, security, builds, 47 unit, 116 Chrome, audit (zero), both dry runs, 14 focused Edge and rehearsal:v34. The existing local workerd TLS CertificateUnknown warnings persisted. No TLS changes. Rollback to d39d31b concerns code only. Next test a synthetic merge into a browser with different preferences, then add C guidance. Physical trials remain open.
+
 ## V3.5 A · Ordinary file recovery
 
 Started with clean main 8980843 and carried forward the release-only record e02d7f8552d36d0a2a985be139e8f637fe71d4a6 as rollback point on feature/v3.5-sanctuary. Added a full UI export, source closure, empty receiver, zero preview writes, deliberate inclusion and re-opened comparison. All 36 categories declared, eight exact rows in seven kinds including the linked PNG. Existing partial, legacy, stale, interruption and quota protections retained. No reader change.

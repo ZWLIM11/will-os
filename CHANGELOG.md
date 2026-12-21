@@ -1,5 +1,10 @@
 # WILL OS releases
 
+## V3.5 B · Interrupted actions
+
+- Clear the revoke password on submit and require a fresh review after an uncertain result. Refresh reports only the current session listing. Failed verification still locks the workspace.
+- Distinguish unavailable gallery and Codex checks from failed uploads or executions. Keep the original queue and manual approvals.
+
 ## V3.5 A · Ordinary backup recovery
 
 - Add a full encrypted export and restore test with linked rows, a dated report, attachment byte checks and a clean receiving profile.

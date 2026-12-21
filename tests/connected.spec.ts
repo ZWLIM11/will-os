@@ -310,6 +310,9 @@ test("combined site protects setup, private files and owner sessions in local wo
         .getByRole("button", { name: "Close and refresh sessions" })
         .click();
       expect((await refreshed).status()).toBe(200);
+      await expect(
+        page.getByText("This session is still listed as active."),
+      ).toBeVisible();
       expect(
         (await secondary.request.get(origin + "/api/session")).status(),
       ).toBe(200);

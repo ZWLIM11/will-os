@@ -1,5 +1,9 @@
 # WILL OS
 
+## V3.5 B · Uncertain actions
+
+Run tests/session-interruption.spec.ts, connected.spec.ts, private.spec.ts and codex-local.spec.ts with synthetic identities. The status buttons must not trigger activity renewal. A lost reply after the browser accepted the rotated cookie can be checked. If the owner session cannot be verified, lock and report uncertainty. Never log or persist identifiers or request bodies.
+
 ## V3.5 · Private Sanctuary
 
 The owner requested A through D locally, in sequence. Continue on feature/v3.5-sanctuary from the V3.4 release record e02d7f8. Follow docs/V35_SANCTUARY.md. Preserve unrelated work. Test each checkpoint with npm run verify, npm audit, both Worker dry runs and focused Edge. Run the V3.4 rehearsal generator last. Keep ordinary .will tests, practice kits, hardware trials and account access separate. Use disposable profiles and local synthetic fixtures. Keep generated materials, personal content and secrets out of commits, traces and logs. No push, deployment, paid access, real account, live upload, companion turn, enrollment, migration or sync in this scope.

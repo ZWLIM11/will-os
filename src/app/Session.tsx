@@ -33,6 +33,7 @@ type Challenge = {
 };
 const Context = createContext<{
   current: Session;
+  observation: string;
   minutes: number;
   logout: () => Promise<void>;
   verify: (title: string, action?: string, target?: string) => Promise<boolean>;
@@ -88,12 +89,13 @@ function ChallengeForm({
   close,
 }: {
   challenge: Challenge;
-  close: (ok: boolean) => void;
+  close: (ok: boolean, refresh?: boolean) => void;
 }) {
   const paired = useCodexLocal();
   const dialog = useRef<HTMLDialogElement>(null);
   const [error, report] = useState(""),
     [busy, wait] = useState(false);
+  const uncertain = challenge.action === "revoke" && !!error;
   useEffect(() => {
     dialog.current?.showModal();
   }, []);
@@ -109,7 +111,9 @@ function ChallengeForm({
       <form
         onSubmit={async (e) => {
           e.preventDefault();
+          if (busy || uncertain) return;
           const fields = new FormData(e.currentTarget);
+          if (challenge.action === "revoke") e.currentTarget.reset();
           const passphrase = String(fields.get("phrase")),
             next = String(fields.get("next") || "");
           if (next && next !== fields.get("again")) {
@@ -160,6 +164,7 @@ function ChallengeForm({
             required
             type="password"
             name="phrase"
+            disabled={busy || uncertain}
             autoComplete={paired ? "one-time-code" : "current-password"}
             maxLength={256}
           />
@@ -191,17 +196,15 @@ function ChallengeForm({
         )}
         <p role="alert">{error}</p>
         <div className="row">
-          <button disabled={busy} className="primary">
+          <button disabled={busy || uncertain} className="primary">
             Verify and continue
           </button>
-          {challenge.action === "revoke" && error && (
+          {uncertain && (
             <button
               type="button"
+              data-session-check
               disabled={busy}
-              onClick={() => {
-                close(false);
-                window.dispatchEvent(new Event("will-refresh"));
-              }}
+              onClick={() => close(false, true)}
             >
               Close and refresh sessions
             </button>
@@ -215,6 +218,8 @@ function ChallengeForm({
   );
 }
 export function OwnerSession({ children }: { children: ReactNode }) {
+  const pendingCheck = useRef("");
+  const [observation, observe] = useState("");
   const [current, apply] = useState<Session | null>(null),
     [state, status] = useState("Checking owner session…"),
     [minutes, remaining] = useState(0),
@@ -245,7 +250,14 @@ export function OwnerSession({ children }: { children: ReactNode }) {
       }
       apply(null);
       ask(undefined);
-      status("Your workspace is locked. " + reason);
+      status(
+        "Your workspace is locked. " +
+          reason +
+          (pendingCheck.current
+            ? " Session status unknown. Sign in again to review sessions."
+            : ""),
+      );
+      pendingCheck.current = "";
     }
     lockNow.current = lock;
     channel.onmessage = (e) => {
@@ -279,7 +291,11 @@ export function OwnerSession({ children }: { children: ReactNode }) {
         });
         if (stopped || seq !== version) return;
         if (!res.ok) {
-          lock("Session expired or revoked.");
+          lock(
+            res.status === 401
+              ? "Session expired or revoked."
+              : "Could not verify the connection.",
+          );
           return;
         }
         const data: Session = await res.json();
@@ -305,6 +321,25 @@ export function OwnerSession({ children }: { children: ReactNode }) {
         end = started + (data.expires - data.now);
         monotonicEnd = begin + (data.expires - data.now);
         apply(data);
+        const target = pendingCheck.current;
+        if (target) {
+          pendingCheck.current = "";
+          const devices = data.devices;
+          const found = devices?.find((d) => d.id === target);
+          observe(
+            !devices
+              ? "Session status unknown. Refresh sessions and check again."
+              : target === "others"
+                ? devices.some((d) => d.id !== data.id && d.active)
+                  ? "Other active sessions are still listed."
+                  : "No other active sessions are listed."
+                : !found
+                  ? "This session is no longer listed."
+                  : found.active
+                    ? "This session is still listed as active."
+                    : "This session is listed as ended.",
+          );
+        } else observe("");
         tick();
         clearTimeout(expiryTimer);
         clearTimeout(timer);
@@ -341,7 +376,10 @@ export function OwnerSession({ children }: { children: ReactNode }) {
       if (
         e.isTrusted &&
         Date.now() - lastActivity > 30000 &&
-        !(e.target instanceof Element && e.target.closest(".timeout"))
+        !(
+          e.target instanceof Element &&
+          e.target.closest(".timeout, [data-session-check]")
+        )
       )
         void renew();
     }
@@ -433,6 +471,7 @@ export function OwnerSession({ children }: { children: ReactNode }) {
     }
   }
   function verify(title: string, action = "confirm", target = "") {
+    if (action === "revoke") observe("");
     if (current?.provider === "access") {
       alert(
         "Fresh verification requires an owner password session. This operation is locked on this Access adapter.",
@@ -442,7 +481,7 @@ export function OwnerSession({ children }: { children: ReactNode }) {
     return new Promise<boolean>((done) => ask({ title, action, target, done }));
   }
   return (
-    <Context.Provider value={{ current, minutes, logout, verify }}>
+    <Context.Provider value={{ current, minutes, logout, verify, observation }}>
       {minutes <= 5 && (
         <div className="timeout" role="alert">
           Workspace locks in {minutes} min.{" "}
@@ -457,9 +496,14 @@ export function OwnerSession({ children }: { children: ReactNode }) {
       {challenge && (
         <ChallengeForm
           challenge={challenge}
-          close={(ok) => {
+          close={(ok, refresh) => {
             challenge.done(ok);
             ask(undefined);
+            if (refresh) {
+              pendingCheck.current = challenge.target;
+              observe("Checking session status…");
+              window.dispatchEvent(new Event("will-refresh"));
+            }
           }}
         />
       )}
@@ -485,7 +529,7 @@ export function Account() {
     [message, report] = useState("");
   if (!session)
     return <>Local demo · No signed-in account. Use synthetic records only.</>;
-  const { current, minutes, logout, verify } = session;
+  const { current, minutes, logout, verify, observation } = session;
   async function revoke(title: string, target: string) {
     report("");
     if (await verify(title, "revoke", target))
@@ -541,7 +585,11 @@ export function Account() {
       <div className="row">
         {current.devices && (
           <button
-            onClick={() => window.dispatchEvent(new Event("will-refresh"))}
+            data-session-check
+            onClick={() => {
+              report("");
+              window.dispatchEvent(new Event("will-refresh"));
+            }}
           >
             Refresh sessions
           </button>
@@ -563,7 +611,7 @@ export function Account() {
           </button>
         )}
       </div>
-      <p role="status">{message}</p>
+      <p role="status">{message || observation}</p>
     </>
   );
 }

@@ -153,6 +153,27 @@ test("paired local execution with an offline adapter, review, follow-up, interru
       page.getByRole("heading", { name: "Outcome unknown" }),
     ).toBeVisible();
     expect(starts).toBe(3);
+    let checks = 0;
+    for (let i = 1; i <= 10; i++) {
+      await page.route(
+        "**/api/codex",
+        (route) => {
+          const body = route.request().postDataJSON();
+          if (body.action === "status" && Object.keys(body).length === 1)
+            checks++;
+          return i % 2 ? route.abort() : route.fulfill({ status: 400 });
+        },
+        { times: 1 },
+      );
+      await page.getByText("Check last turn", { exact: true }).click();
+      await expect.poll(() => checks).toBe(i);
+      await expect(page.getByText(/Status check unavailable/)).toBeVisible();
+      await expect(page.getByText(/No turn started/)).toHaveCount(0);
+      await expect(
+        page.getByText("Review request", { exact: true }),
+      ).toBeDisabled();
+      expect(starts).toBe(3);
+    }
     await page.evaluate(() => {
       let misses = 2;
       const previous = window.fetch.bind(window);

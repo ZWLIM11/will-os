@@ -279,10 +279,31 @@ export async function checkGallery(
   await expect(page.getByLabel("Photo 1 title")).toBeVisible();
   await expect(page.getByLabel("Photo 2 title")).toHaveCount(0);
   await page.getByText("Hide private preview · 1").click();
+  let checks = 0,
+    mutations = 0;
+  const audit = (r: import("@playwright/test").Request) => {
+    if (!r.url().startsWith(api)) return;
+    if (r.method() === "GET" && r.url() === api) checks++;
+    else if (r.method() !== "GET") mutations++;
+  };
+  page.on("request", audit);
+  for (let i = 1; i <= 10; i++) {
+    await page.route(api, (route) => route.abort(), { times: 1 });
+    await click("Check catalogue");
+    await expect.poll(() => checks).toBe(i);
+    await expect(page.getByText(/Catalogue check unavailable/)).toBeVisible();
+    await expect(
+      page.getByText("Upload private drafts", { exact: true }),
+    ).toBeDisabled();
+    expect(mutations).toBe(0);
+  }
   await click("Check catalogue");
   await expect(page.getByText(/Catalogue checked/)).toContainText(
     "Found in catalogue · 1",
   );
+  page.off("request", audit);
+  expect([checks, mutations]).toEqual([11, 0]);
+  expect(await publicPhotos()).toEqual([]);
   await expect(page.getByLabel("Photo 1 title")).toHaveValue("Batch 1");
   await page.evaluate(() => {
     const original = window.fetch.bind(window);
