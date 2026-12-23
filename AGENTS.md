@@ -1,5 +1,9 @@
 # WILL OS
 
+## V3.6 inner workspace live · 23 December 2026 UTC
+
+V3.6 inner workspace released at 4c41825. Carry forward docs/v3.6-inner-release. Obtain separate approval before future production changes.
+
 ## V3.6 inner workspace · 23 December 2026
 
 Use src/inner.css for private module layouts and src/hub.css for public pages. Keep parent links inside React Router, respect hidden groups, retain data notices and preserve edits when filters change. Run tests/inner.spec.ts and tests/public-inner.spec.ts alongside the recovery, accessibility and editor suites. Never use real owner records for screenshots.

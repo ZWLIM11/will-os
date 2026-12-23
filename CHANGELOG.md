@@ -1,5 +1,9 @@
 # WILL OS releases
 
+## V3.6 inner workspace live · 23 December 2026 UTC
+
+V3.6 inner workspace shipped at 4c41825. The live homepage and stylesheet matched local artifacts. Phone navigation, gallery preview and dismissal, reduced motion and signed-out login passed. The app redirected to login, and session and gallery owner endpoints returned 401 with no-store. No live sign-in or personal records used.
+
 ## V3.6 inner workspace · 23 December 2026
 
 Added consistent private module headers, parent navigation, Settings shortcuts, clearer record filters, stronger Codex view selection, improved tables and phone controls, and lighter inner-page transitions.

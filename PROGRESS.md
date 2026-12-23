@@ -1,5 +1,11 @@
 # WILL OS · V3 continuity (legacy checklist 33/39)
 
+## V3.6 inner workspace live · 23 December 2026 UTC
+
+Owner-approved GitHub main 4c41825283bdcd141dd1c04301b85bce65a297e9 shipped via Cloudflare build 75b19c69-ac81-4b27-ae1f-47dcd9824898. Version 0ffd9a2b-7e9c-4949-86e8-e10949e28218 matched deployment 656d5502-da31-4a51-879a-0d64d99ba0e0 at 100% traffic. The live homepage and stylesheet matched local artifacts. Phone navigation, gallery preview and dismissal, reduced motion and signed-out login passed. The app redirected to login, and session and gallery owner endpoints returned 401 with no-store. No live sign-in or personal records used.
+
+**Exact next action** · Carry docs/v3.6-inner-release into the next development branch. Physical phone acceptance remains open. Check the Sanctuary drawer with large text and a phone keyboard using synthetic records.
+
 ## V3.6 inner workspace · 23 December 2026
 
 Unified module headings, pins, parent links and Back to top. Added compact record search and date filters with clear and count feedback, Settings jumps, a Codex view grid, responsive controls and short motion-aware transitions. Tightened the four public inner directories and print previews. Preserved authentication, storage and record workflows.
