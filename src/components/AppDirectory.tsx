@@ -1,6 +1,7 @@
 import { ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { apps, phase, type Entry } from "../app/registry";
+import { Pin } from "../modules/Controls";
 import { useLayout } from "../app/prefs";
 
 const captions: Record<string, string> = {
@@ -108,6 +109,7 @@ export function Directory({ app }: { app: Entry }) {
             ),
           )}
         </svg>
+        <Pin app={app} />
       </div>
       <h2 className="directory-line">Applications</h2>
       <Cards list={apps.filter((a) => a.group === app.id)} />

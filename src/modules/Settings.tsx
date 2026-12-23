@@ -1,3 +1,9 @@
+import {
+  ShieldCheck,
+  SlidersHorizontal,
+  HardDrive,
+  Smartphone,
+} from "lucide-react";
 import { themes } from "../../design/v1.mjs";
 import { DisplayPreferences } from "./BrowserPreferences";
 import { Choice, Toggle } from "../components/UI";
@@ -9,7 +15,36 @@ import { Layout } from "./Layout";
 export default function Settings() {
   return (
     <>
+      <div
+        className="settings-jumps"
+        role="group"
+        aria-label="Jump to settings section"
+      >
+        {(
+          [
+            ["devices", "Lost device", Smartphone],
+            ["sessions", "Privacy", ShieldCheck],
+            ["layout-title", "Layout", SlidersHorizontal],
+            ["recovery", "Recovery", HardDrive],
+          ] as const
+        ).map(([id, label, Icon]) => (
+          <button
+            key={id}
+            onClick={() => {
+              const el = document.getElementById(id);
+              if (!el) return;
+              el.tabIndex = -1;
+              el.focus({ preventScroll: true });
+              el.scrollIntoView({ block: "start", behavior: "instant" });
+            }}
+          >
+            <Icon aria-hidden="true" />
+            {label}
+          </button>
+        ))}
+      </div>
       <section className="grid">
+        <h2>Display & language</h2>
         <Choice name="theme" label="Theme" options={themes} />
         <DisplayPreferences />
       </section>
@@ -25,7 +60,7 @@ export default function Settings() {
           masking does not encrypt data.
         </p>
         <p>
-          WILL OS 3.5 · {navigator.onLine ? "Online" : "Offline"}. Workspace
+          WILL OS 3.6 · {navigator.onLine ? "Online" : "Offline"}. Workspace
           records are stored in this browser. Gallery Manager saves selected
           copies to Cloudflare. Check the Codex Command Center for your
           connection status.{" "}

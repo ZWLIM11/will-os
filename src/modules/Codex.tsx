@@ -570,7 +570,11 @@ export default function Codex() {
           </div>
         </section>
       )}
-      <div className="row command-tabs">
+      <div
+        className="row command-tabs"
+        role="group"
+        aria-label="Command Center views"
+      >
         {pages.map((name) => (
           <button
             aria-pressed={page === name}
@@ -583,7 +587,7 @@ export default function Codex() {
           </button>
         ))}
       </div>
-      <div key={page + key}>
+      <div className="command-panel" key={page + key}>
         {page === "Projects" ? (
           <>
             <p>

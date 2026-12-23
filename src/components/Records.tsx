@@ -1,5 +1,6 @@
 import { useEdits } from "../app/edits";
-import { useLayoutEffect } from "react";
+import { useLayoutEffect, useRef } from "react";
+import { Plus, Search, RotateCcw } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import {
   save,
@@ -64,6 +65,8 @@ export function Records({
     input?.scrollIntoView({ block: "center" });
     input?.focus();
   }, [edit, kind]);
+  const searchField = useRef<HTMLInputElement>(null);
+  const filtering = Boolean(q || category || start || end);
   const choices = fields.find((f) => Array.isArray(f[2]));
   const list = rows.filter(
     ({ v }) =>
@@ -96,16 +99,17 @@ export function Records({
   }
   return (
     <>
-      <div className="between">
+      <div className="between record-title">
         <h2>{caption}</h2>
         {!masked && (
           <button className="primary" onClick={() => open()}>
+            <Plus aria-hidden="true" />
             Add {caption.toLowerCase()}
           </button>
         )}
       </div>
       {draft && !masked && (
-        <section>
+        <section className="record-editor">
           <form
             data-kind={kind}
             onSubmit={async (e) => {
@@ -192,40 +196,80 @@ export function Records({
         </section>
       )}
       {!masked && (
-        <div className="grid">
-          <label>
-            Search records
-            <input value={q} onChange={(e) => query(e.target.value)} />
-          </label>
-          {choices && (
+        <div
+          className="record-filters"
+          role="group"
+          aria-label={caption + " filters"}
+        >
+          <div className="record-search">
             <label>
-              Filter by {choices[1]}
-              <select value={category} onChange={(e) => filter(e.target.value)}>
-                <option value="">All</option>
-                {(choices[2] as string[]).map((o) => (
-                  <option key={o} value={o}>
-                    {o}
-                  </option>
-                ))}
-              </select>
+              Search records
+              <span>
+                <Search aria-hidden="true" />
+                <input
+                  ref={searchField}
+                  value={q}
+                  onChange={(e) => query(e.target.value)}
+                />
+              </span>
             </label>
+            {choices && (
+              <label>
+                Filter by {choices[1]}
+                <select
+                  value={category}
+                  onChange={(e) => filter(e.target.value)}
+                >
+                  <option value="">All</option>
+                  {(choices[2] as string[]).map((o) => (
+                    <option key={o} value={o}>
+                      {o}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+          </div>
+          <div className="record-dates">
+            <label>
+              From
+              <input
+                type="date"
+                value={start}
+                onChange={(e) => from(e.target.value)}
+              />
+            </label>
+            <label>
+              Through
+              <input
+                type="date"
+                value={end}
+                onChange={(e) => to(e.target.value)}
+              />
+            </label>
+          </div>
+          {filtering && (
+            <div className="filter-result">
+              <span role="status">
+                {start && end && start > end
+                  ? "Choose an end date on or after the start date."
+                  : list.length + " of " + rows.length + " shown"}
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  query("");
+                  filter("");
+                  from("");
+                  to("");
+                  searchField.current?.focus();
+                }}
+              >
+                <RotateCcw aria-hidden="true" />
+                Clear filters
+              </button>
+            </div>
           )}
-          <label>
-            From
-            <input
-              type="date"
-              value={start}
-              onChange={(e) => from(e.target.value)}
-            />
-          </label>
-          <label>
-            Through
-            <input
-              type="date"
-              value={end}
-              onChange={(e) => to(e.target.value)}
-            />
-          </label>
         </div>
       )}
       {masked ? (
@@ -268,7 +312,7 @@ export function Records({
               </div>
             </details>
           )}
-          <section>
+          <section className="record-list">
             {!list.length && (
               <p>No matching records. Add an entry or adjust the filters.</p>
             )}

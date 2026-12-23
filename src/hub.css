@@ -808,3 +808,77 @@
     }
   }
 }
+
+/* Three-link directories and print previews on the public inner pages. */
+.hub .prints summary {
+  min-height: 44px;
+  padding: 10px 0;
+}
+.hub .prints button {
+  min-height: 44px;
+  border-radius: 14px;
+}
+.hub .prints [popover] {
+  max-height: min(90dvh, 92vh);
+  overscroll-behavior: contain;
+  border-radius: 18px;
+}
+.hub .prints [popover] button {
+  padding: 10px 18px;
+  background: var(--ink);
+  color: var(--bg);
+  border-radius: 24px;
+}
+.hub .prints :is(summary, button):focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+@media (max-width: 700px) {
+  .hub main > .tiles:not(.launcher) {
+    gap: 10px;
+  }
+  .hub main > .tiles:not(.launcher) .tile {
+    gap: 8px;
+    min-height: 110px;
+    padding: 14px 55px 14px 16px;
+    justify-content: center;
+    touch-action: manipulation;
+  }
+  .hub main > .tiles:not(.launcher) small {
+    max-width: none;
+    font-size: 10px;
+  }
+  .hub main > .tiles:not(.launcher) .tile h3 {
+    font-size: 1.36rem;
+    text-wrap: pretty;
+  }
+  .hub main > .tiles:not(.launcher) .tile .tile-action {
+    top: calc(50% - 17px);
+    right: 12px;
+  }
+  .hub main > .tiles:not(.launcher) .etch {
+    right: 34px;
+    top: 6px;
+    width: 80px;
+    opacity: 0.22;
+  }
+  .hub main > .tiles:not(.launcher) .tile:active .tile-action {
+    background: var(--ink);
+    color: var(--bg);
+  }
+  .hub .prints {
+    margin-block: 22px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hub .prints [popover]:popover-open {
+    transition: translate 150ms var(--will-ease);
+    translate: 0;
+    @starting-style {
+      translate: 0 6px;
+    }
+  }
+  .hub .prints details[open] > :not(summary) {
+    animation: reveal-content 150ms var(--will-ease);
+  }
+}

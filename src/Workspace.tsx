@@ -3,6 +3,7 @@ import "./overview.css";
 import "./editor.css";
 import "./interactions.css";
 import "./actions.css";
+import "./inner.css";
 import { useEditGuard } from "./app/edits";
 import { useRecoveryModel, RecoveryContext } from "./modules/backupStatus";
 import { CalendarSession } from "./modules/Calendar";
@@ -28,6 +29,8 @@ import {
   ListChecks,
   Ellipsis,
   ArrowRight,
+  ArrowLeft,
+  ArrowUp,
   Eye,
   EyeOff,
   CircleX,
@@ -351,6 +354,10 @@ function Shell() {
     window.scrollTo({ top: 0, left: 0, behavior: "instant" });
   }, [path]);
   const { hidden } = useLayout();
+  const parent =
+    apps.find((item) => item.id === app?.group && !hidden.includes(item.id)) ??
+    apps[0];
+  const inner = app && app.id !== "home";
   const nav = (
     <nav
       onClick={(e) => {
@@ -615,6 +622,7 @@ function Shell() {
         <main
           ref={main}
           id="main"
+          data-module={inner ? app.id : undefined}
           className={
             app?.id === "home"
               ? "today-page"
@@ -625,11 +633,15 @@ function Shell() {
                 : undefined
           }
         >
-          <div className="between">
-            <div className="row">
+          <div className={inner ? "module-path" : "between"}>
+            {inner ? (
+              <Link to={parent.route} aria-label={"Back to " + parent.label}>
+                <ArrowLeft aria-hidden="true" />
+                {parent.label}
+              </Link>
+            ) : (
               <small>THE SANCTUARY &nbsp; / &nbsp; {app?.label}</small>
-              <Pin app={app} />
-            </div>
+            )}
             <small>
               {online
                 ? privateBuild
@@ -643,9 +655,16 @@ function Shell() {
                   : "· SAMPLE DATA ONLY"}
             </small>
           </div>
-          {!["home", "life", "work", "lab"].includes(app?.id || "") && (
-            <h1 tabIndex={-1}>{app?.label || "Page unavailable"}</h1>
+          {inner && !["life", "work", "lab"].includes(app.id) && (
+            <div className="module-banner">
+              <span className="module-icon">
+                <app.icon aria-hidden="true" />
+              </span>
+              <h1 tabIndex={-1}>{app.label}</h1>
+              <Pin app={app} />
+            </div>
           )}
+          {!app && <h1 tabIndex={-1}>Page unavailable</h1>}
           <Boundary key={path}>
             <Suspense fallback={<p role="status">Loading workspace…</p>}>
               {app ? <Screen app={app} /> : <Link to="/app">Return home</Link>}
@@ -656,7 +675,21 @@ function Shell() {
               WILL OS &nbsp; / &nbsp; 3.6{" "}
               {privateBuild ? "private workspace" : "local demo"}
             </small>
-            <small>MY WORLD. REDEFINED. &nbsp; MMXXVI</small>
+            {inner ? (
+              <button
+                className="to-top"
+                onClick={() => {
+                  main.current
+                    ?.querySelector("h1")
+                    ?.focus({ preventScroll: true });
+                  window.scrollTo({ top: 0, behavior: "instant" });
+                }}
+              >
+                Back to top <ArrowUp aria-hidden="true" />
+              </button>
+            ) : (
+              <small>MY WORLD. REDEFINED. &nbsp; MMXXVI</small>
+            )}
           </footer>
         </main>
         {dock && (

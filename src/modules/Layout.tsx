@@ -59,7 +59,7 @@ export function Layout() {
   return (
     <>
       <section>
-        <h2>Workspace</h2>
+        <h2 id="layout-title">Workspace</h2>
         <div className="grid">
           <Choice
             name="profile"

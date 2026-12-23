@@ -1,0 +1,348 @@
+/* The owner shell owns navigation. Module components own the content below it. */
+#main[data-module] {
+  --module-gap: clamp(14px, 1.6vw, 22px);
+  padding-top: 20px;
+}
+.module-path,
+.module-banner,
+.filter-result {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-content: space-between;
+}
+.module-path {
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin-bottom: 12px;
+}
+.module-path a {
+  font-size: 0.95rem;
+  min-height: 44px;
+  gap: 7px;
+  color: var(--ink);
+}
+.module-path small {
+  text-align: right;
+  letter-spacing: 0.07em;
+  font-size: 0.69rem;
+  flex: 1 1 170px;
+}
+.module-banner {
+  padding: clamp(16px, 2.5vw, 32px);
+  border-radius: 18px;
+  margin-bottom: var(--module-gap);
+  border: 1px solid var(--line);
+  background:
+    radial-gradient(ellipse at 92% 0%, var(--raised), transparent 78%),
+    var(--panel);
+}
+.module-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 50px;
+  height: 50px;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: var(--bg);
+}
+.module-icon svg {
+  width: 24px;
+  height: 24px;
+}
+#main .module-banner h1 {
+  margin: 0;
+  flex: 1;
+  min-width: 0;
+  text-wrap: balance;
+  font: 400 clamp(2rem, 3.8vw, 3rem)/1.07 var(--will-display);
+  letter-spacing: -0.04em;
+}
+#main[data-module] .pin-control {
+  flex: none;
+  min-height: 44px;
+  min-width: 44px;
+}
+#main[data-module] .directory-title {
+  margin-top: 0;
+}
+#main[data-module] h2:not(.directory-line) {
+  font: 600 clamp(1.15rem, 1.55vw, 1.4rem)/1.28 var(--will-ui);
+  letter-spacing: -0.025em;
+}
+#main[data-module]
+  :is(
+    input:not(
+      [type="checkbox"],
+      [type="radio"],
+      [type="range"],
+      [type="color"]
+    ),
+    select,
+    textarea
+  ) {
+  min-width: 0;
+  min-height: 44px;
+  font-size: max(16px, 1rem);
+  border-radius: 11px;
+  border-color: color-mix(in srgb, var(--muted) 65%, var(--line));
+  color: var(--ink);
+}
+#main[data-module] input[type="file"] {
+  padding: 5px 8px;
+}
+#main[data-module] input::file-selector-button {
+  background: var(--raised);
+  color: var(--ink);
+  padding: 8px 12px;
+  margin-right: 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.89rem;
+}
+#main[data-module] :is(input, select, textarea):focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+#main[data-module] :is(button, summary, label.row:has(input[type="checkbox"])) {
+  min-height: 44px;
+}
+#main[data-module] summary {
+  padding: 10px 0;
+  line-height: 1.45;
+}
+#main[data-module] summary::marker {
+  color: var(--muted);
+}
+#main[data-module] details[open] > summary {
+  margin-bottom: 6px;
+}
+#main[data-module] section > :is(h2, details, article):first-child {
+  margin-top: 0;
+  border-top: 0;
+  padding-top: 0;
+}
+#main[data-module] section > p:last-child {
+  margin-bottom: 0;
+}
+#main[data-module] :is(section, h2, h3, summary) {
+  scroll-margin-block-start: 18px;
+}
+#main[data-module] .scroll {
+  overscroll-behavior-inline: contain;
+  border-radius: 10px;
+}
+#main[data-module] table th {
+  background: var(--raised);
+  font-weight: 600;
+}
+#main[data-module] table {
+  font-variant-numeric: tabular-nums;
+}
+#main[data-module] .record-title {
+  margin: 22px 0 12px;
+  gap: 8px;
+}
+.record-title h2 {
+  margin: 0;
+}
+.record-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  padding: var(--module-gap);
+  gap: 12px 16px;
+  align-items: end;
+  border: 1px solid var(--line);
+  border-radius: var(--will-card);
+  background: var(--panel);
+  margin-bottom: 16px;
+}
+.record-filters :is(label, div) {
+  min-width: 0;
+}
+.record-search,
+.record-dates {
+  display: grid;
+  align-items: end;
+  gap: 10px;
+}
+.record-search {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
+}
+.record-dates {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 136px), 1fr));
+}
+.record-filters label {
+  font-weight: 500;
+  font-size: 0.88rem;
+}
+.record-filters :is(select, input) {
+  font-weight: 400;
+  padding-inline: 9px;
+  line-height: 1.3;
+}
+.record-search label span {
+  position: relative;
+  display: block;
+}
+.record-search label svg {
+  position: absolute;
+  left: 11px;
+  top: 50%;
+  translate: 0 -50%;
+  color: var(--muted);
+  pointer-events: none;
+}
+.record-search label input {
+  padding-left: 36px;
+}
+.filter-result {
+  grid-column: 1/-1;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 0.92rem;
+  color: var(--muted);
+}
+.filter-result button {
+  color: var(--ink);
+}
+.record-list > p:only-child {
+  margin: 0;
+}
+.record-list article:last-child {
+  padding-bottom: 0;
+}
+.record-list article h3 {
+  margin-block: 6px;
+}
+.record-editor .edit-fields .row {
+  gap: 8px;
+}
+.settings-jumps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 135px), 1fr));
+  gap: 8px;
+  margin-block: 0 18px;
+}
+.settings-jumps button {
+  width: 100%;
+  justify-content: center;
+  border-radius: 12px;
+  padding-inline: 6px;
+  font-size: 0.93rem;
+}
+.settings-jumps + section h2 {
+  grid-column: 1/-1;
+}
+#main .command-tabs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
+  padding: 6px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  gap: 6px;
+}
+#main .command-tabs button {
+  width: 100%;
+  justify-content: center;
+  text-align: center;
+  padding: 8px;
+  border-radius: 10px;
+  font-size: 0.92rem;
+}
+#main .command-tabs button:not([aria-pressed="true"]) {
+  background: transparent;
+}
+#main
+  .command-tabs
+  button:not([aria-pressed="true"]):is(:hover, :focus-visible) {
+  background: var(--raised);
+}
+#main[data-module] .to-top {
+  border-radius: 24px;
+  font-size: 0.93rem;
+  color: var(--ink);
+}
+@media (max-width: 720px) {
+  #main[data-module] {
+    padding-top: 10px;
+  }
+  #main[data-module] .module-banner {
+    padding: 14px;
+    gap: 10px;
+  }
+  #main .module-banner h1 {
+    font-size: clamp(1.6rem, 6.9vw, 2rem);
+  }
+  #main .module-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+  }
+  #main .module-icon svg {
+    width: 20px;
+    height: 20px;
+  }
+  #main[data-module] .pin-control {
+    padding: 8px;
+  }
+  #main .module-path small {
+    font-size: 0.665rem;
+    letter-spacing: 0.03em;
+  }
+  #main .module-path {
+    margin-bottom: 8px;
+  }
+  .record-search {
+    grid-template-columns: 1fr;
+  }
+  .record-dates input[type="date"] {
+    appearance: none;
+    width: 100%;
+    box-sizing: border-box;
+  }
+  #main[data-module] .command {
+    padding: 16px;
+  }
+  #main[data-module] :is(button, summary) {
+    touch-action: manipulation;
+  }
+  #main[data-module] :is(button:enabled, summary):active {
+    box-shadow: inset 0 0 0 1px currentColor;
+  }
+  #main[data-module] footer {
+    margin-top: 28px;
+  }
+}
+@media (max-width: 365px) {
+  #main .module-icon {
+    display: none;
+  }
+  #main .directory-art {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="true"])
+    #main[data-module]
+    :is(
+      .record-editor,
+      .command-panel,
+      .filter-result,
+      details[open] > :not(summary)
+    ) {
+    animation: module-reveal 155ms var(--will-ease);
+  }
+  @keyframes module-reveal {
+    from {
+      opacity: 0.82;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}
