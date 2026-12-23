@@ -254,13 +254,10 @@ aside nav a:active {
 }
 @media (prefers-reduced-motion: no-preference) {
   :root:not([data-motion="true"]) dialog[open] {
-    transition:
-      opacity 135ms ease-out,
-      translate 155ms var(--will-ease);
-    opacity: 1;
+    /* Keep dialog controls readable throughout entry. */
+    transition: translate 155ms var(--will-ease);
     translate: 0;
     @starting-style {
-      opacity: 0;
       translate: 0 5px;
     }
   }

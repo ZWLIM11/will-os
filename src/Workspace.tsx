@@ -333,9 +333,9 @@ function Shell() {
     )
       return;
     // Only the new DOM animates. Never snapshot a previous workspace screen.
-    const animation = content.animate([{ opacity: 0.68 }, { opacity: 1 }], {
-      duration: 155,
-      easing: "ease-out",
+    const animation = content.animate([{ opacity: 0.78 }, { opacity: 1 }], {
+      duration: 170,
+      easing: "cubic-bezier(.22,1,.36,1)",
     });
     const stop = () => animation.cancel();
     media.addEventListener("change", stop);
@@ -344,11 +344,11 @@ function Shell() {
       media.removeEventListener("change", stop);
     };
   }, [path, motion, hash]);
-  useEffect(() => {
+  useLayoutEffect(() => {
     drawer.current?.close();
     search.current?.close();
-    document.querySelector("h1")?.focus();
-    window.scrollTo(0, 0);
+    document.querySelector("h1")?.focus({ preventScroll: true });
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
   }, [path]);
   const { hidden } = useLayout();
   const nav = (
@@ -445,10 +445,31 @@ function Shell() {
         Skip to content
       </a>
       <aside>{nav}</aside>
-      <dialog ref={drawer} aria-label="Navigation">
-        <button aria-label="Close menu" onClick={() => drawer.current?.close()}>
-          <X />
-        </button>
+      <dialog
+        className="workspace-menu"
+        ref={drawer}
+        aria-label="Navigation"
+        onClick={(e) => {
+          if (e.target !== e.currentTarget) return;
+          const r = e.currentTarget.getBoundingClientRect();
+          if (
+            e.clientX < r.left ||
+            e.clientX > r.right ||
+            e.clientY < r.top ||
+            e.clientY > r.bottom
+          )
+            e.currentTarget.close();
+        }}
+      >
+        <div className="menu-heading">
+          <span>The Sanctuary</span>
+          <button
+            aria-label="Close menu"
+            onClick={() => drawer.current?.close()}
+          >
+            <X aria-hidden="true" />
+          </button>
+        </div>
         {nav}
       </dialog>
       <dialog
@@ -567,6 +588,7 @@ function Shell() {
           <button
             className="menu"
             aria-label="Open menu"
+            aria-haspopup="dialog"
             onClick={() => drawer.current?.showModal()}
           >
             <Menu />

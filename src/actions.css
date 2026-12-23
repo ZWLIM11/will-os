@@ -168,6 +168,7 @@
   color: var(--muted);
 }
 .search-help {
+  color: var(--ink);
   font-size: 0.85rem;
   border-top: 1px solid var(--line);
   gap: 20px;
@@ -377,5 +378,109 @@
   }
   .search-actions {
     grid-template-columns: 1fr;
+  }
+}
+
+/* Keep the close control in reach when a section has many child links. */
+.workspace-menu[open] {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+}
+.workspace-menu .menu-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px 12px 22px;
+  border-bottom: 1px solid var(--line);
+  font: 1.48rem/1.15 var(--will-display);
+}
+.menu-heading button {
+  padding: 0;
+  width: 44px;
+  height: 44px;
+  justify-content: center;
+  flex: none;
+  border-radius: 50%;
+}
+.workspace-menu nav {
+  padding: 10px 12px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scroll-padding: 8px;
+}
+.workspace-menu nav :is(.logo, small) {
+  display: none;
+}
+.workspace-menu nav a {
+  min-height: 48px;
+  font-size: 1rem;
+  gap: 14px;
+}
+.workspace-menu nav a.child {
+  min-height: 44px;
+  padding-left: 30px;
+  font-size: 0.94rem;
+}
+.workspace-menu nav a:is(:active, [aria-current]) {
+  background: var(--raised);
+  color: var(--ink);
+  text-decoration: none;
+}
+.workspace-menu nav a[aria-current]::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  flex: none;
+  margin-left: auto;
+  border-radius: 50%;
+  background: currentColor;
+}
+@media (max-width: 660px) {
+  html:has(:is(.workspace-menu, .search-palette, .capture-sheet)[open]) {
+    overflow: hidden;
+  }
+  .workspace-menu[open] {
+    width: 100%;
+    max-width: 100%;
+    max-height: min(88dvh, calc(100dvh - 1rem));
+    margin: auto 0 0;
+    border-radius: 24px 24px 0 0;
+    border-bottom: 0;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .workspace-menu nav a {
+    scroll-margin-block: 6px;
+  }
+  .workspace-menu .menu-heading {
+    padding-block: 10px;
+  }
+  .workspace-menu::backdrop {
+    background: #0009;
+  }
+  .shell > header button,
+  .phone-nav :is(a, button),
+  .workspace-menu a {
+    touch-action: manipulation;
+  }
+  .shell > header :is(a, button):active,
+  .phone-nav :is(a, button):active {
+    box-shadow: inset 0 0 0 2px currentColor;
+  }
+}
+@media (max-width: 660px) and (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="true"]) .workspace-menu[open] {
+    transition: translate 190ms var(--will-ease);
+    @starting-style {
+      translate: 0 16px;
+    }
+  }
+  :root:not([data-motion="true"]) .workspace-menu[open]::backdrop {
+    transition: background-color 160ms ease-out;
+    @starting-style {
+      background-color: transparent;
+    }
   }
 }

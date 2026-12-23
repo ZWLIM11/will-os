@@ -1,5 +1,13 @@
 # WILL OS · V3 continuity (legacy checklist 33/39)
 
+## V3.6 mobile navigation · 23 December 2026
+
+Compact Explore cards, larger public navigation targets, a bottom-aligned Sanctuary menu with independent scrolling and outside dismissal, and short incoming transitions with reduced motion support. Route focus and scroll now settle before paint. Edge flagged a search shortcut contrast issue during entry. Kept dialog text fully opaque, raised shortcut contrast and added a regression assertion.
+
+Passed the final npm run verify including lint, types, 48 unit tests, security, builds and 153 Chrome tests. Also passed 35 Edge tests, extra access checks in three themes, V3.4 and V3.6 rehearsals, both dry runs and npm audit. WebKit exercised public cards, drawer, Life, search and capture after waiting for the route heading before the next tap. An initial URL-only wait raced the route change. Local Worker TLS warnings recurred without failures. Physical devices remain untested.
+
+**Exact next action** · Push approved main to GitHub, verify the deployed Cloudflare version, public phone layout, reduced motion and signed-out access rules.
+
 ## V3.6 controls live · 23 December 2026 UTC
 
 Owner-approved GitHub main 108c86824311f704d0fc02ee53cfd56e58091e24 shipped via Cloudflare build 10dc6660-1de4-4f6c-b9a6-0daf01c12490. Version c023f2fa-a539-4412-9178-be8c78ccb006 matched deployment 7c91ab64-a438-4983-ba64-f22cb45cff18 at 100% traffic. An early probe during rollout missed the new button. Once Cloudflare reported success, live HTML and CSS matched the local build, navigation and reduced motion passed, login returned 200, /app redirected to login and session and owner gallery returned 401 with private no-store headers. No live sign-in or account data used.

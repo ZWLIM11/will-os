@@ -1,5 +1,9 @@
 # WILL OS releases
 
+## V3.6 mobile navigation · 23 December 2026
+
+Added a two-column phone launcher, improved touch navigation and a bottom menu with a fixed close control. Removed text fades from private dialogs and reduced page movement.
+
 ## V3.6 controls live · 23 December 2026 UTC
 
 V3.6 controls shipped at 108c868. An early probe during rollout missed the new button. Once Cloudflare reported success, live HTML and CSS matched the local build, navigation and reduced motion passed, login returned 200, /app redirected to login and session and owner gallery returned 401 with private no-store headers. No live sign-in or account data used.

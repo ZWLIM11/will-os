@@ -56,6 +56,7 @@ test("toolbar and palette fit on small screens, with visible action targets", as
     await page.keyboard.press("Control+k");
     const dialog = page.getByRole("dialog", { name: "Search workspace" });
     await expect(dialog).toBeVisible();
+    await expect(dialog).not.toHaveCSS("transition-property", /opacity/);
     await expect(
       dialog.getByRole("button", { name: "Add note" }),
     ).toBeVisible();
