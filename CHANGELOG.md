@@ -1,5 +1,9 @@
 # WILL OS releases
 
+## V3.6 controls · 23 December 2026
+
+Made primary actions clearer and improved hover, touch and keyboard feedback. Added grouped search shortcuts and clear search. Fixed record filtering and added Ctrl or Command + Enter to save a quick capture.
+
 ## V3.6 navigation live · 23 December 2026 UTC
 
 Published the navigation and Quick capture update. Verified the live public fade, reduced motion and signed-out access through Chrome and HTTPS.

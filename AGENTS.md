@@ -1,5 +1,9 @@
 # WILL OS
 
+## V3.6 controls · 23 December 2026
+
+Run tests/actions.spec.ts alongside shell, interactions and capture checks. Keep record-type selection inside search, shortcuts IME-safe and submissions on the normal validation path. Preserve public script-free links and keep private assets behind owner authentication.
+
 ## V3.6 navigation live · 23 December 2026 UTC
 
 The approved UI rollout shipped at d121950. Carry forward docs/v3.6-navigation-release. Future production updates require separate authorization. Me-Myself's isolated CY Uniform guest desk shipped independently in its own repository.

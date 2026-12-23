@@ -2,6 +2,7 @@ import { PendingTurn } from "./app/turn";
 import "./overview.css";
 import "./editor.css";
 import "./interactions.css";
+import "./actions.css";
 import { useEditGuard } from "./app/edits";
 import { useRecoveryModel, RecoveryContext } from "./modules/backupStatus";
 import { CalendarSession } from "./modules/Calendar";
@@ -23,6 +24,13 @@ import {
 } from "react-router-dom";
 import {
   Menu,
+  House,
+  ListChecks,
+  Ellipsis,
+  ArrowRight,
+  Eye,
+  EyeOff,
+  CircleX,
   Search,
   ArrowUpRight,
   X,
@@ -77,7 +85,12 @@ function External() {
 import { Cards, Directory } from "./components/AppDirectory";
 import { Daily } from "./modules/Daily";
 import { Pin, Alerts } from "./modules/Controls";
-import { capture, captures, CaptureTools } from "./modules/Capture";
+import {
+  capture,
+  captures,
+  captureIcons,
+  CaptureTools,
+} from "./modules/Capture";
 import { useLayout } from "./app/prefs";
 function Overview() {
   const theme = canonical(usePref("theme", "Dark"));
@@ -270,11 +283,14 @@ function Shell() {
     drawer = useRef<HTMLDialogElement>(null);
   const [q, query] = useState(""),
     [online, connection] = useState(navigator.onLine);
+  const searchField = useRef<HTMLInputElement>(null);
   const [searching, display] = useState(false);
   const open = () => {
     display(true);
     query("");
     search.current?.showModal();
+    search.current?.querySelector("nav")?.scrollTo(0, 0);
+    searchField.current?.focus();
   };
   const theme = canonical(usePref("theme", "Dark"));
   document.documentElement.dataset.theme = theme;
@@ -372,17 +388,25 @@ function Shell() {
   const commands = [
     ...(Object.keys(captures) as (keyof typeof captures)[]).map((type) => ({
       name: "Add " + type.toLowerCase(),
+      icon: captureIcons[type],
       run: () => capture(type),
     })),
-    { name: "Toggle privacy", run: () => set("privacy", String(!masked)) },
+    {
+      name: "Toggle privacy",
+      icon: masked ? Eye : EyeOff,
+      run: () => set("privacy", String(!masked)),
+    },
     {
       name: "Launch games on Me-Myself",
+      icon: ArrowUpRight,
       run: () =>
         window.location.assign(identityPath("#playground", canonical(theme))),
     },
   ].filter((c) => c.name.toLowerCase().includes(q.toLowerCase()));
   function navigateResults(e: React.KeyboardEvent<HTMLDialogElement>) {
     if (
+      e.nativeEvent.isComposing ||
+      e.keyCode === 229 ||
       !["ArrowUp", "ArrowDown", "Enter"].includes(e.key) ||
       e.target instanceof HTMLSelectElement
     )
@@ -429,33 +453,87 @@ function Shell() {
       </dialog>
       <dialog
         ref={search}
-        onClose={() => {
+        className="search-palette"
+        onClose={(event) => {
+          if (event.currentTarget.open) return;
           display(false);
           query("");
         }}
         aria-label="Search workspace"
         onKeyDown={navigateResults}
       >
-        <div className="row">
+        <div className="search-controls">
+          <Search aria-hidden="true" />
           <input
+            ref={searchField}
             autoFocus
             aria-label="Search"
-            placeholder={records ? "Find an app or record…" : "Find an app…"}
+            placeholder={
+              records && !masked
+                ? "Search apps, actions and records"
+                : "Search apps and actions"
+            }
             value={q}
-            onChange={(e) => query(e.target.value)}
+            onChange={(e) => {
+              query(e.target.value);
+              search.current?.querySelector("nav")?.scrollTo(0, 0);
+            }}
           />
+          {q && (
+            <button
+              className="icon-control"
+              aria-label="Clear search"
+              title="Clear search"
+              onClick={() => {
+                query("");
+                searchField.current?.focus();
+              }}
+            >
+              <CircleX aria-hidden="true" />
+            </button>
+          )}
           <button
+            className="icon-control"
             aria-label="Close search"
+            title="Close search"
             onClick={() => search.current?.close()}
           >
             <X />
           </button>
         </div>
-        <nav onClick={() => search.current?.close()}>
+        <nav
+          aria-label="Search results"
+          onClick={(e) => {
+            if ((e.target as Element).closest("a")) search.current?.close();
+          }}
+        >
+          {searching && commands.length > 0 && (
+            <>
+              <small>Actions</small>
+              <div className="search-actions">
+                {commands.map((c) => (
+                  <button
+                    key={c.name}
+                    onClick={() => {
+                      search.current?.close();
+                      c.run();
+                    }}
+                  >
+                    <c.icon aria-hidden="true" />
+                    {c.name}
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
+          {(hits.length > 0 || "me-myself".includes(q.toLowerCase())) && (
+            <small>Apps</small>
+          )}
           {hits.map((a) => (
             <Link key={a.id} to={a.route}>
               <a.icon />
-              {a.label} {a.phase > phase ? "· Planned" : ""}
+              {a.label} {a.phase > phase ? "· Planned" : ""}{" "}
+              <ArrowRight className="result-arrow" aria-hidden="true" />
             </Link>
           ))}
           {"me-myself".includes(q.toLowerCase()) ? (
@@ -465,18 +543,6 @@ function Shell() {
               "No results"
             )
           ) : null}
-          {searching &&
-            commands.map((c) => (
-              <button
-                key={c.name}
-                onClick={() => {
-                  search.current?.close();
-                  c.run();
-                }}
-              >
-                {c.name}
-              </button>
-            ))}
           {records && masked && q.trim() && (
             <p>Private results hidden by privacy mode.</p>
           )}
@@ -484,6 +550,17 @@ function Shell() {
             <LocalResults query={q.trim()} hidden={hidden} />
           )}
         </nav>
+        <div className="search-help" aria-hidden="true">
+          <span>
+            <kbd>↑</kbd> <kbd>↓</kbd> Move
+          </span>
+          <span>
+            <kbd>Enter</kbd> Select
+          </span>
+          <span>
+            <kbd>Esc</kbd> Close
+          </span>
+        </div>
       </dialog>
       <div className={"shell" + (dock ? " phone-dock" : "")}>
         <header>
@@ -494,15 +571,22 @@ function Shell() {
           >
             <Menu />
           </button>
-          <button className="desktop-search" onClick={open}>
-            <Search /> Search <kbd>Ctrl K</kbd>
+          <button
+            className="desktop-search"
+            aria-haspopup="dialog"
+            aria-label="Search"
+            aria-keyshortcuts="Control+k Meta+k"
+            onClick={open}
+          >
+            <Search aria-hidden="true" /> <span>Search</span>{" "}
+            <kbd aria-hidden="true" data-shortcut="Ctrl K" />
           </button>
           <span className="grow" />
           <Clock />
           <CaptureTools key={path} />
           <Alerts />
           <OwnerButton />
-          <Link to="/app/settings" aria-label="Preferences">
+          <Link to="/app/settings" aria-label="Preferences" title="Preferences">
             <Gear />
           </Link>
         </header>
@@ -559,6 +643,7 @@ function Shell() {
               to="/app"
               aria-current={app?.id === "home" ? "page" : undefined}
             >
+              <House aria-hidden="true" />
               Today
             </Link>
             {!hidden.includes("calendar") && !hidden.includes("life") && (
@@ -566,11 +651,18 @@ function Shell() {
                 to="/app/life/calendar"
                 aria-current={app?.id === "calendar" ? "page" : undefined}
               >
+                <ListChecks aria-hidden="true" />
                 Tasks
               </Link>
             )}
-            <button onClick={open}>Search</button>
-            <button onClick={() => drawer.current?.showModal()}>More</button>
+            <button onClick={open}>
+              <Search aria-hidden="true" />
+              Search
+            </button>
+            <button onClick={() => drawer.current?.showModal()}>
+              <Ellipsis aria-hidden="true" />
+              More
+            </button>
           </nav>
         )}
       </div>

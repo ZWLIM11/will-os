@@ -1,0 +1,381 @@
+/* Sanctuary toolbar and dialog controls */
+.shell > header {
+  gap: 8px;
+}
+.shell > header time {
+  margin-inline: 12px;
+}
+.shell > header > :is(a, button),
+.icon-control,
+.pin-control {
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  gap: 8px;
+  border: 1px solid var(--line);
+  color: var(--ink);
+  background: var(--panel);
+  flex-wrap: nowrap;
+}
+.shell > header > a,
+.shell > header > button:not(:has(span)),
+.icon-control {
+  padding: 8px;
+}
+.shell > header > .desktop-search {
+  width: clamp(150px, 21vw, 298px);
+  justify-content: flex-start;
+  color: var(--muted);
+}
+.desktop-search kbd::after {
+  content: attr(data-shortcut);
+}
+.desktop-search kbd {
+  margin-left: auto;
+  font-size: 12px;
+  letter-spacing: 0;
+  padding: 2px 6px;
+}
+.shell > header > .capture-open {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--bg);
+  font-weight: 600;
+}
+.shell > header > .capture-open svg {
+  color: inherit;
+}
+.shell > header > .notice-control {
+  position: relative;
+  padding: 8px;
+}
+.notice-control span {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  border-radius: 12px;
+  min-width: 20px;
+  padding: 1px 4px;
+  line-height: 16px;
+  font-size: 11px;
+  font-weight: 650;
+  background: var(--ink);
+  color: var(--bg);
+  border: 1px solid var(--bg);
+}
+.pin-control {
+  font-size: 0.9rem;
+  border-radius: 24px;
+}
+.pin-control[aria-pressed="true"] {
+  background: var(--raised);
+  border-color: var(--muted);
+}
+.pin-control svg {
+  width: 16px;
+  height: 16px;
+}
+.shell :is(button.primary, .primary[href]),
+.capture-actions button {
+  min-height: 44px;
+  justify-content: center;
+  gap: 8px;
+  font-weight: 550;
+  border-radius: 11px;
+}
+.capture-sheet .capture-actions {
+  border-top: 1px solid var(--line);
+  margin-top: 6px;
+  padding-top: 12px;
+}
+.capture-sheet .capture-actions .primary {
+  flex-grow: 2;
+}
+.capture-actions .primary[aria-busy="true"] {
+  cursor: progress;
+}
+.capture-actions > span {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.shell .capture-sheet .capture-actions button {
+  flex-wrap: nowrap;
+}
+.shell .capture-sheet .capture-actions button.primary {
+  background: var(--ink);
+  color: var(--bg);
+}
+.shell .capture-sheet .capture-actions button:not(.primary) {
+  background: transparent;
+}
+.shell .capture-sheet :is(input, select, textarea):focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.search-palette[open] {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  width: min(92vw, 640px);
+  height: min(78dvh, 650px);
+  border-radius: 20px;
+  box-shadow: var(--will-shadow);
+  overflow: hidden;
+}
+.search-controls,
+.search-help {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 18px;
+  color: var(--muted);
+}
+.search-controls {
+  border-bottom: 1px solid var(--line);
+}
+.search-controls > svg {
+  width: 22px;
+  height: 22px;
+}
+.search-controls input {
+  font: inherit;
+  font-size: max(16px, 1.06rem);
+  color: var(--ink);
+  background: none;
+  border: 0;
+  padding: 8px 4px;
+  flex: 1;
+  min-height: 44px;
+}
+.search-controls input:focus-visible {
+  outline-offset: -1px;
+}
+.shell .capture-sheet .icon-control,
+.search-controls .icon-control {
+  min-width: 44px;
+}
+.search-controls input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+.search-controls button {
+  flex-shrink: 0;
+}
+.search-controls button[aria-label="Clear search"] {
+  border-color: transparent;
+  color: var(--muted);
+}
+.search-help {
+  font-size: 0.85rem;
+  border-top: 1px solid var(--line);
+  gap: 20px;
+  flex-wrap: wrap;
+}
+.search-help kbd {
+  margin: 0;
+  color: var(--ink);
+  font-size: 0.85rem;
+  padding: 1px 6px;
+}
+.search-palette nav {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 8px 16px 16px;
+  flex: 1;
+  scroll-padding-block: 12px;
+  overflow-wrap: anywhere;
+}
+.search-palette nav small {
+  display: block;
+  margin: 14px 4px 10px;
+  color: var(--muted);
+  font-size: 0.77rem;
+}
+.search-palette nav a {
+  min-height: 46px;
+  padding: 10px;
+  color: var(--ink);
+  font-size: 1rem;
+  border-radius: 10px;
+  gap: 12px;
+}
+.search-palette .result-arrow {
+  margin-left: auto;
+  color: var(--muted);
+  width: 16px;
+}
+.search-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.search-actions button {
+  margin: 0;
+  min-height: 46px;
+  flex-wrap: nowrap;
+  gap: 10px;
+  text-align: left;
+  overflow-wrap: anywhere;
+  border-radius: 11px;
+  font-size: 0.95rem;
+}
+.search-actions button svg,
+.search-palette nav a > svg:first-child {
+  color: var(--muted);
+}
+.search-palette nav :is(a, button):focus-visible {
+  background: var(--raised);
+  color: var(--ink);
+}
+.search-palette nav label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-block: 14px;
+}
+.search-palette nav select {
+  max-width: 55%;
+  margin: 0;
+  min-height: 44px;
+}
+.shell > header > :is(button, a):active,
+.search-palette :is(button, a):active,
+.icon-control:active {
+  box-shadow: inset 0 0 0 2px var(--muted);
+}
+@media (hover: hover) and (pointer: fine) {
+  .shell > header > a:hover,
+  .search-palette nav a:hover,
+  .icon-control:hover {
+    background: var(--raised);
+    text-decoration: none;
+    border-color: var(--muted);
+  }
+  .shell > header > button.capture-open:enabled:hover,
+  .shell .capture-sheet .capture-actions button.primary:enabled:hover,
+  .shell :is(button.primary:enabled, a.primary):hover {
+    background: color-mix(in srgb, var(--ink), var(--bg) 10%);
+    color: var(--bg);
+    box-shadow: 0 4px 12px #0002;
+  }
+  .search-actions button:hover {
+    background: color-mix(in srgb, var(--ink) 8%, var(--raised));
+    border-color: var(--muted);
+  }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="true"]) {
+    :is(
+        .capture-open,
+        .pin-control,
+        .notice-control,
+        .search-actions button,
+        .icon-control,
+        .capture-actions button,
+        .shell > header > a
+      )
+      svg,
+    .result-arrow {
+      transition: transform 180ms var(--will-ease);
+    }
+    .shell > header > a:hover svg {
+      transform: rotate(30deg);
+    }
+    .search-palette nav a:hover .result-arrow {
+      transform: translateX(3px);
+    }
+    .pin-control:hover svg,
+    .capture-open:hover svg {
+      transform: scale(1.15);
+    }
+    .shell > header > :is(a, button):active,
+    .shell button.primary:enabled:active,
+    .search-actions button:active {
+      transform: scale(0.97);
+    }
+  }
+}
+@media (max-width: 1260px) {
+  .capture-open span {
+    display: none;
+  }
+  .shell > header > .capture-open {
+    padding: 8px;
+  }
+}
+@media (max-width: 900px) {
+  .shell > header time {
+    display: none;
+  }
+}
+@media (max-width: 720px) {
+  .shell > header {
+    gap: 5px;
+    justify-content: space-between;
+    padding: 10px 8px;
+  }
+  .shell > header > .desktop-search {
+    width: auto;
+    justify-content: center;
+  }
+  .shell > header > :is(a, button) {
+    padding: 8px;
+  }
+  .shell > header .grow,
+  .desktop-search kbd,
+  .pin-control span,
+  .search-help {
+    display: none;
+  }
+  .phone-nav :is(button, a) {
+    gap: 3px;
+    flex-direction: column;
+    font-size: 0.84rem;
+    line-height: 1.2;
+    padding: 4px 2px;
+    background: none;
+    border: 1px solid transparent;
+    color: var(--muted);
+  }
+  .phone-nav a[aria-current] {
+    text-decoration: none;
+    background: var(--raised);
+    color: var(--ink);
+    border-color: var(--line);
+  }
+  .search-palette[open] {
+    height: 86dvh;
+    width: 96vw;
+  }
+  .search-controls {
+    padding: 10px;
+    gap: 4px;
+  }
+  .search-palette nav {
+    padding-inline: 10px;
+  }
+}
+@media (max-width: 410px) {
+  .desktop-search span {
+    display: none;
+  }
+  .shell > header {
+    gap: 3px;
+  }
+  .search-actions button {
+    padding: 9px;
+    gap: 6px;
+  }
+}
+@media (max-width: 348px) {
+  .shell > header > :is(a, button) {
+    min-width: 40px;
+    padding: 6px;
+  }
+  .search-actions {
+    grid-template-columns: 1fr;
+  }
+}

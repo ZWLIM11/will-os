@@ -88,11 +88,14 @@ export function Pin({ app }: { app?: Entry }) {
   }, [app, profile]);
   return app && app.id !== "home" ? (
     <button
+      className="pin-control"
+      title={selected ? "Remove from Favorites" : "Add to Favorites"}
       aria-label={selected ? "Unpin app" : "Pin app"}
       aria-pressed={selected}
       onClick={() => toggle(key, app.id)}
     >
-      <Star fill={selected ? "currentColor" : "none"} />
+      <Star aria-hidden="true" fill={selected ? "currentColor" : "none"} />{" "}
+      <span>{selected ? "Unpin" : "Pin"}</span>
     </button>
   ) : null;
 }
@@ -202,6 +205,8 @@ export function Alerts() {
   return (
     <>
       <button
+        className="notice-control"
+        aria-haspopup="dialog"
         title="Notifications"
         aria-label={"Notifications · " + count + " unread"}
         onClick={() => {
@@ -210,7 +215,9 @@ export function Alerts() {
         }}
       >
         <Bell />
-        {count || ""}
+        {count > 0 && (
+          <span aria-hidden="true">{count > 99 ? "99+" : count}</span>
+        )}
       </button>
       <dialog
         aria-label="Notifications"

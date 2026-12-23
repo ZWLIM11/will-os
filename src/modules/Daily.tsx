@@ -7,10 +7,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Horizon } from "../components/Horizon";
 import {
-  CircleCheck,
   Wallet,
-  StickyNote,
-  BookOpen,
   CalendarDays,
   GraduationCap,
   FolderOpen,
@@ -21,16 +18,10 @@ import {
 } from "lucide-react";
 import { useRowRead, type Row } from "../database/store";
 import { day, usePref, set } from "../app/prefs";
-import { capture } from "./Capture";
+import { capture, captureIcons } from "./Capture";
 import { cash, rm, net } from "./money";
 import { useLayout } from "../app/prefs";
 import { complete, undoCompletion, UndoConflict } from "../database/store";
-const captureIcons = {
-  Task: CircleCheck,
-  Expense: Wallet,
-  Note: StickyNote,
-  Journal: BookOpen,
-};
 const widgetIcons = [
   CalendarDays,
   Wallet,

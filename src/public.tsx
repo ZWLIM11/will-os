@@ -324,7 +324,9 @@ export function render(path: keyof typeof publicPages, theme = "") {
               rel="noopener noreferrer"
             >
               {action}
-              <ArrowUpRight />
+              <span className="hero-link-icon" aria-hidden="true">
+                <ArrowUpRight />
+              </span>
             </a>
           </div>
           <div className="stamp" aria-hidden="true">

@@ -1,6 +1,17 @@
 import { useEdits } from "../app/edits";
 import { useState, useRef, useEffect, useLayoutEffect } from "react";
-import { Plus, Eye, EyeOff } from "lucide-react";
+import {
+  Plus,
+  Eye,
+  EyeOff,
+  X,
+  Check,
+  RotateCcw,
+  CircleCheck,
+  Wallet,
+  StickyNote,
+  BookOpen,
+} from "lucide-react";
 import { day, set, usePref } from "../app/prefs";
 import { validAmount } from "../database/validation";
 import {
@@ -17,6 +28,12 @@ export const captures = {
   Journal: "journal",
 } as const;
 type Capture = keyof typeof captures;
+export const captureIcons = {
+  Task: CircleCheck,
+  Expense: Wallet,
+  Note: StickyNote,
+  Journal: BookOpen,
+};
 export function capture(type: Capture) {
   window.dispatchEvent(new CustomEvent("will-capture", { detail: type }));
 }
@@ -275,11 +292,14 @@ export function CaptureTools() {
   return (
     <>
       <button
+        className="capture-open"
+        aria-haspopup="dialog"
         aria-label="Quick capture"
         title="Quick capture"
         onClick={() => capture("Task")}
       >
-        <Plus />
+        <Plus aria-hidden="true" />
+        <span>Quick capture</span>
       </button>
       <button
         title={masked ? "Show previews" : "Hide previews"}
@@ -368,7 +388,14 @@ export function CaptureTools() {
           <div hidden={closing}>
             <div className="between">
               <h2 id="capture-title">Quick capture</h2>
-              <button onClick={close}>Close</button>
+              <button
+                className="icon-control"
+                onClick={close}
+                aria-label="Close"
+                title="Close"
+              >
+                <X aria-hidden="true" />
+              </button>
             </div>
             {recovery && drafts && (
               <div className="row">
@@ -412,6 +439,16 @@ export function CaptureTools() {
                     e.keyCode === 229)
                 )
                   e.preventDefault();
+                else if (
+                  e.key === "Enter" &&
+                  (e.ctrlKey || e.metaKey) &&
+                  (e.target instanceof HTMLInputElement ||
+                    e.target instanceof HTMLTextAreaElement)
+                ) {
+                  e.preventDefault();
+                  if (!e.repeat && !busy && !writing.current)
+                    e.currentTarget.requestSubmit(submit.current ?? undefined);
+                }
               }}
               onSubmit={async (e) => {
                 e.preventDefault();
@@ -603,10 +640,18 @@ export function CaptureTools() {
                 </button>
                 <button
                   ref={submit}
+                  aria-keyshortcuts="Control+Enter Meta+Enter"
+                  title="Save with Ctrl + Enter or ⌘ + Enter"
+                  aria-busy={busy}
                   disabled={busy}
                   className="primary"
                   aria-describedby={retry ? "capture-feedback" : undefined}
                 >
+                  {retry ? (
+                    <RotateCcw aria-hidden="true" />
+                  ) : (
+                    <Check aria-hidden="true" />
+                  )}
                   {retry
                     ? zh
                       ? "重试"

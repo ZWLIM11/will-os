@@ -1,5 +1,13 @@
 # WILL OS · V3 continuity (legacy checklist 33/39)
 
+## V3.6 controls · 23 December 2026
+
+Improved the public action link, Sanctuary toolbar, pinned apps, unread counts, mobile navigation, grouped search, clear button and capture controls. Fixed the record filter closing the dialog. Ctrl or Command + Enter invokes normal validated capture submission. A first pass caught a shortcut label mismatch and a test racing the initial render. Both were fixed.
+
+Passed lint, typecheck, 48 unit tests, security scan and checkpoints, builds, 151 Chrome tests, 33 focused Edge tests, V3.4 and V3.6 rehearsals, both Wrangler dry runs and npm audit with zero known vulnerabilities. Local Worker tests logged CertificateUnknown warnings but all completed. Only synthetic records used. Physical phone verification remains open.
+
+**Exact next action** · Publish the approved update via GitHub main, match the Cloudflare version and verify signed-out HTTPS behavior.
+
 ## V3.6 navigation live · 23 December 2026 UTC
 
 Approved main commit d121950f28f45aefb9b1fa3f8346a9e4559873b5 reached Cloudflare through build 7c5a6b6d-1323-408b-bdd5-1fe5e7be2cb0. Version 7b885165-a197-4354-806c-9053d933db98 matched deployment b0d759b0-725c-4653-be32-f1343dcba6ab at 100% traffic. At 05:53 UTC the public site and enrolled login returned 200. The app redirected to login with 303, and session and owner gallery returned 401. Login and protected responses were private and no-store. Live Chrome confirmed public navigation, reduced motion and signed-out entry without page errors. No live sign-in or private data changes.
