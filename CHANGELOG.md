@@ -1,5 +1,9 @@
 # WILL OS releases
 
+## V3.6 mobile navigation live · 23 December 2026 UTC
+
+V3.6 mobile navigation shipped at 73df0dc. Live HTML and CSS matched the tested build. The phone launcher showed four complete cards at 390 × 844. Desktop and phone navigation and reduced motion passed. Login returned 200, /app redirected to login and session and owner gallery returned 401, all private and no-store. No sign-in or personal records used.
+
 ## V3.6 mobile navigation · 23 December 2026
 
 Added a two-column phone launcher, improved touch navigation and a bottom menu with a fixed close control. Removed text fades from private dialogs and reduced page movement.

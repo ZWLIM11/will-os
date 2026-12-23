@@ -1,5 +1,9 @@
 # WILL OS
 
+## V3.6 mobile navigation live · 23 December 2026 UTC
+
+V3.6 mobile navigation released at 73df0dc. Carry forward docs/v3.6-mobile-release. Obtain separate approval before future production changes.
+
 ## V3.6 mobile navigation · 23 December 2026
 
 Run tests/mobile-flow.spec.ts and tests/actions.spec.ts on phone changes. Keep the public build static. Use the destination heading to verify the route is ready before the next action. Preserve modal text contrast throughout entry and keep close outside the scrolling menu list.

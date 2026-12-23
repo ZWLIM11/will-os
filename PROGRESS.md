@@ -1,5 +1,11 @@
 # WILL OS · V3 continuity (legacy checklist 33/39)
 
+## V3.6 mobile navigation live · 23 December 2026 UTC
+
+Owner-approved GitHub main 73df0dc7344c8f52d58b2b1b8e0e90bdeb0cfeea shipped via Cloudflare build 32d4e45e-f1a9-48b2-9b09-73c49f749647. Version fd93dada-ad0a-4939-937f-9a46ab231f3d matched deployment b56f7ccf-4555-43d6-8642-1e8fd349e093 at 100% traffic. Live HTML and CSS matched the tested build. The phone launcher showed four complete cards at 390 × 844. Desktop and phone navigation and reduced motion passed. Login returned 200, /app redirected to login and session and owner gallery returned 401, all private and no-store. No sign-in or personal records used.
+
+**Exact next action** · Carry docs/v3.6-mobile-release into the next development branch. Physical phone acceptance remains open. Check the Sanctuary drawer with large text and a phone keyboard using synthetic records.
+
 ## V3.6 mobile navigation · 23 December 2026
 
 Compact Explore cards, larger public navigation targets, a bottom-aligned Sanctuary menu with independent scrolling and outside dismissal, and short incoming transitions with reduced motion support. Route focus and scroll now settle before paint. Edge flagged a search shortcut contrast issue during entry. Kept dialog text fully opaque, raised shortcut contrast and added a regression assertion.
