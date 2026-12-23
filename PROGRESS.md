@@ -1,5 +1,11 @@
 # WILL OS · V3 continuity (legacy checklist 33/39)
 
+## V3.6 controls live · 23 December 2026 UTC
+
+Owner-approved GitHub main 108c86824311f704d0fc02ee53cfd56e58091e24 shipped via Cloudflare build 10dc6660-1de4-4f6c-b9a6-0daf01c12490. Version c023f2fa-a539-4412-9178-be8c78ccb006 matched deployment 7c91ab64-a438-4983-ba64-f22cb45cff18 at 100% traffic. An early probe during rollout missed the new button. Once Cloudflare reported success, live HTML and CSS matched the local build, navigation and reduced motion passed, login returned 200, /app redirected to login and session and owner gallery returned 401 with private no-store headers. No live sign-in or account data used.
+
+**Exact next action** · Carry docs/v3.6-actions-release into the next development branch. Physical phone acceptance remains open. Check search, capture and keyboard behavior on the owner’s phone with synthetic records.
+
 ## V3.6 controls · 23 December 2026
 
 Improved the public action link, Sanctuary toolbar, pinned apps, unread counts, mobile navigation, grouped search, clear button and capture controls. Fixed the record filter closing the dialog. Ctrl or Command + Enter invokes normal validated capture submission. A first pass caught a shortcut label mismatch and a test racing the initial render. Both were fixed.

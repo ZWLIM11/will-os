@@ -1,5 +1,9 @@
 # WILL OS releases
 
+## V3.6 controls live · 23 December 2026 UTC
+
+V3.6 controls shipped at 108c868. An early probe during rollout missed the new button. Once Cloudflare reported success, live HTML and CSS matched the local build, navigation and reduced motion passed, login returned 200, /app redirected to login and session and owner gallery returned 401 with private no-store headers. No live sign-in or account data used.
+
 ## V3.6 controls · 23 December 2026
 
 Made primary actions clearer and improved hover, touch and keyboard feedback. Added grouped search shortcuts and clear search. Fixed record filtering and added Ctrl or Command + Enter to save a quick capture.

@@ -1,5 +1,9 @@
 # WILL OS
 
+## V3.6 controls live · 23 December 2026 UTC
+
+V3.6 controls released at 108c868. Carry forward docs/v3.6-actions-release. Obtain separate approval before future production changes.
+
 ## V3.6 controls · 23 December 2026
 
 Run tests/actions.spec.ts alongside shell, interactions and capture checks. Keep record-type selection inside search, shortcuts IME-safe and submissions on the normal validation path. Preserve public script-free links and keep private assets behind owner authentication.
