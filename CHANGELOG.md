@@ -1,5 +1,10 @@
 # WILL OS releases
 
+## V3.6 navigation · 23 December 2026
+
+- Updated Life, Work and Developer Lab with illustrated headers and app descriptions. Streamlined Quick access and made hidden groups consistent.
+- Added short page and dialog transitions with reduced-motion support. Protected reopened Quick capture forms from late close events.
+
 ## V3.6 UI release · 21 December 2026 UTC
 
 Published the V3.6 interface update to WILL OS. Confirmed the live launcher, hover and reduced-motion behavior, login redirects and signed-out private endpoints. Me-Myself stayed unchanged.

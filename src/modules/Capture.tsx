@@ -93,7 +93,7 @@ export function CaptureTools() {
         return;
       }
     }
-    dialog.current?.close();
+    finish();
   }
   const pendingNames = pending
     .map(([name]) =>
@@ -103,10 +103,22 @@ export function CaptureTools() {
     )
     .join(zh ? "、" : ", ");
   useEdits(dirty, busy);
+  // Native close events are queued. Clear this session before another
+  // keyboard shortcut can open the sheet, even for the same capture type.
+  function finish() {
+    ask(false);
+    park({});
+    composing.current = false;
+    mount(false);
+    edit(blank());
+    report("");
+    remember(undefined);
+    dialog.current?.close();
+  }
   function close() {
     if (writing.current) return;
     if (dirty) ask(!closing);
-    else dialog.current?.close();
+    else finish();
   }
   function switchType(next: Capture) {
     const previous = { ...parked, [type]: form };
@@ -163,7 +175,7 @@ export function CaptureTools() {
     window.addEventListener("will-capture", show);
     return () => window.removeEventListener("will-capture", show);
   }, []);
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (visible && !closing) {
       dialog.current?.showModal();
       (type === "Expense" ? amountInput : titleInput).current?.focus();
@@ -288,14 +300,8 @@ export function CaptureTools() {
           close();
         }}
         aria-labelledby={closing ? "capture-decision" : "capture-title"}
-        onClose={() => {
-          ask(false);
-          park({});
-          composing.current = false;
-          mount(false);
-          edit(blank());
-          report("");
-          remember(undefined);
+        onClose={(event) => {
+          if (!event.currentTarget.open && visible) finish();
         }}
       >
         {visible && storageWarning && (
@@ -341,7 +347,7 @@ export function CaptureTools() {
             )}
             <button
               onClick={() => {
-                if (!retained || clear()) dialog.current?.close();
+                if (!retained || clear()) finish();
               }}
             >
               {pending.length > 1

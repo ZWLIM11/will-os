@@ -81,7 +81,15 @@ test("combined site protects setup, private files and owner sessions in local wo
     const page = await ctx.newPage();
     const request = ctx.request;
     const errors: string[] = [];
-    page.on("pageerror", (error) => errors.push(error.name));
+    page.on("pageerror", (error) => {
+      const route = new URL(page.url()).pathname;
+      const operation = error.message.match(
+        /Failed to execute '[a-zA-Z]+' on '[a-zA-Z]+'/,
+      );
+      errors.push(
+        [route, error.name, operation?.[0]].filter(Boolean).join(" "),
+      );
+    });
     const post = (args: Record<string, string>, site = origin) =>
       request.post(origin + "/login", {
         form: args,

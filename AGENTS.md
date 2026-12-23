@@ -1,5 +1,9 @@
 # WILL OS
 
+## V3.6 navigation · 23 December 2026
+
+Keep public navigation script-free. Avoid cross-document view transitions at the login boundary. Animate only the incoming content and honor reduced motion. Do not snapshot private screens. Keep dialog cleanup synchronous and ignore stale close events when a new capture is open. Run navigation, interaction, overview keyboard and connected owner tests with disposable profiles.
+
 ## V3.6 UI release · 21 December 2026 UTC
 
 The owner-approved UI release shipped through GitHub main at 4449c12. Carry this release note forward from docs/v3.6-ui-release. Future production changes require separate approval. Keep physical device trials separate from emulation and synthetic sign-in tests.

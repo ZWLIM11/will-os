@@ -632,3 +632,20 @@
     transition: none;
   }
 }
+
+/* Animate only incoming public content. Login never participates. */
+@media (prefers-reduced-motion: no-preference) {
+  .hub .intro,
+  .hub .heading,
+  .hub .tiles {
+    animation: reveal-content 155ms ease-out;
+  }
+  @keyframes reveal-content {
+    from {
+      opacity: 0.76;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}

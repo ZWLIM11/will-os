@@ -6,7 +6,14 @@ import { useEditGuard } from "./app/edits";
 import { useRecoveryModel, RecoveryContext } from "./modules/backupStatus";
 import { CalendarSession } from "./modules/Calendar";
 import { canonical, identityPath } from "../design/v1.mjs";
-import { Suspense, lazy, useEffect, useRef, useState } from "react";
+import {
+  Suspense,
+  lazy,
+  useLayoutEffect,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { Boundary } from "./app/Boundary";
 import {
   createBrowserRouter,
@@ -19,7 +26,6 @@ import {
   Search,
   ArrowUpRight,
   X,
-  ArrowRight,
   Globe,
   Settings as Gear,
 } from "lucide-react";
@@ -68,19 +74,7 @@ function External() {
     </a>
   );
 }
-function Cards({ list }: { list: Entry[] }) {
-  return (
-    <div className="grid">
-      {list.map((a) => (
-        <Link key={a.id} className="card" to={a.route}>
-          <a.icon />
-          <h3>{a.label}</h3>
-          {a.phase > phase ? "Planned · Phase " + a.phase : <ArrowRight />}
-        </Link>
-      ))}
-    </div>
-  );
-}
+import { Cards, Directory } from "./components/AppDirectory";
 import { Daily } from "./modules/Daily";
 import { Pin, Alerts } from "./modules/Controls";
 import { capture, captures, CaptureTools } from "./modules/Capture";
@@ -109,6 +103,7 @@ function Overview() {
       </div>
 
       <Cards
+        compact
         list={ids.flatMap((id) =>
           apps.filter((a) => a.id === id && !hidden.includes(id)),
         )}
@@ -171,12 +166,7 @@ function Screen({ app }: { app: Entry }) {
     case "settings":
       return <Settings />;
     default:
-      return (
-        <>
-          <h2>Applications</h2>
-          <Cards list={apps.filter((a) => a.group === app.id)} />
-        </>
-      );
+      return <Directory app={app} />;
   }
 }
 function Clock() {
@@ -288,7 +278,8 @@ function Shell() {
   };
   const theme = canonical(usePref("theme", "Dark"));
   document.documentElement.dataset.theme = theme;
-  document.documentElement.dataset.motion = usePref("motion");
+  const motion = usePref("motion");
+  document.documentElement.dataset.motion = motion;
   document.documentElement.dataset.compact = usePref("compact");
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
@@ -310,6 +301,33 @@ function Shell() {
       window.removeEventListener("online", check);
     };
   }, []);
+  const previousPath = useRef(path);
+  const main = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    const changed = previousPath.current !== path;
+    previousPath.current = path;
+    const content = main.current;
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (
+      !changed ||
+      !content?.animate ||
+      motion === "true" ||
+      media.matches ||
+      hash
+    )
+      return;
+    // Only the new DOM animates. Never snapshot a previous workspace screen.
+    const animation = content.animate([{ opacity: 0.68 }, { opacity: 1 }], {
+      duration: 155,
+      easing: "ease-out",
+    });
+    const stop = () => animation.cancel();
+    media.addEventListener("change", stop);
+    return () => {
+      stop();
+      media.removeEventListener("change", stop);
+    };
+  }, [path, motion, hash]);
   useEffect(() => {
     drawer.current?.close();
     search.current?.close();
@@ -489,6 +507,7 @@ function Shell() {
           </Link>
         </header>
         <main
+          ref={main}
           id="main"
           className={
             app?.id === "home"
@@ -518,7 +537,7 @@ function Shell() {
                   : "· SAMPLE DATA ONLY"}
             </small>
           </div>
-          {app?.id !== "home" && (
+          {!["home", "life", "work", "lab"].includes(app?.id || "") && (
             <h1 tabIndex={-1}>{app?.label || "Page unavailable"}</h1>
           )}
           <Boundary key={path}>

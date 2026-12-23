@@ -1,5 +1,15 @@
 # WILL OS · V3 continuity (legacy checklist 33/39)
 
+## V3.6 navigation · 23 December 2026
+
+Continued from docs/v3.6-ui-release. Added artwork, icons and short descriptions to Life, Work and Developer Lab. Quick access uses compact cards and respects hidden parents. A short incoming fade keeps the shell stable without retaining the previous screen. Dialog motion respects both reduction choices. Public highlights are script-free.
+
+Initial checks found a link name mismatch, InvalidStateError when using cross-document transitions into login, card movement during public hover and a delayed native close event that could clear a reopened capture. Removed redundant card labels, switched to content-only opacity, scoped close cleanup to its session and added regression tests. The connected owner suite passed after the transition change. No real data, login or sync was used.
+
+Final npm run verify passed lint, type checking, 48 unit tests, security, tracker checks, all builds and 149 Chrome checks. A separate 32-cycle keyboard check passed with motion enabled and reduced. An interrupted Edge run was restarted from scratch. All 31 focused Edge checks and the two rehearsal generators passed. Both Worker dry runs passed and npm audit reported zero known vulnerabilities. Local workerd still logged CertificateUnknown alerts. TLS settings are unchanged. Physical phone testing remains open.
+
+**Exact next action** · Fast-forward main for the owner-approved UI release, verify Cloudflare version and signed-out routes.
+
 ## V3.6 UI release · 21 December 2026 UTC
 
 GitHub main advanced from 0b1d3fa to [4449c12](https://github.com/ZWLIM11/will-os/commit/4449c12c2d228d6b36935ed43c388dd33f038c1a) with owner approval. Cloudflare build 2271ccda-d79d-4d7e-9cae-f65a8e376dc1 succeeded for this commit at 15:38 UTC. Deployment 040d94ed-9b40-44db-9879-f25859730c46 served version 419539e1-490d-4241-ae6e-f74913272ab7 at 100% traffic.
