@@ -1,5 +1,11 @@
 # WILL OS · V3 continuity (legacy checklist 33/39)
 
+## V3.6 navigation live · 23 December 2026 UTC
+
+Approved main commit d121950f28f45aefb9b1fa3f8346a9e4559873b5 reached Cloudflare through build 7c5a6b6d-1323-408b-bdd5-1fe5e7be2cb0. Version 7b885165-a197-4354-806c-9053d933db98 matched deployment b0d759b0-725c-4653-be32-f1343dcba6ab at 100% traffic. At 05:53 UTC the public site and enrolled login returned 200. The app redirected to login with 303, and session and owner gallery returned 401. Login and protected responses were private and no-store. Live Chrome confirmed public navigation, reduced motion and signed-out entry without page errors. No live sign-in or private data changes.
+
+**Exact next action** · Carry docs/v3.6-navigation-release into the next development branch. Verify keyboard and touch use on physical devices and complete the independent phone drill in docs/V36_SANCTUARY.md with synthetic files. These manual checks remain open.
+
 ## V3.6 navigation · 23 December 2026
 
 Continued from docs/v3.6-ui-release. Added artwork, icons and short descriptions to Life, Work and Developer Lab. Quick access uses compact cards and respects hidden parents. A short incoming fade keeps the shell stable without retaining the previous screen. Dialog motion respects both reduction choices. Public highlights are script-free.

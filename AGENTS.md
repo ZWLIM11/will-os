@@ -1,5 +1,9 @@
 # WILL OS
 
+## V3.6 navigation live · 23 December 2026 UTC
+
+The approved UI rollout shipped at d121950. Carry forward docs/v3.6-navigation-release. Future production updates require separate authorization. Me-Myself's isolated CY Uniform guest desk shipped independently in its own repository.
+
 ## V3.6 navigation · 23 December 2026
 
 Keep public navigation script-free. Avoid cross-document view transitions at the login boundary. Animate only the incoming content and honor reduced motion. Do not snapshot private screens. Keep dialog cleanup synchronous and ignore stale close events when a new capture is open. Run navigation, interaction, overview keyboard and connected owner tests with disposable profiles.

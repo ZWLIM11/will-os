@@ -1,5 +1,9 @@
 # WILL OS releases
 
+## V3.6 navigation live · 23 December 2026 UTC
+
+Published the navigation and Quick capture update. Verified the live public fade, reduced motion and signed-out access through Chrome and HTTPS.
+
 ## V3.6 navigation · 23 December 2026
 
 - Updated Life, Work and Developer Lab with illustrated headers and app descriptions. Streamlined Quick access and made hidden groups consistent.
