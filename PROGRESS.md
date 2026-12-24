@@ -2,7 +2,7 @@
 
 ## iPhone Home Screen · 24 December 2026
 
-Built /install, hosted login and app metadata, three icon sizes and a sign-in link to setup. Verified the install page with WebKit at 320, 375, 390 and 430 px. Both Worker dry runs and npm audit passed. No change to sync or local storage. Lint, types, security, builds, 48 unit and 158 browser tests passed. Edge parsed the manifest and confirmed standalone fallback in an app window. Local test TLS warnings did not prevent authenticated synthetic flows from passing. Next, push the approved release and confirm Cloudflare traffic and signed-out launch. Physical iPhone installation requires the owner.
+Built /install, hosted login and app metadata, three icon sizes and a sign-in link to setup. Verified the install page with WebKit at 320, 375, 390 and 430 px. Both Worker dry runs and npm audit passed. No change to sync or local storage. Lint, types, security, builds, 48 unit and 158 browser tests passed. Edge parsed the manifest and confirmed standalone fallback in an app window. Local test TLS warnings did not prevent authenticated synthetic flows from passing. GitHub main 3f280f8 shipped via Cloudflare build fb7c855b-5a5f-4cbe-af4f-f85d68edcb4c. Version fe231983-fad8-4f98-b020-2201666a885c received 100% traffic. Live WebKit verified matching assets, /app redirect to /login, session and gallery owner 401 and private no-store. Next, the owner can add /install from iPhone Safari and check launch from the Home Screen. Physical iOS testing remains open.
 
 ## V3.6 inner workspace live · 23 December 2026 UTC
 

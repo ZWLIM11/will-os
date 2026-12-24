@@ -2,6 +2,8 @@
 
 ## iPhone Home Screen · 24 December 2026
 
+Released 3f280f8 to GitHub main and Cloudflare. Live signed-out checks passed.
+
 Added a Safari installation guide, custom WILL OS Home Screen icons and a standalone launch into the existing /app sign-in flow. No new offline cache or automatic sync.
 
 ## V3.6 inner workspace live · 23 December 2026 UTC

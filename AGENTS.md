@@ -2,6 +2,8 @@
 
 ## iPhone Home Screen · 24 December 2026
 
+Released 3f280f8 to GitHub main and Cloudflare. Live signed-out checks passed. Carry forward docs/iphone-release. Obtain fresh approval for any further production change.
+
 Keep the hosted install metadata in scripts/iphone.mjs, the public allowlist in scripts/public.mjs and the connected login and shell injection in scripts/connected.mjs. Preserve the /app authentication gate, no-store responses and separation from the offline demo and standalone private build. Render design/iphone/icon.svg at 180, 192 and 512 CSS pixels at device scale 1 when updating icons. Run tests/iphone.spec.ts and tests/connected.spec.ts. Production approval covers only this rollout.
 
 ## V3.6 inner workspace live · 23 December 2026 UTC
