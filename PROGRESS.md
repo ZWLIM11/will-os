@@ -1,5 +1,9 @@
 # WILL OS · V3 continuity (legacy checklist 33/39)
 
+## iPhone landscape and Home Screen
+
+Added safe-area spacing around workspace pages and dialogs, kept the top toolbar available in short landscape layouts and tightened Quick Capture, Search and the menu. The owner approved publication after testing. Verified rotation with an unsaved draft, scroll access to Save and Cancel at 160 px, both simulated inset directions, and navigation and form controls in an actual Chromium app window. A protected Chromium app window passed first-time setup, manifest launch and Search dismissal with the reduced landscape viewport. Mobile WebKit passed landscape checks across all 26 signed-in routes with a disposable Worker. The complete suite passed 48 unit and 166 Chrome browser tests, and seven focused Edge tests passed. Lint, types, security, builds, both Cloudflare dry runs and npm audit passed. Next, push the approved commit and verify the live Home Screen start URL, protected redirect and compact sign-in. Physical iPhone checks remain open.
+
 ## iPhone keyboard and forms
 
 Added keyboard-aware sizing and focus for application popups and inline editors. The owner approved the rollout after testing. Verified lint, types, security, builds, both Wrangler dry runs, 48 unit tests, 164 Chrome browser tests and 19 focused Edge tests. npm audit found zero vulnerabilities. Local mobile WebKit covered the protected sign-in flow, 26 owner routes and keyboard-height checks for Search, Quick Capture and password verification. The Chrome checks also covered gallery, recovery, report and menu popups. GitHub main 047e1d3 shipped through Cloudflare build e99b0d80-dae3-4428-8f29-d8baf0785ce4 and deployment df72891d-77b7-4c90-b836-d934e8ad9215 at 100% traffic. Live requests confirmed the compact script-free sign-in form, the Settings redirect and the sync endpoint's private 401 response. Next, confirm actual iPhone keyboard behavior in Safari and the Home Screen app.

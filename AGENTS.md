@@ -1,5 +1,9 @@
 # WILL OS
 
+## iPhone landscape and Home Screen
+
+Use the safe-area variables and short landscape rules in src/keyboard.css. The hosted sign-in page applies its own safe-area padding and remains script-free. Use test insets and a Chromium app window for local checks. Keep physical iPhone Home Screen evidence separate from those simulations.
+
 ## iPhone keyboard and forms
 
 Published from GitHub main at 047e1d3. Cloudflare and live signed-out checks passed. Carry docs/iphone-keyboard-release forward.

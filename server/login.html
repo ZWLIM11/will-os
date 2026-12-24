@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <title>Owner sign-in · The Sanctuary</title>
     <style>
       * {
@@ -21,7 +21,7 @@
         min-height: 100svh;
         display: grid;
         place-items: center;
-        padding: 20px;
+        padding: max(20px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
       }
       main {
         background: #121418;
@@ -98,7 +98,7 @@
         body {
           align-items: start;
           justify-items: center;
-          padding: 12px 12px max(20px, env(safe-area-inset-bottom));
+          padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
         }
         main {
           padding: 18px;
@@ -117,6 +117,14 @@
         }
         button {
           min-height: 44px;
+        }
+      }
+      @media (orientation: landscape) and (max-height: 540px) {
+        main > svg {
+          display: none;
+        }
+        main > header {
+          margin-bottom: 12px;
         }
       }
       :focus-visible {

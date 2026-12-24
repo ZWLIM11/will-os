@@ -1,5 +1,9 @@
 # WILL OS releases
 
+## iPhone landscape and Home Screen
+
+Improved iPhone landscape and Home Screen layouts with safe-area spacing, a compact landscape toolbar and scrolling popups that keep close and form actions reachable.
+
 ## iPhone keyboard and forms
 
 Published from GitHub main at 047e1d3. Cloudflare and live signed-out checks passed.

@@ -8,6 +8,9 @@ export function useKeyboardViewport() {
     const viewport = window.visualViewport;
     if (!viewport) return;
     const root = document.documentElement;
+    const shortLandscape = window.matchMedia(
+      "(orientation: landscape) and (max-height: 540px) and (max-width: 1050px)",
+    );
     let geometry = "";
     let frame = 0;
     let focusChanged = false;
@@ -18,7 +21,9 @@ export function useKeyboardViewport() {
       const covered = Math.max(0, window.innerHeight - height);
       // Ignore browser chrome changes and pinch zoom.
       const open = scale === 1 && covered >= 64;
-      const next = open ? [height, offsetTop, covered].join("/") : "";
+      const next = [window.innerWidth, height, offsetTop, covered, open].join(
+        "/",
+      );
       const needsAlignment = next !== geometry || focusChanged;
       focusChanged = false;
       if (next !== geometry) {
@@ -33,15 +38,22 @@ export function useKeyboardViewport() {
           reset();
         }
       }
-      if (!open || !needsAlignment) return;
+      if ((!open && !shortLandscape.matches) || !needsAlignment || scale !== 1)
+        return;
 
       const field = document.activeElement;
       if (!(field instanceof HTMLElement)) return;
       const dialog = field.closest<HTMLDialogElement>("dialog[open]");
       if (!dialog && !field.matches(fieldSelector)) return;
 
-      let top = offsetTop + 10;
-      let bottom = offsetTop + height - 10;
+      const styles = getComputedStyle(root);
+      const safeTop =
+        parseFloat(styles.getPropertyValue("--will-safe-top")) || 0;
+      const safeBottom =
+        parseFloat(styles.getPropertyValue("--will-safe-bottom")) || 0;
+      let top = Math.max(offsetTop, safeTop) + 10;
+      let bottom =
+        Math.min(offsetTop + height, window.innerHeight - safeBottom) - 10;
       if (dialog) {
         const bounds = dialog.getBoundingClientRect();
         top = Math.max(top, bounds.top + 8);

@@ -103,6 +103,8 @@ test("combined site protects setup, private files and owner sessions in local wo
       .getByRole("link", { name: "The Sanctuary", exact: true })
       .click();
     await expect(page).toHaveURL(origin + "/login");
+    const viewport = page.locator('meta[name="viewport"]');
+    await expect(viewport).toHaveAttribute("content", /viewport-fit=cover/);
     const manifest = page.locator('link[rel="manifest"]');
     await expect(manifest).toHaveAttribute(
       "href",
@@ -174,6 +176,7 @@ test("combined site protects setup, private files and owner sessions in local wo
       "href",
       "/assets/will-os.webmanifest",
     );
+    await expect(viewport).toHaveAttribute("content", /viewport-fit=cover/);
     for (const entry of apps) {
       const loaded = await page.goto(origin + entry.route);
       expect(loaded?.status()).toBe(200);

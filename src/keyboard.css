@@ -1,28 +1,80 @@
+/* The Home Screen app can extend into the display's sensor and gesture areas. */
+:root {
+  --will-safe-top: env(safe-area-inset-top, 0px);
+  --will-safe-right: env(safe-area-inset-right, 0px);
+  --will-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --will-safe-left: env(safe-area-inset-left, 0px);
+  scroll-padding-block: calc(var(--will-safe-top) + 10px)
+    calc(var(--will-safe-bottom) + 10px);
+}
+body {
+  padding: var(--will-safe-top) var(--will-safe-right) var(--will-safe-bottom)
+    var(--will-safe-left);
+}
+#root dialog[open] {
+  box-sizing: border-box;
+  inset: var(--will-safe-top) var(--will-safe-right) var(--will-safe-bottom)
+    var(--will-safe-left);
+  max-width: calc(100% - var(--will-safe-left) - var(--will-safe-right));
+  max-height: min(
+    85dvh,
+    calc(100dvh - var(--will-safe-top) - var(--will-safe-bottom) - 12px)
+  );
+  margin-inline: auto;
+}
+#root .timeout {
+  inset-inline: var(--will-safe-left) var(--will-safe-right);
+  bottom: calc(1rem + var(--will-safe-bottom));
+  max-width: calc(100% - var(--will-safe-left) - var(--will-safe-right) - 12px);
+  margin-inline: auto;
+  transform: none;
+}
+.shell.phone-dock .phone-nav {
+  inset-inline: var(--will-safe-left) var(--will-safe-right);
+}
+@media (max-width: 660px) {
+  #root .capture-sheet[open] {
+    height: calc(100dvh - var(--will-safe-top) - var(--will-safe-bottom));
+    max-height: calc(100dvh - var(--will-safe-top) - var(--will-safe-bottom));
+    padding-block-end: 12px;
+  }
+  #root .workspace-menu[open] {
+    padding-block-end: 0;
+  }
+}
+
 /* Mobile browsers can keep the layout viewport tall behind the keyboard. */
 html[data-keyboard] body {
-  padding-block-end: var(--keyboard-covered);
+  padding-block-end: max(var(--will-safe-bottom), var(--keyboard-covered));
 }
-html[data-keyboard] dialog[open] {
+html[data-keyboard] #root dialog[open] {
+  --visible-dialog-top: max(var(--will-safe-top), var(--keyboard-top));
+  --visible-dialog-height: calc(
+    var(--keyboard-height) + var(--keyboard-top) - var(--visible-dialog-top)
+  );
   position: fixed;
-  inset: calc(var(--keyboard-top) + 6px) 0 auto;
-  max-height: calc(var(--keyboard-height) - 12px);
+  inset-block: calc(var(--visible-dialog-top) + 6px) auto;
+  max-height: max(1px, calc(var(--visible-dialog-height) - 12px));
   margin: 0 auto;
   overflow: auto;
   scroll-padding-block: 12px;
 }
-html[data-keyboard] .search-palette[open] {
+html[data-keyboard] #root :is(.search-palette, .workspace-menu)[open] {
   overflow: hidden;
 }
-html[data-keyboard] .search-palette nav {
+:is(.search-palette, .workspace-menu) nav {
   min-height: 0;
+}
+.workspace-menu .menu-heading {
+  flex-shrink: 0;
 }
 html[data-keyboard] .search-controls {
   flex-shrink: 0;
 }
-html[data-keyboard] .capture-sheet[open] {
-  inset: var(--keyboard-top) 0 auto;
-  height: var(--keyboard-height);
-  max-height: var(--keyboard-height);
+html[data-keyboard] #root .capture-sheet[open] {
+  inset-block: var(--visible-dialog-top) auto;
+  height: var(--visible-dialog-height);
+  max-height: var(--visible-dialog-height);
   padding-block-end: 8px;
   scroll-padding-bottom: 90px;
 }
@@ -37,6 +89,9 @@ html[data-keyboard-short] .capture-sheet .capture-actions,
 html[data-keyboard] .report-tools,
 html[data-keyboard] .review-result {
   position: static;
+}
+html[data-keyboard-short] #root .capture-sheet[open] {
+  scroll-padding-block-end: 12px;
 }
 html[data-keyboard] .phone-dock .phone-nav {
   display: none;
@@ -67,5 +122,47 @@ html[data-keyboard] :is(dialog[open], main) textarea {
 @media (max-height: 500px) and (pointer: coarse) {
   .phone-dock:has(main :is(input, textarea, select):focus) .phone-nav {
     display: none;
+  }
+}
+
+/* In landscape, use the top toolbar and leave the page height for editing. */
+@media (orientation: landscape) and (max-height: 540px) and (max-width: 1050px) {
+  .shell.phone-dock > header > :is(.menu, .desktop-search) {
+    display: flex;
+  }
+  .shell.phone-dock .phone-nav,
+  .search-palette .search-help {
+    display: none;
+  }
+  .shell.phone-dock main {
+    margin-bottom: 0;
+  }
+  #root .workspace-menu[open] {
+    width: min(92%, 500px);
+    margin: auto;
+    border-radius: 16px;
+  }
+  #root .search-palette[open] {
+    height: min(92dvh, 550px);
+  }
+  .search-controls,
+  .workspace-menu .menu-heading {
+    padding-block: 6px;
+  }
+  #root .capture-sheet[open] {
+    width: min(96%, 630px);
+  }
+}
+@media (orientation: landscape) and (max-height: 540px) and (min-width: 540px) and (max-width: 1050px) {
+  .capture-sheet .edit-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 12px;
+  }
+  .capture-sheet .edit-fields > * {
+    margin-block-start: 0;
+  }
+  .capture-sheet .edit-fields > :not(label) {
+    grid-column: 1 / -1;
   }
 }
