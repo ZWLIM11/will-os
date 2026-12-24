@@ -2,6 +2,8 @@
 
 ## Device sync and mobile navigation
 
+Published through GitHub main and Cloudflare at 9313806. Live signed-out access checks passed. Carry docs/workspace-sync-release forward.
+
 Use docs/DEVICE_SYNC.md. Keep sync owner-only and opt-in. Preserve the standalone and demo stores, existing rows, revocation and independent backups. Treat the first connection, deletion conflicts and closed-app behavior as separate cases. Use synthetic fixtures, avoid logging payloads and keep the local key non-exportable. Deploy only under the approved rollout.
 
 ## iPhone Home Screen · 24 December 2026
