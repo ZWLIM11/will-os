@@ -1,5 +1,9 @@
 # WILL OS
 
+## Device sync and mobile navigation
+
+Use docs/DEVICE_SYNC.md. Keep sync owner-only and opt-in. Preserve the standalone and demo stores, existing rows, revocation and independent backups. Treat the first connection, deletion conflicts and closed-app behavior as separate cases. Use synthetic fixtures, avoid logging payloads and keep the local key non-exportable. Deploy only under the approved rollout.
+
 ## iPhone Home Screen · 24 December 2026
 
 Released 3f280f8 to GitHub main and Cloudflare. Live signed-out checks passed. Carry forward docs/iphone-release. Obtain fresh approval for any further production change.

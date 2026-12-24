@@ -1,5 +1,9 @@
 # WILL OS — Master Product & Engineering Plan
 
+## Hosted device sync and navigation
+
+The owner requested automatic sync between the Windows laptop and iPhone and collapsible navigation. Use opt-in encrypted record sync through the existing authenticated Worker with a separate pairing code, explicit conflict review and no paid resource activation. Preserve browser data and the independent backup flow. Scope and operating instructions are in docs/DEVICE_SYNC.md.
+
 ## V3.6 · Daily reliability and recovery
 
 Follow docs/V36_SANCTUARY.md in order. Unify recurring task completion, make draft retention and dates predictable, distinguish readable backups from current content and prove recovery across a browser restart. Test isolated fixtures and preserve local formats, the public websites, all themes and manual approvals. Record physical recovery separately from automation.

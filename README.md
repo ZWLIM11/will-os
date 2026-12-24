@@ -16,7 +16,7 @@ On iPhone, open the install link in Safari. Tap Share → Add to Home Screen, en
 | Run Codex on Windows | Open [Command Center](https://will-os.limziwei2004.workers.dev/app/lab/codex) with WILL OS Codex in the tray. See [pairing, startup and the manual launcher](docs/CODEX_INTEGRATION.md). |
 | Set up owner access | Follow the [Sanctuary guide](docs/SANCTUARY.md). Keep activation material and passwords private. |
 
-**Local records stay in this browser.** Signing in opens the hosted account and gallery. It does not sync tasks, notes or finances. Local records remain unencrypted after sign-out. Keep an encrypted export on another device and store the passphrase separately. Gallery backups and original photographs need separate handling.
+**Device sync is optional.** In the hosted Sanctuary, open Settings → Device sync. Generate and save a sync code on the first device. Connect it, then enter the same code in Settings on the other device. Sync transfers encrypted workspace records while signed in with the app open. Local records remain readable in the browser profile. Keep an encrypted export on another device. See [Device sync](docs/DEVICE_SYNC.md) for coverage, conflict handling and limits.
 
 ## V3.4 development
 

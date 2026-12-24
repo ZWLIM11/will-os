@@ -1,5 +1,9 @@
 # WILL OS releases
 
+## Device sync and mobile navigation
+
+Added optional encrypted device sync for structured records, explicit conflict decisions, device disconnect and a mobile-friendly settings panel. Added expandable Sanctuary menu subsections and simplified narrow-screen module headings.
+
 ## iPhone Home Screen · 24 December 2026
 
 Released 3f280f8 to GitHub main and Cloudflare. Live signed-out checks passed.

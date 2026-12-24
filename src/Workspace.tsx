@@ -25,6 +25,7 @@ import {
 } from "react-router-dom";
 import {
   Menu,
+  ChevronDown,
   House,
   ListChecks,
   Ellipsis,
@@ -42,6 +43,7 @@ import {
 } from "lucide-react";
 import { apps, phase, type Entry } from "./app/registry";
 
+import { SyncProvider } from "./app/Sync";
 import { set, usePref } from "./app/prefs";
 
 import { OwnerButton, privateBuild } from "./app/Session";
@@ -254,6 +256,79 @@ function LocalResults({ query, hidden }: { query: string; hidden: string[] }) {
     </>
   );
 }
+function WorkspaceNav({
+  path,
+  hidden,
+  onNavigate,
+}: {
+  path: string;
+  hidden: string[];
+  onNavigate?: () => void;
+}) {
+  const [expanded, setExpanded] = useState<Record<string, boolean>>({});
+  const visible = apps.filter(
+    (entry) =>
+      !hidden.includes(entry.id) && !hidden.includes(entry.group || "-"),
+  );
+  const link = (entry: Entry) => (
+    <Link
+      key={entry.id}
+      className={entry.group ? "child" : undefined}
+      aria-current={path === entry.route ? "page" : undefined}
+      to={entry.route}
+    >
+      <entry.icon aria-hidden="true" />
+      {entry.label}
+    </Link>
+  );
+  return (
+    <nav
+      aria-label="Workspace"
+      onClick={(event) => {
+        if ((event.target as Element).closest("a")) onNavigate?.();
+      }}
+    >
+      <div className="logo">WILL.</div>
+      <small>THE SANCTUARY</small>
+      {visible
+        .filter((entry) => !entry.group)
+        .map((entry) => {
+          const children = visible.filter((child) => child.group === entry.id);
+          const active = path.startsWith(entry.route + "/");
+          const open = expanded[entry.id] ?? (active || path === entry.route);
+          return (
+            <div key={entry.id} className="nav-section">
+              <div
+                className="nav-section-row"
+                data-active={active || undefined}
+              >
+                {link(entry)}
+                {!!children.length && (
+                  <button
+                    type="button"
+                    className="nav-disclosure"
+                    aria-label={entry.label + " subsections"}
+                    aria-expanded={open}
+                    onClick={() =>
+                      setExpanded({ ...expanded, [entry.id]: !open })
+                    }
+                  >
+                    <ChevronDown aria-hidden="true" />
+                  </button>
+                )}
+              </div>
+              {!!children.length && (
+                <div className="nav-subsections" hidden={!open}>
+                  {children.map(link)}
+                </div>
+              )}
+              {entry.id === "home" && <External />}
+            </div>
+          );
+        })}
+    </nav>
+  );
+}
 function Shell() {
   useEditGuard();
   const dock = usePref("phoneDock") === "true";
@@ -266,9 +341,14 @@ function Shell() {
       const el = document.getElementById(hash.slice(1));
       if (el) {
         if (
-          ["devices", "sessions", "transfer", "export", "recovery"].includes(
-            el.id,
-          )
+          [
+            "devices",
+            "sessions",
+            "transfer",
+            "export",
+            "recovery",
+            "workspace-sync",
+          ].includes(el.id)
         ) {
           if (el instanceof HTMLDetailsElement) el.open = true;
           el.tabIndex = -1;
@@ -358,39 +438,6 @@ function Shell() {
     apps.find((item) => item.id === app?.group && !hidden.includes(item.id)) ??
     apps[0];
   const inner = app && app.id !== "home";
-  const nav = (
-    <nav
-      onClick={(e) => {
-        if ((e.target as Element).closest("a")) drawer.current?.close();
-      }}
-    >
-      <div className="logo">WILL.</div>
-      <small>THE SANCTUARY</small>
-      {apps
-        .filter(
-          (a) => !hidden.includes(a.id) && !hidden.includes(a.group || "-"),
-        )
-        .map((a) =>
-          a.group &&
-          !dock &&
-          ![app?.id, app?.group].includes(a.group) ? null : (
-            <div key={a.id}>
-              <Link
-                className={a.group ? "child" : ""}
-                aria-current={path === a.route ? "page" : undefined}
-                to={a.route}
-              >
-                <a.icon />
-                {a.label}
-                {a.phase > phase && <em>Planned</em>}
-              </Link>
-              {a.id === "home" && <External />}
-            </div>
-          ),
-        )}
-    </nav>
-  );
-
   const masked = usePref("privacy", "true") === "true";
   const commands = [
     ...(Object.keys(captures) as (keyof typeof captures)[]).map((type) => ({
@@ -451,7 +498,9 @@ function Shell() {
       <a className="skip" href="#main">
         Skip to content
       </a>
-      <aside>{nav}</aside>
+      <aside>
+        <WorkspaceNav key={path} path={path} hidden={hidden} />
+      </aside>
       <dialog
         className="workspace-menu"
         ref={drawer}
@@ -477,7 +526,12 @@ function Shell() {
             <X aria-hidden="true" />
           </button>
         </div>
-        {nav}
+        <WorkspaceNav
+          key={path}
+          path={path}
+          hidden={hidden}
+          onNavigate={() => drawer.current?.close()}
+        />
       </dialog>
       <dialog
         ref={search}
@@ -733,7 +787,9 @@ function RoutedWorkspace() {
       <CalendarSession>
         <RecoveryContext.Provider value={model}>
           <PendingTurn.Provider value={pendingTurn}>
-            <Shell />
+            <SyncProvider>
+              <Shell />
+            </SyncProvider>
           </PendingTurn.Provider>
         </RecoveryContext.Provider>
       </CalendarSession>

@@ -19,11 +19,13 @@
   "durable_objects": {
     "bindings": [
       { "name": "OWNER", "class_name": "OwnerAccount" },
-      { "name": "GALLERY", "class_name": "PhotoLibrary" }
+      { "name": "GALLERY", "class_name": "PhotoLibrary" },
+      { "name": "WORKSPACE_SYNC", "class_name": "WorkspaceSync" }
     ]
   },
   "migrations": [
     { "tag": "owner-v1", "new_sqlite_classes": ["OwnerAccount"] },
-    { "tag": "gallery-v1", "new_sqlite_classes": ["PhotoLibrary"] }
+    { "tag": "gallery-v1", "new_sqlite_classes": ["PhotoLibrary"] },
+    { "tag": "workspace-sync-v1", "new_sqlite_classes": ["WorkspaceSync"] }
   ]
 }

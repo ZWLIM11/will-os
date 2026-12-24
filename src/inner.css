@@ -56,6 +56,7 @@
   flex: 1;
   min-width: 0;
   text-wrap: balance;
+  overflow-wrap: anywhere;
   font: 400 clamp(2rem, 3.8vw, 3rem)/1.07 var(--will-display);
   letter-spacing: -0.04em;
 }
@@ -272,8 +273,12 @@
     padding-top: 10px;
   }
   #main[data-module] .module-banner {
-    padding: 14px;
+    padding: 5px 0 10px;
     gap: 10px;
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    border-radius: 0;
   }
   #main .module-banner h1 {
     font-size: clamp(1.6rem, 6.9vw, 2rem);
@@ -297,8 +302,15 @@
   #main .module-path {
     margin-bottom: 8px;
   }
+  #main[data-module] :is(section, fieldset, .scroll, .record-filters) {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+  #main[data-module] :is(h2, h3, p, summary, .row > a) {
+    overflow-wrap: anywhere;
+  }
   .record-search {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .record-dates input[type="date"] {
     appearance: none;
@@ -345,4 +357,69 @@
       opacity: 1;
     }
   }
+}
+
+.nav-section-row {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+.nav-section-row > a {
+  flex: 1;
+  min-width: 0;
+}
+.nav-section-row[data-active] > a {
+  color: var(--ink, var(--text));
+}
+.nav-disclosure {
+  display: grid;
+  flex: 0 0 44px;
+  place-items: center;
+  min-height: 44px;
+  padding: 0;
+  background: transparent;
+}
+.nav-disclosure > svg {
+  width: 17px;
+  height: 17px;
+}
+.nav-disclosure[aria-expanded="true"] > svg {
+  transform: rotate(180deg);
+}
+.nav-subsections {
+  margin-inline-start: 13px;
+  border-inline-start: 1px solid var(--line);
+}
+.nav-subsections a.child,
+.workspace-menu .nav-subsections a.child {
+  padding-inline-start: 12px;
+}
+
+.sync-settings form,
+.sync-settings fieldset {
+  min-inline-size: 0;
+}
+.sync-settings input:not([type="radio"]) {
+  display: block;
+  width: min(100%, 29rem);
+  margin-block: 6px 12px;
+}
+.sync-settings .row {
+  flex-wrap: wrap;
+}
+.sync-choice {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 8px 0;
+  overflow-wrap: anywhere;
+}
+
+.sync-version + .sync-version {
+  border-top: 1px solid var(--line);
+}
+.sync-version dd {
+  margin-inline-start: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }

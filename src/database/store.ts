@@ -68,8 +68,91 @@ export const snapshot = z
     rows: z.array(row).max(30000),
   })
   .refine((p) => new Set(p.rows.map((r) => r.id)).size === p.rows.length);
-const db = new Dexie("will-local-demo") as Dexie & { rows: Table<Row, string> };
+export type SyncDevice = {
+  id: string;
+  key: CryptoKey;
+  revision: number;
+  baseline: Record<string, string>;
+};
+const db = new Dexie("will-local-demo") as Dexie & {
+  rows: Table<Row, string>;
+  sync: Table<Omit<SyncDevice, "key"> & { key: CryptoKey | null }, string>;
+};
 db.version(1).stores({ rows: "id,kind,updated" });
+db.version(2).stores({ sync: "" });
+export async function readSyncDevice(): Promise<SyncDevice | undefined> {
+  const saved = await db.sync.get("device");
+  if (saved?.key) return { ...saved, key: saved.key };
+}
+export const unlinkSyncDevice = () => db.sync.update("device", { key: null });
+export async function linkSyncDevice(key: CryptoKey) {
+  await db.transaction("rw", db.sync, async () => {
+    const saved = await db.sync.get("device");
+    if (saved?.key) throw Error("This browser already has a connected device.");
+    await db.sync.put(
+      { revision: -1, baseline: {}, ...saved, id: crypto.randomUUID(), key },
+      "device",
+    );
+  });
+}
+
+export async function acknowledgeSync(
+  deviceId: string,
+  previous: number,
+  revision: number,
+  baseline: SyncDevice["baseline"],
+  signal: AbortSignal,
+) {
+  await db.transaction("rw", db.sync, async () => {
+    const saved = await readSyncDevice();
+    signal.throwIfAborted();
+    if (saved?.id === deviceId && saved.revision === previous)
+      await db.sync.put({ ...saved, revision, baseline }, "device");
+  });
+}
+
+const localOnly = new Set<Kind>(["receipt", "photo", "paper", "document"]);
+export const canSync = (entry: Row) => !localOnly.has(entry.kind);
+export const readSyncRows = async () => (await readWorkspace()).filter(canSync);
+
+export async function applySync(
+  device: SyncDevice,
+  expected: Row[],
+  merged: Row[],
+  remote: Pick<SyncDevice, "revision" | "baseline">,
+  signal: AbortSignal,
+) {
+  await db.transaction("rw", db.rows, db.sync, async () => {
+    const current = await readSyncDevice();
+    signal.throwIfAborted();
+    if (
+      current?.id !== device.id ||
+      current.revision !== device.revision ||
+      !sameRows(expected, await readSyncRows())
+    )
+      throw new OutdatedReview();
+    signal.throwIfAborted();
+    const before = new Map(expected.map((entry) => [entry.id, entry]));
+    const after = new Set(merged.map((entry) => entry.id));
+    const removed = expected.filter((entry) => !after.has(entry.id));
+    const changed = merged.filter((entry) => {
+      const old = before.get(entry.id);
+      return !old || !sameRow(old, entry);
+    });
+    // Reject ID collisions with file records excluded from sync.
+    const inserted = changed.filter((entry) => !before.has(entry.id));
+    if (
+      (await db.rows.bulkGet(inserted.map((entry) => entry.id))).some(Boolean)
+    )
+      throw Error("Local record collision");
+    signal.throwIfAborted();
+    if (removed.length)
+      await db.rows.bulkDelete(removed.map((entry) => entry.id));
+    if (changed.length) await db.rows.bulkPut(changed);
+    if (current.revision !== remote.revision)
+      await db.sync.put({ ...current, ...remote }, "device");
+  });
+}
 // Every Dexie commit, including peer writes that retain timestamps, invalidates the in-memory comparison.
 let revision = 0;
 const watchers = new Set<() => void>();

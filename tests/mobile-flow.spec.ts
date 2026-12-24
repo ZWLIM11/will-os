@@ -72,3 +72,26 @@ test("mobile drawer stays reachable, dismisses outside and navigates without a s
   await close.tap();
   await expect(menu).toBeFocused();
 });
+
+test("phone menu expands only the requested subsections and keeps the parent link", async ({
+  page,
+}) => {
+  await page.goto("/app");
+  await page.getByRole("button", { name: "Open menu" }).tap();
+  const drawer = page.getByRole("dialog", { name: "Navigation" });
+  const toggle = drawer.getByRole("button", { name: "Life subsections" });
+  const finance = drawer.getByRole("link", { name: "Finance", exact: true });
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await expect(finance).toBeHidden();
+  await toggle.tap();
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+  await expect(finance).toBeVisible();
+  await finance.tap();
+  await expect(drawer).toBeHidden();
+  await expect(
+    page.getByRole("heading", { name: "Finance", level: 1 }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Open menu" }).tap();
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+  await expect(finance).toHaveAttribute("aria-current", "page");
+});

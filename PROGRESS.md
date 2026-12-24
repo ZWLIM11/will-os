@@ -1,5 +1,9 @@
 # WILL OS · V3 continuity (legacy checklist 33/39)
 
+## Device sync and mobile navigation
+
+Implemented pair-once encrypted device sync, conflict review and collapsible navigation. Responsive refinements include a simpler phone heading, wrapping labels and controls and a Settings shortcut. Verified lint, types, security, builds, 48 unit tests and 159 Chrome browser tests. The final build passed 10 focused Edge tests, both Cloudflare dry runs and npm audit with zero vulnerabilities. At 320px, a disposable WebKit session successfully paired, reloaded its saved key and disconnected. The connected test exercised two profiles, key rejection, ciphertext, stale writes, conflict review and deletion. Owner approved the release through GitHub main. Next push the tested commit and verify the Cloudflare route without enrolling production sync. Physical iPhone sign-in and real pairing remain open.
+
 ## iPhone Home Screen · 24 December 2026
 
 Built /install, hosted login and app metadata, three icon sizes and a sign-in link to setup. Verified the install page with WebKit at 320, 375, 390 and 430 px. Both Worker dry runs and npm audit passed. No change to sync or local storage. Lint, types, security, builds, 48 unit and 158 browser tests passed. Edge parsed the manifest and confirmed standalone fallback in an app window. Local test TLS warnings did not prevent authenticated synthetic flows from passing. GitHub main 3f280f8 shipped via Cloudflare build fb7c855b-5a5f-4cbe-af4f-f85d68edcb4c. Version fe231983-fad8-4f98-b020-2201666a885c received 100% traffic. Live WebKit verified matching assets, /app redirect to /login, session and gallery owner 401 and private no-store. Next, the owner can add /install from iPhone Safari and check launch from the Home Screen. Physical iOS testing remains open.

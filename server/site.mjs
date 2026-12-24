@@ -11,6 +11,8 @@ import { secure, blocked, servePrivate } from "./private.mjs";
 import { derive, verifyPasswordRuntime } from "./password.mjs";
 export { PhotoLibrary } from "./gallery.mjs";
 import { gallery } from "./gallery.mjs";
+export { WorkspaceSync } from "./sync.mjs";
+import { sync } from "./sync.mjs";
 import { PcGrants } from "./pc-grants.mjs";
 
 import {
@@ -168,7 +170,10 @@ function page(enrolled, status = 200) {
     }[status] || "";
   const html = login
     .replace("on this computer.", "on this device.")
-    .replace("</form>", '</form><a class="install" href="/install">Add WILL OS to iPhone</a>')
+    .replace(
+      "</form>",
+      '</form><a class="install" href="/install">Add WILL OS to iPhone</a>',
+    )
     .replace("Local only", '<a href="/">Public home</a>')
     .replace("Owner passphrase", enrolled ? "Password" : "Choose a password")
     .replace("<!--notice-->", error)
@@ -237,6 +242,7 @@ async function route(request, env) {
       "/auth/pc",
       "/auth/pc-claim",
       "/api/session",
+      "/api/workspace-sync",
     ].includes(path)
   )
     return blocked(404);
@@ -250,6 +256,7 @@ async function route(request, env) {
     ?.slice(cookie.length + 1);
   const account = env.OWNER.getByName("owner");
   const token = /^[\w-]{43}$/.test(id || "") ? id : "";
+  if (path === "/api/workspace-sync") return sync(request, env, account, token);
   if (path.startsWith("/api/gallery/"))
     return gallery(request, env, account, token);
   if (path === "/auth/pc" || path === "/auth/pc-claim") {
