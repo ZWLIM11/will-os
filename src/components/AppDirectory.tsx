@@ -51,21 +51,26 @@ export function Cards({
       </p>
     );
   return (
-    <div className={"grid app-directory" + (compact ? " shortcuts" : "")}>
+    <ul
+      role="list"
+      className={"grid app-directory" + (compact ? " shortcuts" : "")}
+    >
       {visible.map((a) => (
-        <Link className="card" key={a.id} to={a.route}>
-          <span className="app-symbol">
-            <a.icon aria-hidden="true" />
-          </span>
-          <div>
-            <h3>{a.label}</h3>
-            {!compact && <span>{captions[a.id]}</span>}
-            {a.phase > phase && <span>Planned · Phase {a.phase}</span>}
-          </div>
-          <ArrowRight aria-hidden="true" />
-        </Link>
+        <li key={a.id}>
+          <Link className="card" to={a.route}>
+            <span className="app-symbol">
+              <a.icon aria-hidden="true" />
+            </span>
+            <div>
+              <h3>{a.label}</h3>
+              {!compact && <span>{captions[a.id]}</span>}
+              {a.phase > phase && <span>Planned · Phase {a.phase}</span>}
+            </div>
+            <ArrowRight aria-hidden="true" />
+          </Link>
+        </li>
       ))}
-    </div>
+    </ul>
   );
 }
 

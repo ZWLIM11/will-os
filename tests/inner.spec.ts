@@ -27,6 +27,16 @@ test("workspace routes fit phone, tablet and laptop layouts", async ({
       );
       expect.soft(offset, app.id + " " + width).toBeLessThanOrEqual(1);
     }
+    await page.setViewportSize({ width: 320, height: 844 });
+    const expandedOverflow = await main.evaluate((element) => {
+      element.querySelectorAll("details").forEach((details) => {
+        details.open = true;
+      });
+      return document.documentElement.scrollWidth - innerWidth;
+    });
+    expect
+      .soft(expandedOverflow, app.id + " with panels expanded")
+      .toBeLessThanOrEqual(1);
   }
   expect(errors).toEqual([]);
 });
@@ -57,11 +67,32 @@ test.describe("inner controls", () => {
       await expect(field).toHaveValue("");
     await expect(title).toHaveValue("Synthetic entry");
   });
+  test("phone directories use a divided list with comfortable touch targets", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 844 });
+    await page.goto("/app/life");
+    const finance = page
+      .locator("ul.app-directory")
+      .getByRole("link", { name: /Finance/ });
+    await expect(finance).toHaveCSS("border-inline-start-width", "0px");
+    expect((await finance.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+    await finance.tap();
+    await expect(
+      page.getByRole("heading", { name: "Finance", level: 1 }),
+    ).toBeVisible();
+  });
   test("settings jumps and return to top work without changing route", async ({
     page,
   }) => {
     await page.goto("/app/settings");
     const jump = page.getByRole("group", { name: "Jump to settings section" });
+    await expect(page.locator(".device-guide")).toBeHidden();
+    await page.getByText("Release notes", { exact: true }).tap();
+    await expect(
+      page.getByRole("link", { name: /Full changelog on GitHub/ }),
+    ).toBeVisible();
+    await expect(page.locator("details[open] pre")).toHaveCount(0);
     for (const [name, target] of [
       ["Layout", "layout-title"],
       ["Privacy", "sessions"],
@@ -71,6 +102,8 @@ test.describe("inner controls", () => {
       await jump.getByRole("button", { name }).tap();
       await expect(page.locator("#" + target)).toBeFocused();
       await expect(page.locator("#" + target)).toBeInViewport();
+      if (target === "devices")
+        await expect(page.locator(".device-guide")).toBeVisible();
       await page.locator(".to-top").tap();
       await expect(page.locator("main h1")).toBeFocused();
       expect(await page.evaluate(() => scrollY)).toBe(0);

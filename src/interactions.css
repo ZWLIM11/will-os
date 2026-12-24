@@ -130,12 +130,17 @@ aside nav a:active {
   background: var(--line);
 }
 .app-directory {
+  list-style: none;
+  padding: 0;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 14px;
   align-items: stretch;
 }
 .app-directory:has(> :nth-child(4):last-child) {
   grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.app-directory > li {
+  min-width: 0;
 }
 .app-directory .card {
   display: flex;
@@ -215,10 +220,21 @@ aside nav a:active {
 @media (max-width: 660px) {
   .directory-title {
     gap: 8px;
-    margin-block: 14px 22px;
+    margin-block: 8px 18px;
+    padding: 8px 0 16px;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    border-radius: 0;
+    background: transparent;
+  }
+  .directory-title > div {
+    min-inline-size: 0;
+  }
+  .directory-title .pin-control {
+    flex: none;
   }
   .directory-art {
-    width: 32%;
+    display: none;
   }
   .directory-title h1 {
     font-size: 2.15rem;
@@ -228,15 +244,37 @@ aside nav a:active {
   }
   .grid.app-directory,
   .grid.app-directory:has(> :nth-child(4):last-child) {
-    grid-template-columns: 1fr;
-    gap: 10px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    margin-block: 8px 20px;
   }
-  .app-directory .card {
-    padding: 14px;
+  .app-directory > li + li {
+    border-block-start: 1px solid var(--line);
+  }
+  .app-directory .card,
+  .app-directory.shortcuts .card {
+    padding: 11px 4px;
+    min-block-size: 52px;
+    margin: 0;
     flex-direction: row;
     align-items: center;
     justify-content: start;
     gap: 12px;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+  }
+  .app-directory .card > div {
+    min-inline-size: 0;
+  }
+  .app-directory .app-symbol {
+    width: 36px;
+    height: 36px;
+    background: transparent;
+    border: 0;
+  }
+  .app-directory .card:focus-visible {
+    outline-offset: -3px;
   }
   .app-directory .card h3 {
     font-size: 1.08rem;
@@ -245,11 +283,6 @@ aside nav a:active {
     position: static;
     margin-left: auto;
     width: 18px;
-  }
-}
-@media (max-width: 360px) {
-  .directory-art {
-    display: none;
   }
 }
 @media (prefers-reduced-motion: no-preference) {

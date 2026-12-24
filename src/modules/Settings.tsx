@@ -14,6 +14,11 @@ import { DeviceGuide } from "./DeviceGuide";
 import { SyncSettings } from "../app/Sync";
 import { Account, useHostedOwner } from "../app/Session";
 import { Layout } from "./Layout";
+
+const [releaseTitle, ...releaseParagraphs] = (changes.split(/^## /m)[1] ?? "")
+  .trim()
+  .split(/\r?\n(?:\r?\n)+/);
+
 export default function Settings() {
   const hosted = useHostedOwner();
   return (
@@ -39,6 +44,7 @@ export default function Settings() {
               onClick={() => {
                 const el = document.getElementById(id);
                 if (!el) return;
+                if (el instanceof HTMLDetailsElement) el.open = true;
                 el.tabIndex = -1;
                 el.focus({ preventScroll: true });
                 el.scrollIntoView({ block: "start", behavior: "instant" });
@@ -49,13 +55,15 @@ export default function Settings() {
             </button>
           ))}
       </div>
-      <section className="grid">
+      <SyncSettings />
+      <section className="settings-display">
         <h2>Display & language</h2>
-        <Choice name="theme" label="Theme" options={themes} />
-        <DisplayPreferences />
+        <div className="grid">
+          <Choice name="theme" label="Theme" options={themes} />
+          <DisplayPreferences />
+        </div>
       </section>
-      <section id="devices">
-        <DeviceGuide />
+      <section>
         <h2 id="sessions">Account & privacy</h2>
         <Account />
         <p>
@@ -78,17 +86,26 @@ export default function Settings() {
             Releases ↗
           </a>
         </p>
+        <Toggle
+          name="searchRecords"
+          label="Include local notes, projects, journals and tasks in search"
+        />
         <details>
           <summary>Release notes</summary>
-          <pre>{changes}</pre>
+          {releaseTitle && <h3>{releaseTitle}</h3>}
+          {releaseParagraphs.map((paragraph) => (
+            <p key={paragraph}>{paragraph}</p>
+          ))}
+          <a href="https://github.com/ZWLIM11/will-os/blob/main/CHANGELOG.md">
+            Full changelog on GitHub ↗
+          </a>
         </details>
       </section>
-      <Toggle
-        name="searchRecords"
-        label="Include local notes, projects, journals and tasks in search"
-      />
-      <SyncSettings />
       <Layout />
+      <details id="devices" className="settings-device-guide">
+        <summary>Lost device guidance</summary>
+        <DeviceGuide />
+      </details>
       <Backup />
     </>
   );

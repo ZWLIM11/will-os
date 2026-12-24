@@ -1,5 +1,9 @@
 # WILL OS releases
 
+## iPhone workspace layout
+
+Simplified Today and Sanctuary pages on phones with divided application lists, quieter toolbar controls and clearer section boundaries. Settings keeps lost-device guidance available on demand. Date filters share a row on narrow screens. Settings shows the latest release notes and links to the full history.
+
 ## Device sync and mobile navigation
 
 Published through GitHub main and Cloudflare at 9313806. Live signed-out access checks passed.

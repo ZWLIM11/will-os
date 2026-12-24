@@ -235,8 +235,11 @@
   padding-inline: 6px;
   font-size: 0.93rem;
 }
-.settings-jumps + section h2 {
-  grid-column: 1/-1;
+.settings-display .grid {
+  margin-bottom: 0;
+}
+.settings-device-guide > summary {
+  color: var(--ink);
 }
 #main .command-tabs {
   display: grid;
@@ -309,8 +312,44 @@
   #main[data-module] :is(h2, h3, p, summary, .row > a) {
     overflow-wrap: anywhere;
   }
+  #main[data-module] > section:not(.record-editor, #recovery),
+  #main[data-module] > .record-filters {
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    border-block-end: 1px solid var(--line);
+    padding: 0 0 var(--module-gap);
+    margin-block: 0 var(--module-gap);
+  }
+  #main[data-module] > .record-list {
+    border-block-end: 0;
+  }
+  #main[data-module] .record-list article {
+    min-inline-size: 0;
+  }
   .record-search {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .record-dates {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .settings-jumps {
+    gap: 2px 8px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 124px), 1fr));
+    border-block-end: 1px solid var(--line);
+    padding-block-end: 8px;
+  }
+  .settings-jumps button {
+    background: transparent;
+    border-color: transparent;
+    justify-content: flex-start;
+    text-align: start;
+  }
+  #main .command-tabs {
+    padding-inline: 0;
+    border-inline: 0;
+    border-radius: 0;
+    background: transparent;
   }
   .record-dates input[type="date"] {
     appearance: none;

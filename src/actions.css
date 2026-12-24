@@ -325,6 +325,10 @@
   .shell > header > :is(a, button) {
     padding: 8px;
   }
+  .shell > header > :is(a, button):not(.capture-open, [aria-pressed="true"]) {
+    background: transparent;
+    border-color: transparent;
+  }
   .shell > header .grow,
   .desktop-search kbd,
   .pin-control span,
@@ -372,8 +376,12 @@
   }
 }
 @media (max-width: 348px) {
+  .shell > header {
+    gap: 0;
+    padding-inline: 4px;
+  }
   .shell > header > :is(a, button) {
-    min-width: 40px;
+    min-width: 44px;
     padding: 6px;
   }
   .search-actions {

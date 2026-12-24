@@ -572,3 +572,15 @@
     flex-wrap: wrap;
   }
 }
+
+@media (max-width: 660px) {
+  .today-grid .daily > section:not(.next-up),
+  .today-side > section:not(.recovery-summary),
+  .today-page .portfolio-line {
+    padding: 0 0 12px;
+    background: transparent;
+    border: 0;
+    border-block-end: 1px solid var(--line);
+    border-radius: 0;
+  }
+}

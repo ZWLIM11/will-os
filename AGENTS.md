@@ -1,5 +1,9 @@
 # WILL OS
 
+## iPhone workspace layout
+
+Phone layout work spans src/interactions.css, src/inner.css and src/actions.css. Preserve module links, controls, state, Settings fragment targets and protected navigation. Rehearse with expandable panels and synthetic records in disposable profiles. Use browser emulation as evidence separate from a physical iPhone.
+
 ## Device sync and mobile navigation
 
 Published through GitHub main and Cloudflare at 9313806. Live signed-out access checks passed. Carry docs/workspace-sync-release forward.
