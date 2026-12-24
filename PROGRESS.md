@@ -1,5 +1,9 @@
 # WILL OS · V3 continuity (legacy checklist 33/39)
 
+## iPhone Home Screen · 24 December 2026
+
+Built /install, hosted login and app metadata, three icon sizes and a sign-in link to setup. Verified the install page with WebKit at 320, 375, 390 and 430 px. Both Worker dry runs and npm audit passed. No change to sync or local storage. Lint, types, security, builds, 48 unit and 158 browser tests passed. Edge parsed the manifest and confirmed standalone fallback in an app window. Local test TLS warnings did not prevent authenticated synthetic flows from passing. Next, push the approved release and confirm Cloudflare traffic and signed-out launch. Physical iPhone installation requires the owner.
+
 ## V3.6 inner workspace live · 23 December 2026 UTC
 
 Owner-approved GitHub main 4c41825283bdcd141dd1c04301b85bce65a297e9 shipped via Cloudflare build 75b19c69-ac81-4b27-ae1f-47dcd9824898. Version 0ffd9a2b-7e9c-4949-86e8-e10949e28218 matched deployment 656d5502-da31-4a51-879a-0d64d99ba0e0 at 100% traffic. The live homepage and stylesheet matched local artifacts. Phone navigation, gallery preview and dismissal, reduced motion and signed-out login passed. The app redirected to login, and session and gallery owner endpoints returned 401 with no-store. No live sign-in or personal records used.

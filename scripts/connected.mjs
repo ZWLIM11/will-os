@@ -1,4 +1,5 @@
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { withAppMetadata } from "./iphone.mjs";
 const root = "dist/connected/";
 const entries = {};
 for (const name of [
@@ -15,11 +16,12 @@ for (const name of [
 }
 if (!entries["/index.html"][1].includes("/app/assets/"))
   throw Error("Missing private asset prefix");
+entries["/index.html"][1] = withAppMetadata(entries["/index.html"][1]);
 writeFileSync(
   root + "files.mjs",
   "export const files=" +
     JSON.stringify(entries) +
     ";\nexport const login=" +
-    JSON.stringify(readFileSync("server/login.html", "utf8")) +
+    JSON.stringify(withAppMetadata(readFileSync("server/login.html", "utf8"))) +
     ";\n",
 );

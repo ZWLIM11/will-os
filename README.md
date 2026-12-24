@@ -2,7 +2,9 @@
 
 A personal workspace for daily tasks, finances, notes, reports and photography. The Sanctuary is private. Me-Myself is the separately published portfolio.
 
-[Open WILL OS](https://will-os.limziwei2004.workers.dev/) · [Sign in to The Sanctuary](https://will-os.limziwei2004.workers.dev/app) · [Visit Me-Myself](https://me-myself.limziwei2004.workers.dev/) · [Documentation](docs/README.md)
+[Install on iPhone](https://will-os.limziwei2004.workers.dev/install) · [Open WILL OS](https://will-os.limziwei2004.workers.dev/) · [Sign in to The Sanctuary](https://will-os.limziwei2004.workers.dev/app) · [Visit Me-Myself](https://me-myself.limziwei2004.workers.dev/) · [Documentation](docs/README.md)
+
+On iPhone, open the install link in Safari. Tap Share → Add to Home Screen, enable Open as Web App if shown, then tap Add. Open WILL OS from the icon and sign in when prompted. It needs internet access. Safari, the installed app and your laptop can have separate local data. Keep an encrypted backup before switching. Installation does not transfer records.
 
 ## Start here
 

@@ -102,6 +102,9 @@ test("combined site protects setup, private files and owner sessions in local wo
       .getByRole("link", { name: "The Sanctuary", exact: true })
       .click();
     await expect(page).toHaveURL(origin + "/login");
+    const manifest = page.locator('link[rel="manifest"]');
+    await expect(manifest).toHaveAttribute("href", "/assets/will-os.webmanifest");
+    await expect(page.locator(".install")).toHaveAttribute("href", "/install");
     await expect(page.getByLabel("One-time setup code")).toBeVisible();
     expect(
       (await new AxeBuilder({ page }).analyze()).violations.map((v) => v.id),
@@ -163,6 +166,7 @@ test("combined site protects setup, private files and owner sessions in local wo
     await expect(
       page.getByRole("heading", { level: 1, name: "Today" }),
     ).toBeVisible();
+    await expect(manifest).toHaveAttribute("href", "/assets/will-os.webmanifest");
     for (const entry of apps) {
       const loaded = await page.goto(origin + entry.route);
       expect(loaded?.status()).toBe(200);

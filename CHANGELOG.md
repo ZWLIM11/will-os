@@ -1,5 +1,9 @@
 # WILL OS releases
 
+## iPhone Home Screen · 24 December 2026
+
+Added a Safari installation guide, custom WILL OS Home Screen icons and a standalone launch into the existing /app sign-in flow. No new offline cache or automatic sync.
+
 ## V3.6 inner workspace live · 23 December 2026 UTC
 
 V3.6 inner workspace shipped at 4c41825. The live homepage and stylesheet matched local artifacts. Phone navigation, gallery preview and dismissal, reduced motion and signed-out login passed. The app redirected to login, and session and gallery owner endpoints returned 401 with no-store. No live sign-in or personal records used.

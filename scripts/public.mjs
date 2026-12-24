@@ -1,3 +1,4 @@
+import { withAppMetadata } from "./iphone.mjs";
 import { themes, osPath } from "../design/v1.mjs";
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { build } from "vite";
@@ -72,7 +73,7 @@ writeFileSync(
 writeFileSync(
   new URL("_headers", root),
   `/*
-  Content-Security-Policy: default-src 'none'; script-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'
+  Content-Security-Policy: default-src 'none'; script-src 'none'; manifest-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'
   Referrer-Policy: no-referrer
   X-Content-Type-Options: nosniff
   Permissions-Policy: camera=(), microphone=(), geolocation=()
@@ -92,3 +93,20 @@ writeFileSync(
   new URL("assets/public-release.png", root),
   readFileSync("src/components/public-release.png"),
 );
+
+writeFileSync(
+  new URL("install.html", root),
+  withAppMetadata(readFileSync("design/iphone/install.html", "utf8")),
+);
+for (const file of [
+  "install.css",
+  "will-os.webmanifest",
+  "will-180.png",
+  "will-192.png",
+  "will-512.png",
+]) {
+  writeFileSync(
+    new URL("assets/" + file, root),
+    readFileSync("design/iphone/" + file),
+  );
+}

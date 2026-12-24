@@ -168,6 +168,7 @@ function page(enrolled, status = 200) {
     }[status] || "";
   const html = login
     .replace("on this computer.", "on this device.")
+    .replace("</form>", '</form><a class="install" href="/install">Add WILL OS to iPhone</a>')
     .replace("Local only", '<a href="/">Public home</a>')
     .replace("Owner passphrase", enrolled ? "Password" : "Choose a password")
     .replace("<!--notice-->", error)
