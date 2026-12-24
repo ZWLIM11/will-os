@@ -2,6 +2,8 @@
 
 ## iPhone keyboard and forms
 
+Published from GitHub main at 047e1d3. Cloudflare and live signed-out checks passed.
+
 Forms and popups account for the visible area when the iPhone keyboard opens. Quick Capture and verification keep action buttons in reach, the phone dock steps aside during editing and sign-in fields use a larger phone type size.
 
 ## iPhone workspace layout

@@ -2,6 +2,8 @@
 
 ## iPhone keyboard and forms
 
+Published from GitHub main at 047e1d3. Cloudflare and live signed-out checks passed. Carry docs/iphone-keyboard-release forward.
+
 Use src/app/keyboard.ts and src/keyboard.css for Safari visual viewport adjustments shared by forms and dialogs. Preserve native focus, text, zoom, authentication and modal cancel behavior. The hosted login stays script-free. Test with synthetic storage and report emulation separately from physical iPhone results.
 
 ## iPhone workspace layout
