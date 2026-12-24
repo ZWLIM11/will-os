@@ -2,6 +2,8 @@
 
 ## iPhone workspace layout
 
+Published from GitHub main at 55617a3. Cloudflare and live signed-out checks passed.
+
 Simplified Today and Sanctuary pages on phones with divided application lists, quieter toolbar controls and clearer section boundaries. Settings keeps lost-device guidance available on demand. Date filters share a row on narrow screens. Settings shows the latest release notes and links to the full history.
 
 ## Device sync and mobile navigation

@@ -2,6 +2,8 @@
 
 ## iPhone workspace layout
 
+Published from GitHub main at 55617a3. Cloudflare and live signed-out checks passed. Carry docs/iphone-workspace-release forward.
+
 Phone layout work spans src/interactions.css, src/inner.css and src/actions.css. Preserve module links, controls, state, Settings fragment targets and protected navigation. Rehearse with expandable panels and synthetic records in disposable profiles. Use browser emulation as evidence separate from a physical iPhone.
 
 ## Device sync and mobile navigation
