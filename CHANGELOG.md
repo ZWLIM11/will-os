@@ -1,5 +1,9 @@
 # WILL OS releases
 
+## iPhone keyboard and forms
+
+Forms and popups account for the visible area when the iPhone keyboard opens. Quick Capture and verification keep action buttons in reach, the phone dock steps aside during editing and sign-in fields use a larger phone type size.
+
 ## iPhone workspace layout
 
 Published from GitHub main at 55617a3. Cloudflare and live signed-out checks passed.

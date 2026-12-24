@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { expect, type Page, type APIRequestContext } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
+import { fits, setKeyboard } from "./keyboardViewport";
 
 export async function checkGallery(
   page: Page,
@@ -142,7 +143,14 @@ export async function checkGallery(
   for (const suffix of ["", "/thumb"])
     expect((await guest.get(feed + "/" + id + suffix)).status()).toBe(200);
   await click("Edit");
-  await page.getByLabel("Title", { exact: true }).fill("Edited");
+  const beforeEditing = page.viewportSize()!;
+  await page.setViewportSize({ width: 320, height: 720 });
+  const editor = page.getByLabel("Title", { exact: true });
+  await editor.fill("Edited");
+  await setKeyboard(page, 300, 24);
+  await fits(editor);
+  await setKeyboard(page, 720);
+  await page.setViewportSize(beforeEditing);
   await page.getByLabel("Or choose from Private Archive").selectOption("0");
   await expect(page.locator(".photo-proof img")).toHaveAttribute(
     "src",

@@ -218,51 +218,6 @@ export function CaptureTools() {
   useLayoutEffect(() => {
     if (retry && !busy && dialog.current?.open) submit.current?.focus();
   }, [retry, busy]);
-  useEffect(() => {
-    const sheet = dialog.current,
-      viewport = window.visualViewport;
-    if (!visible || !sheet || !viewport) return;
-    // Keyboard overlays can reduce the visible height without resizing the layout.
-    const reset = () => {
-      sheet.removeAttribute("data-keyboard");
-      sheet.style.removeProperty("--capture-height");
-      sheet.style.removeProperty("--capture-top");
-    };
-    const fit = () => {
-      if (viewport.scale !== 1 || viewport.height >= window.innerHeight) {
-        reset();
-        return;
-      }
-      sheet.setAttribute("data-keyboard", "");
-      sheet.style.setProperty("--capture-height", viewport.height + "px");
-      sheet.style.setProperty("--capture-top", viewport.offsetTop + "px");
-      const field = document.activeElement;
-      const actions = sheet.querySelector(".capture-actions");
-      if (
-        !field ||
-        !actions ||
-        !sheet.contains(field) ||
-        !field.matches("input,select,textarea")
-      )
-        return;
-      const { top, bottom } = field.getBoundingClientRect();
-      const lower = actions.getBoundingClientRect().top - 8;
-      const upper = viewport.offsetTop + 8;
-      if (bottom > lower)
-        sheet.scrollTop += Math.min(top - upper, bottom - lower);
-      else if (top < upper) sheet.scrollTop += top - upper;
-    };
-    fit();
-    sheet.addEventListener("focusin", fit);
-    viewport.addEventListener("resize", fit);
-    viewport.addEventListener("scroll", fit);
-    return () => {
-      sheet.removeEventListener("focusin", fit);
-      viewport.removeEventListener("resize", fit);
-      viewport.removeEventListener("scroll", fit);
-      reset();
-    };
-  }, [visible]);
   const invalidAmount = type === "Expense" && msg === amountError;
   function change(next: Draft) {
     // Timers can be paused while the browser is in the background.

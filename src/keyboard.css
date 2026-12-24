@@ -1,0 +1,71 @@
+/* Mobile browsers can keep the layout viewport tall behind the keyboard. */
+html[data-keyboard] body {
+  padding-block-end: var(--keyboard-covered);
+}
+html[data-keyboard] dialog[open] {
+  position: fixed;
+  inset: calc(var(--keyboard-top) + 6px) 0 auto;
+  max-height: calc(var(--keyboard-height) - 12px);
+  margin: 0 auto;
+  overflow: auto;
+  scroll-padding-block: 12px;
+}
+html[data-keyboard] .search-palette[open] {
+  overflow: hidden;
+}
+html[data-keyboard] .search-palette nav {
+  min-height: 0;
+}
+html[data-keyboard] .search-controls {
+  flex-shrink: 0;
+}
+html[data-keyboard] .capture-sheet[open] {
+  inset: var(--keyboard-top) 0 auto;
+  height: var(--keyboard-height);
+  max-height: var(--keyboard-height);
+  padding-block-end: 8px;
+  scroll-padding-bottom: 90px;
+}
+html[data-keyboard]:not([data-keyboard-short]) dialog .dialog-actions {
+  position: sticky;
+  bottom: 0;
+  background: var(--panel);
+  padding-block: 8px;
+  scroll-margin-block: 0;
+}
+html[data-keyboard-short] .capture-sheet .capture-actions,
+html[data-keyboard] .report-tools,
+html[data-keyboard] .review-result {
+  position: static;
+}
+html[data-keyboard] .phone-dock .phone-nav {
+  display: none;
+}
+html[data-keyboard] .phone-dock main {
+  margin-bottom: 0;
+}
+html[data-keyboard] :is(dialog[open], main) textarea {
+  min-height: min(100px, calc(var(--keyboard-height) / 3));
+  max-height: calc(var(--keyboard-height) - 32px);
+}
+
+@media (max-width: 820px), (pointer: coarse) {
+  #root
+    :is(input, textarea, select):not(
+      [type="checkbox"],
+      [type="radio"],
+      [type="color"],
+      [type="range"]
+    ) {
+    font-size: max(16px, 1rem);
+  }
+  #root dialog[open] {
+    box-sizing: border-box;
+  }
+}
+
+@media (max-height: 500px) and (pointer: coarse) {
+  .phone-dock:has(main :is(input, textarea, select):focus) .phone-nav {
+    display: none;
+  }
+}

@@ -195,7 +195,7 @@ function ChallengeForm({
           </>
         )}
         <p role="alert">{error}</p>
-        <div className="row">
+        <div className="row dialog-actions">
           <button disabled={busy || uncertain} className="primary">
             Verify and continue
           </button>

@@ -94,6 +94,31 @@
       button:hover {
         background: #d4dceb;
       }
+      @media (max-width: 540px), (max-height: 540px) {
+        body {
+          align-items: start;
+          justify-items: center;
+          padding: 12px 12px max(20px, env(safe-area-inset-bottom));
+        }
+        main {
+          padding: 18px;
+        }
+        header, footer {
+          flex-wrap: wrap;
+          gap: 8px 12px;
+        }
+        svg {
+          margin: 12px 0;
+          max-height: 72px;
+        }
+        input:not([type="checkbox"]) {
+          font-size: max(16px, 1rem);
+          scroll-margin-block: 16px;
+        }
+        button {
+          min-height: 44px;
+        }
+      }
       :focus-visible {
         outline: 3px solid #c2d4f0;
         outline-offset: 3px;

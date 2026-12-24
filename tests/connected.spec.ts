@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { fits, setKeyboard } from "./keyboardViewport";
 import { randomBytes, sign, generateKeyPairSync } from "node:crypto";
 import { checkGallery } from "./gallery";
 import { unstable_dev } from "wrangler";
@@ -358,12 +359,23 @@ test("combined site protects setup, private files and owner sessions in local wo
           })
         ).status(),
       ).toBe(303);
+      const originalViewport = page.viewportSize()!;
+      await page.setViewportSize({ width: 320, height: 844 });
       await page.getByRole("button", { name: "Change password" }).click();
       await page.getByLabel("Current owner password").fill(phrase);
+      await setKeyboard(page, 300, 28);
+      await fits(page.getByLabel("Current owner password"));
       await page.getByLabel("New password", { exact: true }).fill(next);
-      await page.getByLabel("Repeat new password").fill(next);
-      await page.getByRole("button", { name: "Verify and continue" }).click();
+      const repeat = page.getByLabel("Repeat new password");
+      await repeat.fill(next);
+      await fits(repeat);
+      const confirm = page.getByRole("button", { name: "Verify and continue" });
+      await fits(confirm);
+      await fits(page.getByRole("button", { name: "Cancel", exact: true }));
+      await confirm.click();
       await expect(page.getByText(/Password changed/)).toBeVisible();
+      await setKeyboard(page, 844);
+      await page.setViewportSize(originalViewport);
       expect(
         (await secondary.request.get(origin + "/api/session")).status(),
       ).toBe(401);

@@ -1,4 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
+import { fits, setKeyboard } from "./keyboardViewport";
 import { test, expect } from "@playwright/test";
 test("replacement actions retain edits and date until a choice is made", async ({
   page,
@@ -74,7 +75,7 @@ test("failed save during selected weekly review leaves draft and selection intac
 test("enlarged bilingual reports preserve keyboard focus with a short viewport", async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 360, height: 410 });
+  await page.setViewportSize({ width: 360, height: 640 });
   await page.goto("/app/work/journal");
   await page.addStyleTag({
     content: "html {font-size: 24px !important} #draft-choice {font-size:2rem}",
@@ -89,6 +90,8 @@ test("enlarged bilingual reports preserve keyboard focus with a short viewport",
   await monthly.focus();
   await page.keyboard.press("Enter");
   const dialog = page.getByRole("dialog", { name: "Keep your report edits?" });
+  await setKeyboard(page, 275, 15);
+  await fits(dialog);
   await expect(
     dialog.getByRole("button", { name: "Keep editing" }),
   ).toBeFocused();
@@ -107,6 +110,7 @@ test("enlarged bilingual reports preserve keyboard focus with a short viewport",
   await page.keyboard.press("Escape");
   await expect(editor).toBeFocused();
   await expect(editor).toHaveValue(draft);
+  await setKeyboard(page, 640);
   await page.getByRole("button", { name: /Save a copy ·/ }).click();
   await page.getByText(/Saved here at/).waitFor();
   await page.getByText("Saved reports", { exact: true }).click();

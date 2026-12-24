@@ -1,3 +1,4 @@
+import { fits, setKeyboard } from "./keyboardViewport";
 import { test, expect, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { seal, unseal } from "../src/database/crypto";
@@ -136,6 +137,8 @@ for (const zh of [false, true]) {
         const d = page.getByRole("dialog");
         await expect(d).toBeVisible();
         await expect(d).toHaveAccessibleName(await trigger.innerText());
+        await setKeyboard(page, 280, 20);
+        await fits(d);
         expect(
           (
             await new AxeBuilder({ page })
@@ -169,6 +172,7 @@ for (const zh of [false, true]) {
         ).toBe(true);
         await page.keyboard.press("Escape");
         await expect(trigger).toBeFocused();
+        await setKeyboard(page, 640);
       }
       expect(await readPrefs()).toEqual(before);
       expect(await records(page)).toEqual(expect.arrayContaining(rows));
