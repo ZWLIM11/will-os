@@ -7,7 +7,8 @@ The owner approved publishing the tested WILL OS release. The phone and full-scr
 - Tested with disposable signed-in standalone Edge and mobile WebKit sessions. A simulated share sheet received only the edited PNG. Cancel, rotate, retry, byte-for-byte download comparison and a failed replacement file all passed without photo uploads. Browser tests also cover denial, dismissing the sheet, stale crops and missing sharing support.
 - Mobile WebKit passed at widths from 320 to 956 px, with simulated insets, rotation and text up to 200%. The standalone test passed a 155 px simulated visual viewport, enlarged text and keyboard dismissal. Share, download and close were reachable. The popup accessibility scan passed.
 - Release checks passed with 50 unit tests, 184 Chrome tests, 17 Edge checks, formatting, lint, type checks, security scans, all builds, both Wrangler dry runs and zero npm audit vulnerabilities.
-- Next, fast-forward and push main, then verify the approved Cloudflare rollout. Native iOS sharing and the final Photos library entry require a physical iPhone.
+- GitHub main bd352dc shipped through Cloudflare build d9755b98-bdab-427f-a450-2afe95a3aee5 and deployment b895a2f5-703b-49ee-9b2b-fb0411f3ec3d at 100% traffic. Signed-out Creative Studio and Gallery redirected to /login. The private script route and owner API returned 401. All four returned private, no-store. The manifest still starts /app in standalone mode. No live owner session or photos were accessed.
+- Next, verify on a physical iPhone from the Home Screen. In landscape, crop a test photo, tap Export image, then Share image, then Save Image. Confirm the copy in Photos and compare the crop. Retry after canceling the system sheet and rotating. Native iOS behavior remains unverified.
 
 ## Creative Studio on iPhone
 

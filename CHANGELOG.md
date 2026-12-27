@@ -2,6 +2,8 @@
 
 ## Save and share on iPhone
 
+Published from GitHub main at bd352dc. Cloudflare and signed-out checks passed.
+
 Creative Studio adds a mobile export preview for saving or sharing an edited copy, with a separate file download.
 
 ## Creative Studio on iPhone
