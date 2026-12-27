@@ -442,6 +442,7 @@ Acceptance: local developer tools function without remote services; invalid inpu
 - Clean black/white layouts, preserving original photos/colors by default; no additional words/decor unless requested.
 - Image resizing, compression, file format conversion and local PDF/image utilities where supported.
 - Preview, undo/reorder, local export; never overwrite source photos.
+- Keep the iPhone editor usable in portrait and landscape, including when opened from the Home Screen. Support individual photo crops, pinch and drag with slider alternatives, and a reachable Export button while settings scroll. Preserve the crop on rotation and keep selection indicators out of saved images.
 - Optional video cover/end-card templates and creative projects as future extensions.
 
 Acceptance: select photos locally, arrange into a 9:16 layout, export an image, preserve source files and verify no automatic upload. Private photos remain private unless explicitly published.

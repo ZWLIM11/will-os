@@ -1,285 +1,536 @@
-import { useEffect, useRef, useState } from "react";
-import { download } from "../database/store";
-type Config = {
-  images: ImageBitmap[];
-  layout: string;
-  pad: number;
-  x: number;
-  y: number;
-  zoom: number;
-  bg: string;
-  width: number;
-};
-export function frames(
-  n: number,
-  width: number,
-  height: number,
-  pad: number,
-  layout: string,
-) {
-  const across = layout === "Columns",
-    hero = layout === "Hero" && n > 1;
-  const size = (across ? width : height) - pad * 2;
-  const space = (size - (n - 1) * pad) / (hero ? n + 1 : n);
-  let cursor = pad;
-  return Array.from({ length: n }, (_, i) => {
-    const length = space * (hero && !i ? 2 : 1);
-    const result = across
-      ? [cursor, pad, length, height - pad * 2]
-      : [pad, cursor, width - pad * 2, length];
-    cursor += length + pad;
-    return result;
-  });
-}
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import {
+  Download,
+  Images,
+  FileDown,
+  Expand,
+  Minimize2,
+  Minus,
+  Plus,
+  Undo2,
+} from "lucide-react";
+import { StoryCanvas } from "./StoryCanvas";
+import {
+  centered,
+  cropPhoto,
+  dimensions,
+  initial,
+  type Crop,
+  type Story,
+} from "./story";
+import "./creative.css";
+
+const phone =
+  "(max-width: 720px), (orientation: landscape) and (max-height: 540px) and (max-width: 1050px)";
+
 export default function Creative() {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const [c, update] = useState<Config>({
-      images: [],
-      layout: "Rows",
-      pad: 8,
-      x: 50,
-      y: 50,
-      zoom: 100,
-      bg: "#000000",
-      width: 1080,
-    }),
-    [last, store] = useState<Config>(),
-    [format, choose] = useState("png"),
-    [quality, adjust] = useState(90);
-  const { images, width, layout, pad, bg, x: cx, y: cy, zoom } = c;
-  function patch(delta: Partial<Config>) {
-    store(c);
-    update({ ...c, ...delta });
-  }
+  const modal = useRef<HTMLDialogElement>(null);
+  const expand = useRef<HTMLButtonElement>(null);
+  const [full, setFull] = useState(false);
+  const [story, setStory] = useState(initial);
+  const [last, remember] = useState<Story>();
+  const [focused, select] = useState<ImageBitmap>();
+  const [format, choose] = useState("png");
+  const [quality, adjust] = useState(90);
+  const [loading, load] = useState(false);
+  const [busy, exporting] = useState(false);
+  const [error, report] = useState("");
+  const [copy, setCopy] = useState<{
+    url: string;
+    name: string;
+    format: string;
+  }>();
+  const pending = useRef(0);
+  const generation = useRef(0);
+  const sliding = useRef<{
+    original: Story;
+    previous?: Story;
+    quality: number;
+    pointer: number;
+  } | null>(null);
+  const retained = useRef(new Set<ImageBitmap>());
+  const { images, layout, pad, bg, width } = story;
+  const size = dimensions(story);
+  const cropEnabled = layout !== "Resize";
+  const multi = images.length > 1 && layout !== "Highlight" && cropEnabled;
+  const active = multi
+    ? images.findIndex((photo) => photo.bitmap === focused)
+    : 0;
+  const crop = images[Math.max(0, active)]?.crop ?? centered;
+
   useEffect(() => {
-    const el = canvas.current!,
-      ctx = el.getContext("2d")!;
-    el.width =
-      layout === "Resize" && images[0]
-        ? Math.max(
-            1,
-            Math.min(
-              width,
-              Math.round((4096 * images[0].width) / images[0].height),
-            ),
-          )
-        : width;
-    el.height =
-      layout === "Resize" && images[0]
-        ? Math.min(
-            4096,
-            Math.max(
-              1,
-              Math.round((el.width * images[0].height) / images[0].width),
-            ),
-          )
-        : layout === "Highlight"
-          ? width
-          : Math.round((width * 16) / 9);
-    ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, el.width, el.height);
-    if (layout === "Resize" && images[0]) {
-      ctx.drawImage(images[0], 0, 0, el.width, el.height);
-      return;
+    const next = new Set(
+      [...images, ...(last?.images ?? [])].map((p) => p.bitmap),
+    );
+    for (const bitmap of retained.current)
+      if (!next.has(bitmap)) bitmap.close();
+    retained.current = next;
+  }, [images, last]);
+  useEffect(
+    () => () => {
+      generation.current++;
+      for (const b of retained.current) b.close();
+    },
+    [],
+  );
+
+  useLayoutEffect(() => {
+    const dialog = modal.current;
+    if (!dialog) return;
+    dialog.showModal();
+    return () => dialog.close();
+  }, [full]);
+
+  useLayoutEffect(() => {
+    setCopy(undefined);
+    exporting(false);
+    report("");
+    return () => {
+      pending.current++;
+    };
+  }, [story, format, quality]);
+  useEffect(
+    () => () => {
+      if (copy) URL.revokeObjectURL(copy.url);
+    },
+    [copy],
+  );
+  const [ready, setReady] = useState(false);
+  function change(next: Story, original = sliding.current?.original ?? story) {
+    remember(original);
+    setStory(next);
+  }
+  const patch = (values: Partial<Story>) => change({ ...story, ...values });
+  const edit = (values: Partial<Crop>) =>
+    change(cropPhoto(story, active, values));
+
+  function endSlider(e: React.PointerEvent) {
+    const drag = sliding.current;
+    if (drag?.pointer !== e.pointerId) return;
+    sliding.current = null;
+    // A native range can jump on contact before the browser recognises a
+    // vertical scroll. Keep the crop and undo step that preceded the swipe.
+    if (e.type === "pointercancel") {
+      setStory(drag.original);
+      remember(drag.previous);
+      adjust(drag.quality);
     }
-    frames(
-      layout === "Highlight" ? Math.min(1, images.length) : images.length,
-      width,
-      el.height,
-      pad,
-      layout,
-    ).forEach(([x, y, w, h], i) => {
-      const img = images[i],
-        scale = (Math.max(w / img.width, h / img.height) * zoom) / 100,
-        sw = w / scale,
-        sh = h / scale;
-      ctx.drawImage(
-        img,
-        ((img.width - sw) * cx) / 100,
-        ((img.height - sh) * cy) / 100,
-        sw,
-        sh,
-        x,
-        y,
-        w,
-        h,
+  }
+
+  async function pick(files: File[]) {
+    if (!files.length) return;
+    sliding.current = null;
+    const task = ++generation.current;
+    const decoded: Story["images"] = [];
+    load(true);
+    report("");
+    try {
+      if (files.length > 6) throw Error();
+      for (const file of files) {
+        if (
+          file.size > 10000000 ||
+          !["image/png", "image/jpeg", "image/webp"].includes(file.type)
+        )
+          throw Error();
+        const bitmap = await createImageBitmap(file);
+        decoded.push({ bitmap, crop: centered });
+        if (
+          task !== generation.current ||
+          bitmap.width * bitmap.height > 24000000
+        )
+          throw Error();
+      }
+      select(undefined);
+      remember(story.images.length ? story : undefined);
+      setStory({ ...story, images: decoded });
+      if (matchMedia(phone).matches) setFull(true);
+    } catch {
+      for (const photo of decoded) photo.bitmap.close();
+      if (task === generation.current)
+        report(
+          "Choose up to six PNG, JPEG or WebP photos, each up to 10 MB and 24 megapixels.",
+        );
+    } finally {
+      if (task === generation.current) load(false);
+    }
+  }
+
+  function save() {
+    const output = canvas.current;
+    if (!images.length || !output || busy || !ready) return;
+    const task = ++pending.current;
+    exporting(true);
+    report("");
+    setCopy(undefined);
+    function failed() {
+      exporting(false);
+      report("Export failed. Try a smaller width or PNG.");
+    }
+    try {
+      output.toBlob(
+        (blob) => {
+          if (task !== pending.current) return;
+          if (!blob || !blob.size) {
+            failed();
+            return;
+          }
+          // Some browsers fall back to PNG when a requested encoder is unavailable.
+          const actual = blob.type.split("/")[1];
+          const name = "story." + actual;
+          try {
+            const url = URL.createObjectURL(blob);
+            setCopy({ url, name, format: actual });
+            exporting(false);
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = name;
+            link.click();
+          } catch {
+            failed();
+          }
+        },
+        "image/" + format,
+        quality / 100,
       );
-    });
-  }, [images, width, layout, pad, bg, cx, cy, zoom]);
-  return (
-    <section className="split">
-      <div>
-        <h2>Story maker</h2>
-        <p>
-          9:16 collages · up to six photos. Highlight creates a square cover
-          from the first photo. Resize converts the first photo with a maximum
-          height of 4096 px. Originals remain untouched.
-        </p>
-        <label>
-          Choose photos
-          <input
-            type="file"
-            multiple
-            accept="image/png,image/jpeg,image/webp"
-            onChange={async (e) => {
-              const files = Array.from(e.target.files || []);
-              e.target.value = "";
-              try {
-                if (!files.length || files.length > 6) throw Error();
-                const list = [];
-                for (const f of files) {
-                  if (
-                    f.size > 10000000 ||
-                    !["image/png", "image/jpeg", "image/webp"].includes(f.type)
-                  )
-                    throw Error();
-                  const bitmap = await createImageBitmap(f);
-                  if (bitmap.width * bitmap.height > 24000000) throw Error();
-                  list.push(bitmap);
-                }
-                patch({ images: list });
-              } catch {
-                alert(
-                  "Select up to six images under 10 MB and 24 megapixels each.",
-                );
-              }
-            }}
-          />
-        </label>
-        <div className="grid">
-          <label>
-            Layout
-            <select
-              value={layout}
-              onChange={(e) => patch({ layout: e.target.value })}
-            >
-              {["Rows", "Columns", "Hero", "Highlight", "Resize"].map((m) => (
-                <option key={m}>{m}</option>
-              ))}
-            </select>
-          </label>
-          <label>
-            Width
-            <select
-              value={width}
-              onChange={(e) => patch({ width: Number(e.target.value) })}
-            >
-              {[720, 1080, 1440, 2160].map((n) => (
-                <option key={n}>{n}</option>
-              ))}
-            </select>
-          </label>
-          <label>
-            Padding · {pad}px
-            <input
-              type="range"
-              min="0"
-              max="64"
-              value={pad}
-              onChange={(e) => patch({ pad: +e.target.value })}
-            />
-          </label>
-          <label>
-            Background
-            <input
-              type="color"
-              value={bg}
-              onChange={(e) => patch({ bg: e.target.value })}
-            />
-          </label>
-          <label>
-            Format
-            <select value={format} onChange={(e) => choose(e.target.value)}>
-              {["png", "jpeg", "webp"].map((m) => (
-                <option key={m}>{m}</option>
-              ))}
-            </select>
-          </label>
-          {format !== "png" && (
-            <label>
-              Quality · {quality}%
-              <input
-                type="range"
-                min="10"
-                max="100"
-                value={quality}
-                onChange={(e) => adjust(+e.target.value)}
-              />
-            </label>
-          )}
+    } catch {
+      failed();
+    }
+  }
+  function finish() {
+    setFull(false);
+    requestAnimationFrame(() => expand.current?.focus());
+  }
+  const controls = (
+    <div className="studio-editor">
+      <div className="studio-bar">
+        {full ? (
+          <button
+            type="button"
+            className="studio-exit"
+            aria-label="Done editing"
+            onClick={() => modal.current?.close()}
+          >
+            <Minimize2 /> <span>Done</span>
+          </button>
+        ) : (
+          <button
+            type="button"
+            className="studio-expand"
+            ref={expand}
+            aria-label="Edit full screen"
+            onClick={() => setFull(true)}
+          >
+            <Expand />
+            <span>Full screen</span>
+          </button>
+        )}
+        <button
+          type="button"
+          aria-label="Undo / redo"
+          title="Undo / redo"
+          disabled={!last}
+          onClick={() => {
+            if (last) change(last);
+          }}
+        >
+          <Undo2 />
+        </button>
+        {copy ? (
+          <a
+            className="studio-retry"
+            href={copy.url}
+            download={copy.name}
+            aria-label="Download again"
+            title={copy.name}
+          >
+            <FileDown />
+            <span>Download again</span>
+          </a>
+        ) : (
+          <small className="studio-size">
+            {size.width} × {size.height} · {format.toUpperCase()}
+          </small>
+        )}
+        <button
+          type="button"
+          className="primary studio-export"
+          disabled={busy || loading || !ready}
+          onClick={save}
+        >
+          <Download />
+          {busy ? "Preparing…" : "Export image"}
+        </button>
+      </div>
+      {(error || !ready) && (
+        <div className="studio-feedback" role="alert">
+          {error || "Preview unavailable. Try a smaller width."}
         </div>
-        {layout !== "Resize" && (
-          <>
-            <div className="row">
-              <button onClick={() => patch({ bg: "#000000" })}>Black</button>
-              <button onClick={() => patch({ bg: "#f5f1e6" })}>Ivory</button>
-              <button onClick={() => patch({ x: 50, y: 50, zoom: 100 })}>
-                Center crop
-              </button>
-            </div>
-            <div className="grid">
-              {(["x", "y", "zoom"] as const).map((k) => (
-                <label key={k}>
-                  Crop {k} · {c[k]}%
+      )}
+      <div className="studio-body">
+        <StoryCanvas
+          story={story}
+          canvas={canvas}
+          active={active}
+          select={select}
+          change={change}
+          onReady={setReady}
+        />
+        <div
+          className="studio-tools"
+          role="region"
+          aria-label="Editing controls"
+          data-menu-scroll=""
+          tabIndex={0}
+          onPointerDownCapture={(e) => {
+            if (
+              e.target instanceof HTMLInputElement &&
+              e.target.type === "range"
+            )
+              sliding.current = {
+                original: story,
+                previous: last,
+                quality,
+                pointer: e.pointerId,
+              };
+          }}
+          onPointerUpCapture={endSlider}
+          onPointerCancelCapture={endSlider}
+          onLostPointerCapture={endSlider}
+        >
+          {cropEnabled ? (
+            <div className="crop-tools">
+              {multi && (
+                <label>
+                  Crop target
+                  <select
+                    value={active}
+                    onChange={(e) => select(images[+e.target.value]?.bitmap)}
+                  >
+                    <option value={-1}>All photos</option>
+                    {images.map((_, i) => (
+                      <option key={i} value={i}>
+                        Photo {i + 1}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
+              <div className="studio-zoom">
+                <label htmlFor="crop-zoom">
+                  Crop zoom <span>{Math.round(crop.zoom)}%</span>
+                </label>
+                <div className="zoom-steps">
+                  <button
+                    aria-label="Zoom out"
+                    disabled={crop.zoom <= 100}
+                    onClick={() =>
+                      edit({ zoom: Math.max(100, Math.round(crop.zoom) - 10) })
+                    }
+                  >
+                    <Minus />
+                  </button>
+                  <input
+                    id="crop-zoom"
+                    type="range"
+                    min="100"
+                    max="300"
+                    value={Math.round(crop.zoom)}
+                    onChange={(e) => edit({ zoom: +e.target.value })}
+                  />
+                  <button
+                    aria-label="Zoom in"
+                    disabled={crop.zoom >= 300}
+                    onClick={() =>
+                      edit({ zoom: Math.min(300, Math.round(crop.zoom) + 10) })
+                    }
+                  >
+                    <Plus />
+                  </button>
+                </div>
+              </div>
+              {(["x", "y"] as const).map((k) => (
+                <label key={k} className="crop-position">
+                  <span>{k === "x" ? "Horizontal" : "Vertical"}</span>
+                  <span>{Math.round(crop[k])}%</span>
                   <input
                     type="range"
-                    min={k === "zoom" ? 100 : 0}
-                    max={k === "zoom" ? 300 : 100}
-                    value={c[k]}
-                    onChange={(e) => patch({ [k]: +e.target.value })}
+                    min="0"
+                    max="100"
+                    aria-label={
+                      "Crop " +
+                      k +
+                      " · " +
+                      (k === "x" ? "Horizontal" : "Vertical")
+                    }
+                    value={Math.round(crop[k])}
+                    onChange={(e) => edit({ [k]: +e.target.value })}
                   />
                 </label>
               ))}
+              <button onClick={() => edit(centered)}>Reset crop</button>
+              <p>
+                Drag a photo to frame it. Pinch to zoom.{" "}
+                {multi ? "Tap a photo to adjust just that frame." : ""}
+              </p>
             </div>
-          </>
-        )}
-        <div className="row">
-          {images.map((_, i) => (
-            <button
-              key={i}
-              disabled={!i}
-              onClick={() => {
-                const list = [...images];
-                list.splice(i - 1, 0, ...list.splice(i, 1));
-                patch({ images: list });
-              }}
-            >
-              Move {i + 1} earlier
-            </button>
-          ))}
-          <button
-            disabled={!last}
-            onClick={() => {
-              if (last) {
-                update(last);
-                store(c);
-              }
-            }}
-          >
-            Undo / redo
-          </button>
-          <button
-            className="primary"
-            disabled={!images.length}
-            onClick={() =>
-              canvas.current?.toBlob(
-                (b) =>
-                  b
-                    ? download("story." + b.type.split("/")[1], b)
-                    : alert("Export failed"),
-                "image/" + format,
-                quality / 100,
-              )
-            }
-          >
-            Export image
-          </button>
+          ) : (
+            <p>
+              Resize keeps the entire first photo, up to 4,096 px tall. Choose
+              another layout to crop.
+            </p>
+          )}
+          <div className="studio-options">
+            <label>
+              Layout
+              <select
+                value={layout}
+                onChange={(e) => patch({ layout: e.target.value })}
+              >
+                {["Rows", "Columns", "Hero", "Highlight", "Resize"].map((m) => (
+                  <option key={m}>{m}</option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Width
+              <select
+                value={width}
+                onChange={(e) => patch({ width: +e.target.value })}
+              >
+                {[720, 1080, 1440, 2160].map((n) => (
+                  <option key={n}>{n}</option>
+                ))}
+              </select>
+            </label>
+            {layout === "Highlight" && (
+              <p>Highlight makes a square cover with the first photo.</p>
+            )}
+            {cropEnabled && (
+              <label>
+                Padding · {pad}px
+                <input
+                  type="range"
+                  min="0"
+                  max="64"
+                  value={pad}
+                  onChange={(e) => patch({ pad: +e.target.value })}
+                />
+              </label>
+            )}
+            <label>
+              Background
+              <input
+                type="color"
+                value={bg}
+                onChange={(e) => patch({ bg: e.target.value })}
+              />
+            </label>
+            {cropEnabled && (
+              <div className="studio-palette">
+                <button onClick={() => patch({ bg: "#000000" })}>Black</button>
+                <button onClick={() => patch({ bg: "#f5f1e6" })}>Ivory</button>
+              </div>
+            )}
+            {images.length > 1 && (
+              <div className="studio-order">
+                {images.slice(1).map((_, offset) => {
+                  const i = offset + 1;
+                  return (
+                    <button
+                      key={i}
+                      onClick={() => {
+                        const list = [...images];
+                        list.splice(i - 1, 0, ...list.splice(i, 1));
+                        patch({ images: list });
+                      }}
+                    >
+                      Move {i + 1} earlier
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+            <label>
+              Format
+              <select value={format} onChange={(e) => choose(e.target.value)}>
+                {["png", "jpeg", "webp"].map((m) => (
+                  <option key={m}>{m}</option>
+                ))}
+              </select>
+            </label>
+            {format !== "png" && (
+              <label>
+                Quality · {quality}%
+                <input
+                  type="range"
+                  min="10"
+                  max="100"
+                  value={quality}
+                  onChange={(e) => adjust(+e.target.value)}
+                />
+              </label>
+            )}
+          </div>
+          <small role="status">
+            {copy ? "Prepared " + copy.name + " · " : "Output · "} {size.width}{" "}
+            × {size.height} px · {(copy?.format ?? format).toUpperCase()}
+          </small>
         </div>
       </div>
-      <div style={{ textAlign: "center" }}>
-        {images.length === 0 && <p>Choose photos for a live preview.</p>}
-        <canvas aria-label="Story preview" ref={canvas} />
-      </div>
+    </div>
+  );
+  return (
+    <section className="creative-studio">
+      <h2>Story maker</h2>
+      <p>
+        Make a 9:16 collage, a square cover or a resized copy. Photos stay on
+        this device. Your originals stay unchanged.
+      </p>
+      <label className="studio-choose">
+        <Images aria-hidden="true" size={20} />
+        Choose photos
+        <input
+          type="file"
+          aria-describedby="studio-limit"
+          multiple
+          accept="image/png,image/jpeg,image/webp"
+          disabled={loading || busy}
+          onChange={(e) => {
+            const files = Array.from(e.target.files || []);
+            e.target.value = "";
+            void pick(files);
+          }}
+        />
+      </label>
+      <small id="studio-limit">
+        PNG, JPEG or WebP · Up to six photos, 10 MB and 24 MP each.
+      </small>
+      {(loading || images.length > 0) && (
+        <small role="status">
+          {loading
+            ? "Preparing photos…"
+            : (images.length === 1 ? "1 photo" : images.length + " photos") +
+              " in the editor. A new selection replaces " +
+              (images.length === 1 ? "it." : "them.")}
+        </small>
+      )}
+      {!images.length && error && <p role="alert">{error}</p>}
+      {!!images.length &&
+        (full ? (
+          <dialog
+            ref={modal}
+            className="studio-screen"
+            aria-label="Story editor"
+            onClose={(e) => {
+              if (!e.currentTarget.open) finish();
+            }}
+          >
+            {controls}
+          </dialog>
+        ) : (
+          controls
+        ))}
     </section>
   );
 }

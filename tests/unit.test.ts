@@ -84,7 +84,14 @@ it("allows clean project links only", () => {
   expect(approved("https://github.com/?token=abc", "github.com")).toBe(false);
 });
 import { googleClient, scope } from "../src/modules/Calendar";
-import { frames } from "../src/modules/Creative";
+import {
+  centered,
+  cropPhoto,
+  dimensions,
+  frames,
+  initial,
+  moveCrop,
+} from "../src/modules/story";
 it("uses read-only Google scope, handles denial and revocation", async () => {
   let revoked = false;
   const client = googleClient(
@@ -105,6 +112,40 @@ it("uses read-only Google scope, handles denial and revocation", async () => {
   await expect(
     googleClient({ authorize: async () => "", revoke: async () => {} }).list(),
   ).rejects.toThrow();
+});
+it("keeps an off-centre pinch anchored and bounds the crop to the photo", () => {
+  const bitmap = { width: 900, height: 600 } as ImageBitmap;
+  const image = { bitmap, crop: centered };
+  const story = { ...initial, images: [image, image] };
+  const frame = [10, 20, 600, 600];
+  const origin = { x: 160, y: 170 };
+  const pinch = moveCrop(story, 0, frame, origin, origin, 2);
+  // The same source point (300, 150) is under the fingers at both scales.
+  expect(pinch).toEqual({ x: 37.5, y: 25, zoom: 200 });
+  const edited = cropPhoto(story, 0, pinch);
+  expect(edited.images[1]).toBe(image);
+  expect(story.images[0].crop).toEqual(centered);
+  expect(moveCrop(edited, 0, frame, origin, { x: 3000, y: -3000 }, 4)).toEqual({
+    x: 0,
+    y: 100,
+    zoom: 300,
+  });
+  expect(moveCrop(edited, 0, frame, origin, origin, 0.1).zoom).toBe(100);
+  const all = cropPhoto(edited, -1, { zoom: 180 });
+  expect(all.images.map((i) => i.crop)).toEqual([
+    { ...pinch, zoom: 180 },
+    { ...centered, zoom: 180 },
+  ]);
+});
+it("limits tall copies to 4096 pixels while preserving the source aspect ratio", () => {
+  const bitmap = { width: 600, height: 4800 } as ImageBitmap;
+  expect(
+    dimensions({
+      ...initial,
+      layout: "Resize",
+      images: [{ bitmap, crop: centered }],
+    }),
+  ).toEqual({ width: 512, height: 4096 });
 });
 it("makes a double-height first frame", () => {
   const f = frames(3, 1080, 1920, 0, "Hero");

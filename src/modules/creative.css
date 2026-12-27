@@ -1,0 +1,385 @@
+#root .creative-studio > small {
+  display: block;
+  margin-block: 8px;
+  color: var(--muted);
+  text-transform: none;
+  letter-spacing: normal;
+  font-size: max(14px, 0.9rem);
+  font-weight: 400;
+  line-height: 1.5;
+}
+#root .studio-choose {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 12px 16px;
+  min-height: 48px;
+  width: 100%;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: max(1rem, 16px);
+  line-height: 1.25;
+  font-weight: 600;
+  border: 1px solid transparent;
+  border-radius: var(--will-control);
+  cursor: pointer;
+}
+#root .studio-choose input[type="file"] {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.studio-choose:has(:focus-visible) {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+.studio-choose:has(:disabled) {
+  opacity: 0.6;
+}
+@media (hover: hover) {
+  .studio-choose:has(:enabled):hover {
+    opacity: 0.9;
+  }
+}
+.studio-choose:has(:enabled):active {
+  opacity: 0.8;
+}
+.studio-editor {
+  display: flex;
+  flex-direction: column;
+  background: var(--panel);
+  container-type: size;
+  height: clamp(385px, 76dvh, 780px);
+  min-height: 0;
+}
+html:has(.studio-screen[open]),
+body:has(.studio-screen[open]) {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+#root dialog.studio-screen[open] {
+  position: fixed;
+  inset: 0 auto auto 0;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  border: 0;
+  margin: 0;
+  padding: var(--will-safe-top) var(--will-safe-right) var(--will-safe-bottom)
+    var(--will-safe-left);
+  border-radius: 0;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+html[data-keyboard] #root dialog.studio-screen[open] {
+  top: var(--keyboard-top);
+  height: var(--keyboard-height);
+  padding-block: max(0px, calc(var(--will-safe-top) - var(--keyboard-top))) 0;
+}
+.studio-screen .studio-editor {
+  height: 100%;
+}
+.studio-bar,
+.studio-feedback {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--line);
+}
+.studio-bar {
+  flex: none;
+}
+.studio-bar .studio-size {
+  flex: 1;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+#root .studio-editor button {
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 8px 12px;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  gap: 8px;
+}
+#root .studio-bar button {
+  flex: none;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+  font-size: min(1rem, 20px);
+}
+.studio-bar :is(button, a) {
+  touch-action: manipulation;
+}
+.studio-bar svg {
+  pointer-events: none;
+}
+.studio-feedback {
+  flex: none;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0 14px;
+  max-height: min(22cqh, 6.5rem);
+  padding-block: 0;
+  overflow: auto;
+  font-size: 0.92rem;
+  overflow-wrap: anywhere;
+}
+.studio-retry {
+  min-width: 44px;
+  min-height: 44px;
+  margin-inline: auto;
+  padding: 6px;
+  justify-content: center;
+  text-decoration: underline;
+  overflow-wrap: anywhere;
+}
+.studio-bar .studio-size {
+  font-size: 0.84rem;
+  letter-spacing: 0.03em;
+}
+.studio-retry span {
+  font-size: min(1rem, 16px);
+}
+.studio-body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  background: #0a0b0d;
+  grid-template-columns: minmax(0, 1fr) clamp(246px, 43%, 410px);
+  grid-template-rows: minmax(0, 1fr);
+}
+.studio-stage {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+  min-height: 0;
+  container-type: size;
+  /* Keep the crop gesture target inside the matte. Touch browsers can
+     redirect a swipe near the divider to a neighbouring target. */
+  margin: 10px;
+}
+.studio-paper {
+  position: relative;
+  max-height: 100%;
+  max-width: 100%;
+  box-shadow: 0 0 0 1px #ffffff26;
+}
+.studio-paper canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  border-radius: 0;
+}
+.studio-screen .studio-stage[data-editable="true"],
+.studio-stage[data-editable="true"] canvas {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  cursor: grab;
+}
+.studio-screen .studio-stage[data-editable="true"]:active,
+.studio-stage[data-editable="true"] canvas:active {
+  cursor: grabbing;
+}
+.studio-selection {
+  position: absolute;
+  pointer-events: none;
+  box-shadow:
+    inset 0 0 0 2px white,
+    inset 0 0 0 3px #0009;
+}
+.studio-tools {
+  background: var(--panel);
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 14px 16px 22px;
+  scroll-padding-block: 10px;
+  overflow-wrap: anywhere;
+}
+.studio-tools:focus-visible {
+  outline-offset: -3px;
+}
+.studio-tools :is(p, small) {
+  color: var(--muted);
+  font-size: 0.93rem;
+  line-height: 1.55;
+}
+#root .studio-tools small[role="status"] {
+  display: block;
+  text-transform: none;
+  letter-spacing: normal;
+  font-weight: 400;
+}
+.studio-tools :is(label, select) {
+  font-size: 1rem;
+}
+.studio-tools select {
+  font-size: max(1rem, 16px);
+}
+.studio-tools :is(input, select) {
+  min-height: 44px;
+  margin-top: 4px;
+}
+#root .studio-tools input[type="range"] {
+  padding: 0;
+  margin: 0;
+  accent-color: var(--ink);
+  cursor: pointer;
+  touch-action: pan-y;
+}
+.studio-tools input[type="color"] {
+  padding: 4px;
+}
+.studio-zoom label,
+.crop-position {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 8px;
+  align-items: center;
+  font-variant-numeric: tabular-nums;
+}
+.studio-zoom label > span,
+.crop-position span {
+  margin: 0;
+}
+.crop-position input {
+  grid-column: 1 / -1;
+}
+.zoom-steps,
+.studio-palette,
+.studio-order {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.zoom-steps {
+  margin: 5px 0 12px;
+}
+#root .zoom-steps button {
+  flex: none;
+  padding: 6px;
+}
+.crop-tools > label:first-child {
+  margin-bottom: 12px;
+}
+.crop-tools > button {
+  width: 100%;
+  margin-top: 4px;
+}
+.studio-palette,
+.studio-order {
+  flex-wrap: wrap;
+}
+.studio-palette button,
+.studio-order button {
+  flex: 1 1 auto;
+}
+.studio-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: 12px;
+  border-top: 1px solid var(--line);
+  padding-block: 14px;
+}
+.studio-options :is(p, .studio-palette, .studio-order) {
+  grid-column: 1/-1;
+  margin: 0;
+}
+@container (max-width: 520px) and (height > 300px) and (aspect-ratio < 4/3) {
+  .studio-body {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 46%) minmax(0, 1fr);
+  }
+}
+@container (max-width: 610px) {
+  .studio-size {
+    display: none;
+  }
+  .studio-retry span {
+    display: none;
+  }
+  .studio-bar .studio-export {
+    margin-left: auto;
+  }
+  .studio-bar {
+    padding-inline: 6px;
+    gap: 6px;
+  }
+  .studio-tools {
+    padding-inline: 12px;
+  }
+}
+@container (max-width: 455px) {
+  #root .studio-bar .studio-export {
+    font-size: min(1rem, 18px);
+    padding-inline: 8px;
+  }
+  .studio-bar .studio-export svg,
+  .studio-bar .studio-expand span,
+  .studio-bar .studio-exit svg {
+    display: none;
+  }
+  #root .studio-bar .studio-exit {
+    font-size: min(1rem, 16px);
+  }
+  #root .studio-bar button:not(.primary) {
+    padding: 6px;
+  }
+}
+@container (max-width: 360px) {
+  #root .studio-bar .studio-export {
+    padding: 6px 8px;
+    font-size: min(1rem, 16px);
+  }
+  .studio-bar {
+    gap: 3px;
+    padding-inline: 3px;
+  }
+}
+@container (max-width: 299px) {
+  .studio-bar .studio-exit span {
+    display: none;
+  }
+  .studio-bar .studio-exit svg {
+    display: block;
+  }
+}
+@container (max-height: 300px) {
+  .studio-bar {
+    padding-block: 2px;
+  }
+  .studio-body {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 55%);
+  }
+  .studio-stage {
+    margin-block: 4px;
+  }
+  .studio-tools {
+    padding: 6px 10px 16px;
+  }
+  .studio-feedback {
+    max-height: 44px;
+  }
+}
+@media (forced-colors: active) {
+  .studio-selection {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}

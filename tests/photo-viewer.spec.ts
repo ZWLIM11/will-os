@@ -1,5 +1,6 @@
 import { chromium, expect, test, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
+import { gestures } from "./photoTouch";
 import { setKeyboard } from "./keyboardViewport";
 
 test.use({ hasTouch: true, reducedMotion: "reduce" });
@@ -106,23 +107,8 @@ async function controls(
     .toBe(true);
 }
 async function touch(page: Page) {
-  const client = await page.context().newCDPSession(page);
-  await client.send("Emulation.setTouchEmulationEnabled", {
-    enabled: true,
-    maxTouchPoints: 5,
-  });
-  return async (...frames: number[][]) => {
-    for (const [i, frame] of frames.entries()) {
-      await client.send("Input.dispatchTouchEvent", {
-        type: i ? "touchMove" : "touchStart",
-        touchPoints: frame.map((x, id) => ({ x, y: 174, id })),
-      });
-    }
-    await client.send("Input.dispatchTouchEvent", {
-      type: "touchEnd",
-      touchPoints: [],
-    });
-  };
+  const gesture = await gestures(page);
+  return (...frames: number[][]) => gesture(174, ...frames);
 }
 test("landscape pinch and pan stay inside a photo, swipes follow filters and Close restores focus", async ({
   page,
@@ -161,6 +147,10 @@ test("landscape pinch and pan stay inside a photo, swipes follow filters and Clo
   expect(await dialog.locator("img").getAttribute("style")).not.toBe(before);
   await controls(page, 48, 30, 21);
   await dialog.getByRole("button", { name: /Fit photo/ }).tap();
+  await expect(dialog.locator(".viewer-stage")).toHaveAttribute(
+    "data-zoomed",
+    "false",
+  );
   await drag([600], [430], [220]);
   await expect(dialog.getByRole("img")).toHaveAttribute("alt", names[1]);
   await expect(
