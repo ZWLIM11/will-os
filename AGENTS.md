@@ -2,6 +2,8 @@
 
 ## Full-screen photo previews
 
+Published from GitHub main at dddc5f9. Cloudflare and live signed-out checks passed. Carry docs/iphone-photo-viewer-release forward.
+
 Use PhotoPreview for private Archive and Gallery images. Keep navigation scoped to visible photos. Only the active image should load at full resolution. Keep the close control outside the transformed surface and test with synthetic files.
 
 ## iPhone gallery and file uploads

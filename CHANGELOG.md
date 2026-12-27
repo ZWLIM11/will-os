@@ -2,6 +2,8 @@
 
 ## Full-screen photo previews
 
+Published from GitHub main at dddc5f9. Cloudflare and live signed-out checks passed.
+
 Added full-screen previews with pinch and double-tap zoom, bounded panning, swipe navigation, keyboard shortcuts and a separate Close button. Archive previews follow the current filters.
 
 ## iPhone gallery and file uploads
