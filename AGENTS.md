@@ -2,6 +2,8 @@
 
 ## iPhone gallery and file uploads
 
+Published from GitHub main at f0d0463. Cloudflare and live signed-out checks passed. Carry docs/iphone-gallery-upload-release forward.
+
 Keep the platform file chooser and explicit private save and public publish decisions. GalleryDecision uses the shared dialog viewport and scrolls the text and actions together. Avoid nesting a list viewport inside this short confirmation. Exercise file selection, draft save and cancel with synthetic images only. Never test by uploading to production.
 
 ## iPhone date, category and filter pickers
