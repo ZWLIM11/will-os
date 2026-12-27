@@ -1,5 +1,9 @@
 # WILL OS
 
+## Save and share on iPhone
+
+Keep the share payload limited to the exported image. Prepare the file before the Share tap and call the Web Share API directly in that handler. Preserve the download alternative and never claim that iOS saved a photo. Use a simulated native sheet and synthetic images for automation. A resolved share promise cannot verify a Photos library entry. Check actual Photos behavior separately on hardware.
+
 ## Creative Studio on iPhone
 
 Published from GitHub main at cae657b. Cloudflare and live signed-out checks passed. Carry docs/iphone-creative-studio-release forward.

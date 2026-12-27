@@ -9,6 +9,7 @@ import {
   Plus,
   Undo2,
 } from "lucide-react";
+import { StoryExport, type EditedImage } from "./StoryExport";
 import { StoryCanvas } from "./StoryCanvas";
 import {
   centered,
@@ -36,11 +37,10 @@ export default function Creative() {
   const [loading, load] = useState(false);
   const [busy, exporting] = useState(false);
   const [error, report] = useState("");
-  const [copy, setCopy] = useState<{
-    url: string;
-    name: string;
-    format: string;
-  }>();
+  const [copy, setCopy] = useState<EditedImage>();
+  const [showExport, setShowExport] = useState(false);
+  const [downloaded, setDownloaded] = useState(false);
+  const exportButton = useRef<HTMLButtonElement>(null);
   const pending = useRef(0);
   const generation = useRef(0);
   const sliding = useRef<{
@@ -84,6 +84,8 @@ export default function Creative() {
 
   useLayoutEffect(() => {
     setCopy(undefined);
+    setShowExport(false);
+    setDownloaded(false);
     exporting(false);
     report("");
     return () => {
@@ -159,6 +161,11 @@ export default function Creative() {
   function save() {
     const output = canvas.current;
     if (!images.length || !output || busy || !ready) return;
+    const showOptions = full || matchMedia(phone).matches;
+    if (showOptions && copy) {
+      setShowExport(true);
+      return;
+    }
     const task = ++pending.current;
     exporting(true);
     report("");
@@ -179,9 +186,15 @@ export default function Creative() {
           const actual = blob.type.split("/")[1];
           const name = "story." + actual;
           try {
-            const url = URL.createObjectURL(blob);
-            setCopy({ url, name, format: actual });
+            const file = new File([blob], name, { type: blob.type });
+            const url = URL.createObjectURL(file);
+            setCopy({ url, file, format: actual });
             exporting(false);
+            if (showOptions) {
+              setShowExport(true);
+              return;
+            }
+            setDownloaded(true);
             const link = document.createElement("a");
             link.href = url;
             link.download = name;
@@ -198,6 +211,8 @@ export default function Creative() {
     }
   }
   function finish() {
+    pending.current++;
+    exporting(false);
     setFull(false);
     requestAnimationFrame(() => expand.current?.focus());
   }
@@ -236,13 +251,13 @@ export default function Creative() {
         >
           <Undo2 />
         </button>
-        {copy ? (
+        {copy && downloaded ? (
           <a
             className="studio-retry"
             href={copy.url}
-            download={copy.name}
+            download={copy.file.name}
             aria-label="Download again"
-            title={copy.name}
+            title={copy.file.name}
           >
             <FileDown />
             <span>Download again</span>
@@ -254,6 +269,7 @@ export default function Creative() {
         )}
         <button
           type="button"
+          ref={exportButton}
           className="primary studio-export"
           disabled={busy || loading || !ready}
           onClick={save}
@@ -473,8 +489,9 @@ export default function Creative() {
             )}
           </div>
           <small role="status">
-            {copy ? "Prepared " + copy.name + " · " : "Output · "} {size.width}{" "}
-            × {size.height} px · {(copy?.format ?? format).toUpperCase()}
+            {copy ? "Prepared " + copy.file.name + " · " : "Output · "}{" "}
+            {size.width} × {size.height} px ·{" "}
+            {(copy?.format ?? format).toUpperCase()}
           </small>
         </div>
       </div>
@@ -531,6 +548,17 @@ export default function Creative() {
         ) : (
           controls
         ))}
+      {showExport && copy && (
+        <StoryExport
+          image={copy}
+          size={size}
+          dismiss={() => {
+            setShowExport(false);
+            exportButton.current?.focus({ preventScroll: true });
+          }}
+          download={() => setDownloaded(true)}
+        />
+      )}
     </section>
   );
 }

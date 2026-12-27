@@ -1,5 +1,14 @@
 # WILL OS · V3 continuity (legacy checklist 33/39)
 
+## Save and share on iPhone
+
+The owner approved publishing the tested WILL OS release. The phone and full-screen editor now prepare a local file, show a preview and offer Share image when the browser supports sharing that file. Download file remains available. On iPhone, choose Save Image in the system share sheet. Normal desktop editing still downloads directly.
+
+- Tested with disposable signed-in standalone Edge and mobile WebKit sessions. A simulated share sheet received only the edited PNG. Cancel, rotate, retry, byte-for-byte download comparison and a failed replacement file all passed without photo uploads. Browser tests also cover denial, dismissing the sheet, stale crops and missing sharing support.
+- Mobile WebKit passed at widths from 320 to 956 px, with simulated insets, rotation and text up to 200%. The standalone test passed a 155 px simulated visual viewport, enlarged text and keyboard dismissal. Share, download and close were reachable. The popup accessibility scan passed.
+- Release checks passed with 50 unit tests, 184 Chrome tests, 17 Edge checks, formatting, lint, type checks, security scans, all builds, both Wrangler dry runs and zero npm audit vulnerabilities.
+- Next, fast-forward and push main, then verify the approved Cloudflare rollout. Native iOS sharing and the final Photos library entry require a physical iPhone.
+
 ## Creative Studio on iPhone
 
 - The owner approved publishing the tested WILL OS editor. Changes cover per-photo drag and pinch, sliders, independent scrolling, rotation, visible export and retry. Originals stay local.

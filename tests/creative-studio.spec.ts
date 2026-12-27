@@ -148,9 +148,16 @@ async function compareExport(
   page: Page,
   editor: Locator,
   activate: () => Promise<void>,
+  retry = false,
 ) {
   const received = page.waitForEvent("download");
   await activate();
+  if (!retry) {
+    const sheet = page.getByRole("dialog", { name: "Save or share" });
+    await sheet.getByRole("link", { name: "Download file" }).click();
+    await sheet.getByRole("button", { name: "Close export" }).click();
+    await expect(sheet).toBeHidden();
+  }
   const file = await received;
   expect(file.suggestedFilename()).toBe("story.png");
   const bytes = await readFile(await file.path());
@@ -187,8 +194,9 @@ test("pinch and drag crop one photo, preserve its neighbour and export the exact
   test.setTimeout(60000);
   const requests: string[] = [];
   page.on("request", (r) => {
-    if (r.method() !== "GET" || !r.url().startsWith("http://127.0.0.1:4273/"))
-      requests.push(r.method());
+    // The preview reads a local blob URL. All HTTP traffic must stay on the test origin.
+    if (r.method() !== "GET" || new URL(r.url()).origin !== new URL(url).origin)
+      requests.push(r.method() + " " + new URL(r.url()).origin);
   });
   const editor = await openStudio(page, 2);
   await geometry(editor, 48, 30);
@@ -234,7 +242,7 @@ test("pinch and drag crop one photo, preserve its neighbour and export the exact
   expect(bytes.readUInt32BE(20)).toBe(1280);
   await geometry(editor, 0, 0, 34, 47);
   const again = editor.getByRole("link", { name: "Download again" });
-  const repeated = await compareExport(page, editor, () => again.tap());
+  const repeated = await compareExport(page, editor, () => again.tap(), true);
   expect(repeated.equals(bytes)).toBe(true);
   await button("Zoom in").tap();
   await expect(again).toHaveCount(0);
@@ -291,9 +299,27 @@ test("standalone landscape studio keeps Export and Done reachable with six photo
       const b = (await el.boundingBox())!;
       await touch(b.y + b.height / 2, [b.x + b.width / 2]);
     };
-    const bytes = await compareExport(page, editor, () =>
-      tap(editor.getByRole("button", { name: "Export image" })),
-    );
+    await shareStub(page);
+    const trigger = editor.getByRole("button", { name: "Export image" });
+    await tap(trigger);
+    const sheet = page.getByRole("dialog", { name: "Save or share" });
+    await fitSheet(sheet, 30, 48, 0, 21);
+    await setKeyboard(page, 155, 12);
+    await fitSheet(sheet, 30, 48, 0, 21);
+    await setKeyboard(page, 390);
+    await page.setViewportSize({ width: 320, height: 568 });
+    await setKeyboard(page, 568);
+    await fitSheet(sheet, 0, 0, 20, 34);
+    await page.setViewportSize({ width: 844, height: 390 });
+    await setKeyboard(page, 390);
+    await fitSheet(sheet, 48, 30, 0, 21);
+    const action = sheet.getByRole("button", { name: "Share image" });
+    await action.scrollIntoViewIfNeeded();
+    await tap(action);
+    await expect(sheet.getByRole("status")).toContainText("Sharing canceled");
+    await tap(sheet.getByRole("button", { name: "Close export" }));
+    await expect(trigger).toBeFocused();
+    const bytes = await compareExport(page, editor, () => tap(trigger));
     expect(bytes.readUInt32BE(20)).toBe(1280);
     await geometry(editor, 30, 48);
     await tap(editor.getByRole("button", { name: "Done editing" }));
@@ -424,4 +450,192 @@ test("a swipe near the divider or across a range scrolls without editing the pho
   }
   await editor.getByRole("button", { name: "Undo / redo" }).tap();
   await expect(zoom).toHaveValue("100");
+});
+
+async function shareStub(page: Page) {
+  await page.evaluate(() => {
+    let attempts = 0;
+    const create = URL.createObjectURL.bind(URL);
+    const sources = new WeakMap<Blob, string>();
+    URL.createObjectURL = (object) => {
+      const src = create(object);
+      if (object instanceof Blob) sources.set(object, src);
+      return src;
+    };
+    Object.defineProperties(navigator, {
+      canShare: {
+        configurable: true,
+        value: ({ files }: ShareData) =>
+          files?.length === 1 && files[0] instanceof File,
+      },
+      share: {
+        configurable: true,
+        value: async (data: ShareData) => {
+          const [file] = data.files!;
+          const info = {
+            keys: Object.keys(data),
+            count: data.files!.length,
+            name: file.name,
+            type: file.type,
+            active: navigator.userActivation.isActive,
+          };
+          const img = document.querySelector<HTMLImageElement>(
+            ".export-preview img",
+          )!;
+          img.dataset.shared = JSON.stringify(info);
+          img.dataset.match = String(sources.get(file) === img.src);
+          if (++attempts === 1) throw new DOMException("Cancel", "AbortError");
+          if (attempts === 2)
+            throw new DOMException("Denied", "NotAllowedError");
+        },
+      },
+    });
+  });
+}
+
+async function fitSheet(
+  sheet: Locator,
+  left: number,
+  right: number,
+  top: number,
+  bottom: number,
+) {
+  await sheet.evaluate(
+    (_, values) => {
+      for (const [k, v] of Object.entries(values))
+        document.documentElement.style.setProperty(
+          "--will-safe-" + k,
+          v + "px",
+        );
+    },
+    { left, right, top, bottom },
+  );
+  await expect
+    .poll(() =>
+      sheet.evaluate(
+        (el, { left, right, top, bottom }) => {
+          const box = el.getBoundingClientRect(),
+            panel = el.querySelector(".export-actions")!;
+          const v = visualViewport!;
+          const preview = el.querySelector("img")!.getBoundingClientRect();
+          return (
+            box.left >= left - 1 &&
+            box.right <= innerWidth - right + 1 &&
+            box.top >= Math.max(v.offsetTop, top) - 1 &&
+            box.bottom <=
+              Math.min(innerHeight - bottom, v.offsetTop + v.height) + 1 &&
+            el.scrollWidth <= el.clientWidth + 1 &&
+            el.scrollHeight <= el.clientHeight + 1 &&
+            panel.scrollWidth <= panel.clientWidth + 1 &&
+            preview.width > 20 &&
+            preview.height > 20
+          );
+        },
+        { left, right, top, bottom },
+      ),
+    )
+    .toBe(true);
+  for (const control of await sheet.locator("button,a").all()) {
+    await control.evaluate((el) =>
+      el.scrollIntoView({ block: "center", behavior: "instant" }),
+    );
+    await expect
+      .poll(() =>
+        control.evaluate((el) => {
+          const box = el.getBoundingClientRect(),
+            region = el.parentElement!.getBoundingClientRect();
+          return (
+            box.width >= 44 &&
+            box.height >= 44 &&
+            box.left >= region.left - 1 &&
+            box.right <= region.right + 1 &&
+            box.top >= region.top - 1 &&
+            box.bottom <= region.bottom + 1 &&
+            el.contains(
+              document.elementFromPoint(
+                box.x + box.width / 2,
+                box.y + box.height / 2,
+              ),
+            )
+          );
+        }),
+      )
+      .toBe(true);
+  }
+}
+
+test("mobile Share uses only the edited file, preserves a canceled export and refreshes on edits", async ({
+  page,
+}) => {
+  const editor = await openStudio(page, 2);
+  await shareStub(page);
+  const downloads: string[] = [];
+  page.on("download", (f) => downloads.push(f.suggestedFilename()));
+  await editor.getByLabel("Crop target").selectOption("1");
+  await editor.getByLabel("Crop zoom").fill("175");
+  await editor.getByLabel("Format").selectOption("jpeg");
+  const trigger = editor.getByRole("button", { name: "Export image" });
+  await trigger.tap();
+  const sheet = page.getByRole("dialog", { name: "Save or share" });
+  const share = sheet.getByRole("button", { name: "Share image" });
+  const preview = sheet.getByRole("img");
+  await expect(share).toBeVisible();
+  await expect(preview).not.toHaveAttribute("data-shared");
+  await expect(preview).toHaveJSProperty("naturalWidth", 1080);
+  await expect(preview).toHaveJSProperty("naturalHeight", 1920);
+  const old = await preview.getAttribute("src");
+  await fitSheet(sheet, 48, 30, 0, 21);
+  await share.tap();
+  await expect(sheet.getByRole("status")).toContainText("Sharing canceled");
+  await expect(preview).toHaveAttribute("data-match", "true");
+  expect(JSON.parse((await preview.getAttribute("data-shared"))!)).toEqual({
+    keys: ["files"],
+    count: 1,
+    name: "story.jpeg",
+    type: "image/jpeg",
+    active: true,
+  });
+  await share.tap();
+  await expect(sheet.getByRole("status")).toContainText("Couldn’t share");
+  await share.tap();
+  await expect(sheet.getByRole("status", { includeHidden: true })).toBeEmpty();
+  expect(downloads).toEqual([]);
+  const audit = await new AxeBuilder({ page })
+    .include(".story-export")
+    .analyze();
+  expect(audit.violations.map((v) => v.id)).toEqual([]);
+  await sheet.getByRole("button", { name: "Close export" }).tap();
+  await expect(trigger).toBeFocused();
+  await expect(editor.getByLabel("Crop zoom")).toHaveValue("175");
+  await editor.getByLabel("Width").selectOption("720");
+  await trigger.tap();
+  await expect(preview).toHaveJSProperty("naturalWidth", 720);
+  await expect(preview).not.toHaveAttribute("src", old!);
+  await page.keyboard.press("Escape");
+  await expect(sheet).toBeHidden();
+  await expect(editor).toBeVisible();
+});
+
+test("no file sharing still offers a preview and direct download at 320px", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  const editor = await openStudio(page, 1);
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, "canShare", { value: () => false });
+  });
+  await editor.getByRole("button", { name: "Export image" }).tap();
+  const sheet = page.getByRole("dialog", { name: "Save or share" });
+  await fitSheet(sheet, 0, 0, 20, 34);
+  await expect(sheet.getByRole("button", { name: "Share image" })).toHaveCount(
+    0,
+  );
+  await expect(sheet.getByText(/touch and hold/)).toBeVisible();
+  const download = page.waitForEvent("download");
+  await sheet.getByRole("link", { name: "Download file" }).tap();
+  expect((await download).suggestedFilename()).toBe("story.png");
+  await sheet.getByRole("button", { name: "Close export" }).tap();
+  await expect(
+    editor.getByRole("link", { name: "Download again" }),
+  ).toBeVisible();
 });

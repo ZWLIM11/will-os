@@ -1,5 +1,9 @@
 # WILL OS releases
 
+## Save and share on iPhone
+
+Creative Studio adds a mobile export preview for saving or sharing an edited copy, with a separate file download.
+
 ## Creative Studio on iPhone
 
 Published from GitHub main at cae657b. Cloudflare and live signed-out checks passed.

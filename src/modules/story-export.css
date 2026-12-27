@@ -1,0 +1,163 @@
+html:has(.story-export[open]),
+body:has(.story-export[open]) {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+#root dialog.story-export[open] {
+  --export-gap: 10px;
+  position: fixed;
+  inset: var(--will-safe-top) var(--will-safe-right) var(--will-safe-bottom)
+    var(--will-safe-left);
+  margin: auto;
+  width: min(
+    740px,
+    calc(
+      100% - var(--will-safe-left) - var(--will-safe-right) - 2 *
+        var(--export-gap)
+    )
+  );
+  height: min(
+    630px,
+    calc(
+      100dvh - var(--will-safe-top) - var(--will-safe-bottom) - 2 *
+        var(--export-gap)
+    )
+  );
+  max-height: none;
+  max-width: none;
+  padding: 0;
+  overflow: hidden;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  container-type: size;
+}
+html[data-keyboard] #root dialog.story-export[open] {
+  inset-block: calc(var(--visible-dialog-top) + 4px) auto;
+  height: min(630px, calc(var(--visible-dialog-height) - 8px));
+  overflow: hidden;
+}
+.export-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 10px 6px 16px;
+  gap: 10px;
+  border-bottom: var(--will-border);
+}
+#root #export-title {
+  font: 600 min(1.2rem, 22px)/1.2 var(--will-ui);
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+#root .export-top button {
+  flex: none;
+  padding: 0;
+  width: 44px;
+  height: 44px;
+  justify-content: center;
+}
+.export-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 52%);
+  grid-template-rows: minmax(0, 1fr);
+}
+.export-preview {
+  display: grid;
+  place-items: center;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  padding: 10px;
+  background: #0a0b0d;
+  color: white;
+}
+#root .export-preview img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  border-radius: 0;
+  object-fit: contain;
+  -webkit-touch-callout: default;
+  -webkit-user-select: auto;
+  user-select: auto;
+}
+.export-actions {
+  min-height: 0;
+  padding: 16px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scroll-padding-block: 8px;
+  overflow-wrap: anywhere;
+  align-content: safe center;
+}
+.export-actions:focus-visible {
+  outline-offset: -4px;
+}
+#root .export-actions small,
+#root .export-actions p {
+  display: block;
+  font-size: max(14px, 0.94rem);
+  line-height: 1.4;
+  letter-spacing: normal;
+  font-weight: 400;
+  text-transform: none;
+  color: var(--muted);
+  margin: 0;
+}
+#root .export-actions small {
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(14px, 0.94rem, 21px);
+}
+#root .export-actions :is(button, .download-file) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 46px;
+  padding: 9px 12px;
+  font-size: max(16px, 1rem);
+  line-height: 1.25;
+  text-align: center;
+  gap: 8px;
+  touch-action: manipulation;
+  white-space: normal;
+  scroll-margin-block: 6px;
+  border-radius: var(--will-control);
+}
+#root .export-actions :is(button, .download-file, p:not(:empty)) {
+  margin-top: 10px;
+}
+.export-actions svg {
+  flex: none;
+}
+#root .export-actions .download-file:not(.primary) {
+  background: var(--raised);
+  border: var(--will-border);
+  color: var(--ink);
+}
+@container (aspect-ratio < 1/1) {
+  .export-body {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) minmax(0, min(52cqh, 310px));
+  }
+}
+@container (height < 370px) {
+  .export-top {
+    padding-block: 2px;
+  }
+  .export-actions {
+    padding: 8px 12px 12px;
+  }
+  #root .export-actions :is(button, .download-file, p:not(:empty)) {
+    margin-top: 8px;
+  }
+}
+@container (width < 470px) and (orientation:landscape) {
+  .export-body {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 64%);
+  }
+}
+@container (height < 200px) {
+  .export-preview {
+    padding: 3px;
+  }
+}
