@@ -59,7 +59,9 @@ html[data-keyboard] #root dialog[open] {
   overflow: auto;
   scroll-padding-block: 12px;
 }
-html[data-keyboard] #root :is(.search-palette, .workspace-menu)[open] {
+html[data-keyboard]
+  #root
+  :is(.search-palette, .workspace-menu, .option-dialog)[open] {
   overflow: hidden;
 }
 :is(.search-palette, .workspace-menu) nav {

@@ -25,6 +25,15 @@ export function useKeyboardViewport() {
         "/",
       );
       const needsAlignment = next !== geometry || focusChanged;
+      const textSize = parseFloat(getComputedStyle(root).fontSize);
+      root.toggleAttribute(
+        "data-menu-short",
+        scale === 1 && height < Math.max(144, textSize * 6.5),
+      );
+      root.toggleAttribute(
+        "data-options-short",
+        scale === 1 && height < Math.max(218, textSize * 9),
+      );
       focusChanged = false;
       if (next !== geometry) {
         geometry = next;
@@ -54,8 +63,11 @@ export function useKeyboardViewport() {
       let top = Math.max(offsetTop, safeTop) + 10;
       let bottom =
         Math.min(offsetTop + height, window.innerHeight - safeBottom) - 10;
-      if (dialog) {
-        const bounds = dialog.getBoundingClientRect();
+      const menu = field.closest<HTMLElement>("[data-menu-scroll]");
+      const scrollport =
+        menu && getComputedStyle(menu).overflowY === "auto" ? menu : dialog;
+      if (dialog && scrollport) {
+        const bounds = scrollport.getBoundingClientRect();
         top = Math.max(top, bounds.top + 8);
         bottom = Math.min(bottom, bounds.bottom - 8);
         const actions = dialog.querySelector(
@@ -76,7 +88,7 @@ export function useKeyboardViewport() {
           ? bounds.top - top
           : Math.max(0, bounds.bottom - bottom);
       if (Math.abs(delta) < 1) return;
-      if (dialog) dialog.scrollTop += delta;
+      if (scrollport) scrollport.scrollTop += delta;
       else window.scrollBy({ top: delta, behavior: "instant" });
     }
 
@@ -109,6 +121,8 @@ export function useKeyboardViewport() {
       window.removeEventListener("pageshow", schedule);
       document.removeEventListener("focusin", onFocus);
       reset();
+      root.removeAttribute("data-menu-short");
+      root.removeAttribute("data-options-short");
     };
   }, []);
 }

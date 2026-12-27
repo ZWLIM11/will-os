@@ -156,6 +156,22 @@ for (const zh of [false, true]) {
           await expect(
             d.getByLabel(zh ? "减少动态效果" : "Reduce motion"),
           ).toBeVisible();
+          const browseZones = d.getByRole("button", {
+            name: zh ? "浏览时区" : "Browse time zones",
+          });
+          await browseZones.click();
+          const zoneList = page.getByRole("dialog", {
+            name: zh ? "浏览时区" : "Browse time zones",
+          });
+          await fits(zoneList);
+          await zoneList
+            .getByRole("button", {
+              name: zh ? "关闭时区列表" : "Close time zone list",
+            })
+            .click();
+          await expect(zoneList).toBeHidden();
+          await expect(browseZones).toBeFocused();
+          await expect(d).toBeVisible();
         } else {
           await expect(
             d.getByLabel(zh ? "任务和截止日期" : "Tasks and deadlines"),

@@ -286,6 +286,7 @@ function WorkspaceNav({
   return (
     <nav
       aria-label="Workspace"
+      data-menu-scroll
       onClick={(event) => {
         if ((event.target as Element).closest("a")) onNavigate?.();
       }}
@@ -589,6 +590,7 @@ function Shell() {
         </div>
         <nav
           aria-label="Search results"
+          data-menu-scroll
           onClick={(e) => {
             if ((e.target as Element).closest("a")) search.current?.close();
           }}

@@ -1,5 +1,9 @@
 # WILL OS releases
 
+## Open phone menus and dropdowns
+
+Open phone menus can scroll through their last option, even when a keyboard leaves very little space. Settings adds a searchable time zone list with wrapping labels and visible selection.
+
 ## Phone buttons and dropdowns
 
 Published from GitHub main at f11171b. Cloudflare and live signed-out checks passed.

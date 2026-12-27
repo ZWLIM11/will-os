@@ -62,7 +62,9 @@ export function ReceiverReview() {
         <dialog
           ref={dialog}
           aria-labelledby="receiver-settings"
-          onClose={() => open(undefined)}
+          onClose={(event) => {
+            if (event.target === event.currentTarget) open(undefined);
+          }}
         >
           <div className="between">
             <h3 id="receiver-settings">

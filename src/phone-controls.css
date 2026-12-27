@@ -59,3 +59,105 @@
     background-image: none;
   }
 }
+
+/* Scroll the list inside each open menu. Let the whole menu scroll when
+   the keyboard leaves too little room for a separate list. */
+#root
+  :is(.search-palette, .workspace-menu, .option-dialog)[open]
+  [data-menu-scroll] {
+  flex: 1 1 auto;
+  min-block-size: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scroll-padding-block: 8px 12px;
+}
+#root [data-menu-scroll] :is(button, a):focus-visible {
+  outline-offset: -3px;
+}
+html[data-menu-short] #root :is(.search-palette, .workspace-menu)[open],
+html[data-options-short] #root .option-dialog[open] {
+  overflow: auto;
+}
+html[data-menu-short]
+  #root
+  :is(.search-palette, .workspace-menu)[open]
+  [data-menu-scroll],
+html[data-options-short] #root .option-dialog[open] [data-menu-scroll] {
+  flex: 0 0 auto;
+  overflow: visible;
+}
+.search-palette nav :is(a, button),
+.workspace-menu nav a {
+  flex-wrap: nowrap;
+  overflow-wrap: anywhere;
+}
+
+.browse-zones {
+  min-height: 44px;
+  padding-inline: 1px;
+  border: 0;
+  background: transparent;
+  text-align: start;
+  text-decoration: underline;
+  text-decoration-color: var(--muted);
+}
+.option-dialog[open] {
+  display: flex;
+  flex-direction: column;
+  width: min(94%, 33rem);
+  height: min(84dvh, 41rem);
+  padding: 0;
+  overflow: hidden;
+}
+.option-heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  flex: none;
+  align-items: center;
+  gap: 4px 8px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line);
+}
+#root .option-heading h2 {
+  margin: 0;
+  font-size: clamp(1.1rem, 4.5vw, 1.5rem);
+  overflow-wrap: anywhere;
+}
+.option-heading label {
+  grid-column: 1 / -1;
+}
+.option-heading input {
+  min-height: 44px;
+}
+.zone-options {
+  margin: 0;
+  padding: 6px 12px 14px;
+  list-style: none;
+}
+.zone-options li + li {
+  border-top: 1px solid var(--line);
+}
+#root .zone-options button {
+  justify-content: space-between;
+  min-height: 44px;
+  margin: 0;
+  padding: 8px 10px;
+  width: 100%;
+  flex-wrap: nowrap;
+  border-color: transparent;
+  background: transparent;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+#root .zone-options button[aria-pressed="true"] {
+  background: var(--raised);
+  border-color: var(--line);
+}
+@media (max-width: 365px), (max-height: 450px) {
+  .search-palette .search-actions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .search-palette .search-controls {
+    gap: 4px;
+  }
+}
