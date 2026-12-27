@@ -1,5 +1,9 @@
 # WILL OS releases
 
+## Phone buttons and dropdowns
+
+Improved phone dropdown spacing and touch targets. Save and Cancel wrap into separate rows when text needs more room, and navigation chevrons show which subsections are expanded.
+
 ## iPhone landscape and Home Screen
 
 Published from GitHub main at 3bfdf39. Cloudflare and live signed-out checks passed.

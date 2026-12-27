@@ -5,6 +5,7 @@ import { useKeyboardViewport } from "./app/keyboard";
 import "./keyboard.css";
 import { Boundary } from "./app/Boundary";
 import "./style.css";
+import "./phone-controls.css";
 
 // Defer the registry, record store and tools until the session gate opens.
 const Workspace = lazy(() => import("./Workspace"));

@@ -1,5 +1,9 @@
 # WILL OS
 
+## Phone buttons and dropdowns
+
+Use src/phone-controls.css for mobile picker and action fit. Keep native selects, visible focus, forced-colors behavior and section links separate from chevron buttons. Test 320 px, long option values and enlarged text without using real owner data.
+
 ## iPhone landscape and Home Screen
 
 Published from GitHub main at 3bfdf39. Cloudflare and live signed-out checks passed. Carry docs/iphone-landscape-release forward.

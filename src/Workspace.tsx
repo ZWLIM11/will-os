@@ -12,6 +12,7 @@ import {
   Suspense,
   lazy,
   useLayoutEffect,
+  useId,
   useEffect,
   useRef,
   useState,
@@ -265,6 +266,7 @@ function WorkspaceNav({
   hidden: string[];
   onNavigate?: () => void;
 }) {
+  const navId = useId();
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const visible = apps.filter(
     (entry) =>
@@ -296,6 +298,7 @@ function WorkspaceNav({
           const children = visible.filter((child) => child.group === entry.id);
           const active = path.startsWith(entry.route + "/");
           const open = expanded[entry.id] ?? (active || path === entry.route);
+          const childId = navId + "-" + entry.id;
           return (
             <div key={entry.id} className="nav-section">
               <div
@@ -309,6 +312,7 @@ function WorkspaceNav({
                     className="nav-disclosure"
                     aria-label={entry.label + " subsections"}
                     aria-expanded={open}
+                    aria-controls={childId}
                     onClick={() =>
                       setExpanded({ ...expanded, [entry.id]: !open })
                     }
@@ -318,7 +322,7 @@ function WorkspaceNav({
                 )}
               </div>
               {!!children.length && (
-                <div className="nav-subsections" hidden={!open}>
+                <div className="nav-subsections" id={childId} hidden={!open}>
                   {children.map(link)}
                 </div>
               )}

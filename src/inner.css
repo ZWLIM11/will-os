@@ -413,14 +413,24 @@
 .nav-disclosure {
   display: grid;
   flex: 0 0 44px;
+  width: 44px;
+  margin: 0;
   place-items: center;
+  place-content: center;
   min-height: 44px;
   padding: 0;
+  color: var(--muted);
+  border-color: transparent;
   background: transparent;
 }
 .nav-disclosure > svg {
   width: 17px;
   height: 17px;
+}
+.nav-disclosure[aria-expanded="true"] {
+  background: var(--raised);
+  color: var(--ink);
+  border-color: var(--line);
 }
 .nav-disclosure[aria-expanded="true"] > svg {
   transform: rotate(180deg);
@@ -461,4 +471,14 @@
   margin-inline-start: 0;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+
+@media (max-width: 720px) {
+  .workspace-menu .nav-section-row > a {
+    gap: 10px;
+    overflow-wrap: anywhere;
+  }
+  .workspace-menu .nav-disclosure {
+    border-color: var(--line);
+  }
 }
