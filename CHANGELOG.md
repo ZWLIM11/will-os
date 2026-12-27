@@ -2,6 +2,8 @@
 
 ## Creative Studio on iPhone
 
+Published from GitHub main at cae657b. Cloudflare and live signed-out checks passed.
+
 Creative Studio opens a full-screen editor on phones. Drag and pinch to crop each frame, use sliders for precise adjustments and download a local copy from the toolbar. The preview stays visible as the settings scroll. A vertical swipe over a slider preserves the crop and undo history. The editor reports the number of selected photos and retains the last working image if the next file fails. Download again reuses the prepared image until the next edit.
 
 ## Full-screen photo previews

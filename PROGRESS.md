@@ -7,7 +7,8 @@
 - Standalone Edge and mobile WebKit passed sign-in, crop, zoom, export, failed replacement and retry on a disposable local Worker. No photos were uploaded. Tests compared PNG pixels with the canvas, checked a 2160 × 3840 export, and matched repeat JPEG downloads byte for byte.
 - Mobile WebKit passed rotation, simulated safe areas, enlarged text up to 200% and widths from 320 to 956 px. Edge touch input reached Quality and Export after scrolling at 667 × 375, 390 × 844 and 844 × 390. Accessibility scans reported no violations in the tested Ivory, Obsidian and Silver editor states.
 - Rebuilding with the complete npm build restored the demo service worker. Final validation passed with 50 unit tests, 182 Chrome tests, 15 Edge checks, formatting, lint, type checking, security scans, all builds, both Cloudflare dry runs and zero npm audit vulnerabilities.
-- Next, fast-forward GitHub main, confirm the Cloudflare build and live signed-out protections, then check the native save sheet and rotation on a physical iPhone. No physical iOS test has been performed.
+- GitHub main cae657b shipped through Cloudflare build 99a46b23-fbde-4f31-a16f-8bebd42dbd07. Deployment 340f3c02-ca07-457f-96e0-3327824c842f serves version 6375520b-1676-412a-817e-da8772ca81c0 at 100%. Signed-out Creative Studio and Gallery returned 303 to /login. The protected editor asset route and owner API returned 401. All four returned private, no-store. The live manifest still opens /app in standalone mode. No live owner session or photos were used.
+- Next, check a physical iPhone in Home Screen mode. Choose two test photos, rotate with the notch on either side, pinch and pan the second photo, swipe over a slider to Quality in JPEG mode, then tap Export image and confirm the iOS save flow. Compare the file with the preview and try Download again. This hardware step remains unverified.
 
 ## Full-screen photo previews
 

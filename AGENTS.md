@@ -2,6 +2,8 @@
 
 ## Creative Studio on iPhone
 
+Published from GitHub main at cae657b. Cloudflare and live signed-out checks passed. Carry docs/iphone-creative-studio-release forward.
+
 Creative Studio uses the same local canvas for crop preview and export. Keep selection cues outside the canvas. Preserve safe areas, the always-available toolbar and independent settings scrolling in the full-screen editor. Use synthetic images in a disposable profile and verify the file pixels.
 
 Run `npm run build` before running the browser tests separately. Plain Vite builds skip the offline demo files. The editor tests in `tests/creative-studio.spec.ts` and viewer tests in `tests/photo-viewer.spec.ts` share touch input via `tests/photoTouch.ts`. Keep a vertical swipe over a slider separate from a horizontal adjustment. Native range inputs can move on contact before the browser cancels the gesture to scroll.
