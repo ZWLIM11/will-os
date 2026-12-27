@@ -118,3 +118,71 @@ test("the long time zone list scrolls, filters and selects under a keyboard", as
   ).toHaveValue(selected.replaceAll(" ", "_"));
   await expect(dialog).toBeHidden();
 });
+
+test("Quick Capture keeps its draft when a nested date picker closes or selects the last day", async ({
+  page,
+}) => {
+  await page.goto("/app");
+  await page.getByRole("button", { name: "Quick capture" }).tap();
+  const capture = page.getByRole("dialog", { name: "Quick capture" });
+  await capture
+    .getByLabel("Title", { exact: true })
+    .fill("Synthetic date draft");
+  const native = capture.getByLabel("Due date", { exact: true });
+  await native.fill("2028-02-05");
+  const browse = capture.getByRole("button", {
+    name: "Browse dates for Due date",
+  });
+  await browse.tap();
+  const picker = page.getByRole("dialog", {
+    name: "Browse dates for Due date",
+  });
+  await expect(picker).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(picker).toBeHidden();
+  await expect(browse).toBeFocused();
+  await expect(native).toHaveValue("2028-02-05");
+  await browse.tap();
+  await picker.getByRole("button", { name: "Next month" }).tap();
+  await page.setViewportSize({ width: 640, height: 375 });
+  await setKeyboard(page, 155, 10);
+  const last = picker.getByRole("button", {
+    name: "31 March 2028",
+    exact: true,
+  });
+  await tapTargetFits(last);
+  await last.tap();
+  await expect(capture).toBeVisible();
+  await expect(native).toHaveValue("2028-03-31");
+  await expect(capture.getByLabel("Title", { exact: true })).toHaveValue(
+    "Synthetic date draft",
+  );
+});
+
+test("Search keeps its results open when applying the last record-type filter", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("will.searchRecords", "true");
+    localStorage.setItem("will.privacy", "false");
+  });
+  await page.goto("/app");
+  await page.getByRole("button", { name: "Search", exact: true }).tap();
+  const search = page.getByRole("dialog", { name: "Search workspace" });
+  await search.getByRole("textbox").fill("synthetic");
+  await search
+    .getByRole("button", { name: "Browse options for Record type" })
+    .tap();
+  const picker = page.getByRole("dialog", {
+    name: "Browse options for Record type",
+  });
+  await setKeyboard(page, 146, 10);
+  const last = picker.getByRole("button", { name: "project", exact: true });
+  await tapTargetFits(last);
+  await last.tap();
+  await expect(picker).toBeHidden();
+  await expect(
+    search.getByRole("combobox", { name: "Record type" }),
+  ).toHaveValue("project");
+  await expect(search.getByRole("textbox")).toHaveValue("synthetic");
+});

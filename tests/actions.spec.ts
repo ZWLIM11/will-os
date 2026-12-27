@@ -15,7 +15,10 @@ test("search can filter records, clear in place and launch a capture", async ({
   const field = palette.getByRole("textbox", { name: "Search" });
   await expect(field).toBeFocused();
   await field.fill("synthetic");
-  const filter = palette.getByLabel("Record type");
+  const filter = palette.getByRole("combobox", {
+    name: "Record type",
+    exact: true,
+  });
   await filter.dispatchEvent("click");
   await filter.selectOption("journal");
   await expect(palette).toBeVisible();

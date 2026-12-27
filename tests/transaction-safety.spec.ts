@@ -137,7 +137,9 @@ async function completeWeekly(page: Page) {
   await page.getByText("Add task").click();
   const form = page.locator("form[data-kind=agenda]");
   await form.getByLabel("Title").fill("Synthetic recurrence");
-  await form.getByLabel("Repeat").selectOption("Weekly");
+  await form
+    .getByRole("combobox", { name: "Repeat", exact: true })
+    .selectOption("Weekly");
   await form.getByText("Save record").click();
   await expect(
     page.getByRole("heading", { name: "Synthetic recurrence" }),

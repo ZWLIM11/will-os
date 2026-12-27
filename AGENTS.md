@@ -1,5 +1,9 @@
 # WILL OS
 
+## iPhone date, category and filter pickers
+
+Use src/components/Pickers.tsx for shared browse controls. Keep native inputs and selects available. Modal portals must contain Escape, form key events and close events so parent Search, Capture and Recovery dialogs preserve their state. Use synthetic landscape and standalone tests before release.
+
 ## Open phone menus and dropdowns
 
 Published from GitHub main at f8587bc. Cloudflare and live signed-out checks passed. Carry docs/phone-open-menus-release forward.

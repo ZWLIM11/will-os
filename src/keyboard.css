@@ -164,7 +164,7 @@ html[data-keyboard] :is(dialog[open], main) textarea {
   .capture-sheet .edit-fields > * {
     margin-block-start: 0;
   }
-  .capture-sheet .edit-fields > :not(label) {
+  .capture-sheet .edit-fields > :not(label, .picker-field) {
     grid-column: 1 / -1;
   }
 }

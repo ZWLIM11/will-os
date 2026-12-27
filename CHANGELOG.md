@@ -1,5 +1,9 @@
 # WILL OS releases
 
+## iPhone date, category and filter pickers
+
+Added scrollable date and choice lists alongside existing native controls in record editors, filters, Search, Quick Capture and Gallery Manager. The lists fit short landscape viewports, and closing them preserves the underlying form.
+
 ## Open phone menus and dropdowns
 
 Published from GitHub main at f8587bc. Cloudflare and live signed-out checks passed.

@@ -150,6 +150,25 @@ export async function checkGallery(
   await setKeyboard(page, 300, 24);
   await fits(editor);
   await setKeyboard(page, 720);
+  await page
+    .getByRole("button", { name: "Browse options for Category", exact: true })
+    .click();
+  const categories = page.getByRole("dialog", {
+    name: "Browse options for Category",
+    exact: true,
+  });
+  await setKeyboard(page, 165, 18);
+  const food = categories.getByRole("button", { name: "Food", exact: true });
+  await food.evaluate((el) => el.scrollIntoView({ block: "center" }));
+  await fits(food);
+  await food.click();
+  const category = page.getByRole("combobox", {
+    name: "Category",
+    exact: true,
+  });
+  await expect(category).toHaveValue("Food");
+  await category.selectOption("Nature");
+  await setKeyboard(page, 720);
   await page.setViewportSize(beforeEditing);
   await page.getByLabel("Or choose from Private Archive").selectOption("0");
   await expect(page.locator(".photo-proof img")).toHaveAttribute(

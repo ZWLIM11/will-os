@@ -1,3 +1,4 @@
+import { asOptions, SelectField } from "./components/Pickers";
 import { PendingTurn } from "./app/turn";
 import "./overview.css";
 import "./editor.css";
@@ -245,14 +246,12 @@ function LocalResults({ query, hidden }: { query: string; hidden: string[] }) {
     .slice(0, 12);
   return (
     <>
-      <label>
-        Record type
-        <select value={type} onChange={(e) => filter(e.target.value)}>
-          {["All", "note", "agenda", "journal", "project"].map((k) => (
-            <option key={k}>{k}</option>
-          ))}
-        </select>
-      </label>
+      <SelectField
+        label="Record type"
+        value={type}
+        change={filter}
+        options={asOptions(["All", "note", "agenda", "journal", "project"])}
+      />
       {results.length ? results : <p>No matching records</p>}
     </>
   );

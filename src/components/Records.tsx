@@ -1,3 +1,4 @@
+import { asOptions, DateField, SelectField } from "./Pickers";
 import { useEdits } from "../app/edits";
 import { useLayoutEffect, useRef } from "react";
 import { Plus, Search, RotateCcw } from "lucide-react";
@@ -140,28 +141,50 @@ export function Records({
               {dirty && <small>Unsaved</small>}
               <div className="grid">
                 {fields.map(([k, label, type = "text", required]) => {
+                  const value = draft[k] ?? "";
+                  const change = (next: string) => {
+                    mark(true);
+                    update({ ...draft, [k]: next });
+                  };
+                  if (Array.isArray(type)) {
+                    const options = type.map((value) => ({
+                      value,
+                      label:
+                        optionLabel && ["receipt", "photo"].includes(k)
+                          ? optionLabel(k, value)
+                          : value,
+                    }));
+                    return (
+                      <SelectField
+                        key={k}
+                        label={label}
+                        options={options}
+                        value={value}
+                        required={required}
+                        change={change}
+                      />
+                    );
+                  }
+                  if (type === "date")
+                    return (
+                      <DateField
+                        key={k}
+                        label={label}
+                        value={value}
+                        required={required}
+                        change={change}
+                      />
+                    );
                   const props = {
-                    value: draft[k] ?? "",
+                    value,
                     required,
-                    onChange: (e: { target: { value: string } }) => {
-                      mark(true);
-                      update({ ...draft, [k]: e.target.value });
-                    },
+                    onChange: (e: { target: { value: string } }) =>
+                      change(e.target.value),
                   };
                   return (
                     <label key={k}>
                       {label}
-                      {Array.isArray(type) ? (
-                        <select {...props}>
-                          {type.map((o) => (
-                            <option value={o} key={o}>
-                              {optionLabel && ["receipt", "photo"].includes(k)
-                                ? optionLabel(k, o)
-                                : o}
-                            </option>
-                          ))}
-                        </select>
-                      ) : type === "area" ? (
+                      {type === "area" ? (
                         <textarea {...props} />
                       ) : (
                         <input
@@ -214,39 +237,20 @@ export function Records({
               </span>
             </label>
             {choices && (
-              <label>
-                Filter by {choices[1]}
-                <select
-                  value={category}
-                  onChange={(e) => filter(e.target.value)}
-                >
-                  <option value="">All</option>
-                  {(choices[2] as string[]).map((o) => (
-                    <option key={o} value={o}>
-                      {o}
-                    </option>
-                  ))}
-                </select>
-              </label>
+              <SelectField
+                label={"Filter by " + choices[1]}
+                value={category}
+                change={filter}
+                options={[
+                  { value: "", label: "All" },
+                  ...asOptions(choices[2] as string[]),
+                ]}
+              />
             )}
           </div>
           <div className="record-dates">
-            <label>
-              From
-              <input
-                type="date"
-                value={start}
-                onChange={(e) => from(e.target.value)}
-              />
-            </label>
-            <label>
-              Through
-              <input
-                type="date"
-                value={end}
-                onChange={(e) => to(e.target.value)}
-              />
-            </label>
+            <DateField label="From" value={start} change={from} />
+            <DateField label="Through" value={end} change={to} />
           </div>
           {filtering && (
             <div className="filter-result">

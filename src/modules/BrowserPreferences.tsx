@@ -1,9 +1,7 @@
-import { useId, useLayoutEffect, useRef, useState } from "react";
-import { Check, X } from "lucide-react";
+import { useState } from "react";
+import { OptionBrowse } from "../components/Pickers";
 import { Choice, Toggle } from "../components/UI";
 import { set, usePref } from "../app/prefs";
-
-const zoneWords = (value: string) => value.toLowerCase().replaceAll("_", " ");
 
 function TimeZone({ zh }: { zh: boolean }) {
   const [zones] = useState(() => [
@@ -14,103 +12,23 @@ function TimeZone({ zh }: { zh: boolean }) {
     "UTC",
   ]);
   const selected = usePref("zone", zones[0]);
-  const dialog = useRef<HTMLDialogElement>(null);
-  const trigger = useRef<HTMLButtonElement>(null);
-  const list = useRef<HTMLUListElement>(null);
-  const heading = useId();
-  const [query, setQuery] = useState("");
-  const [browse, setBrowse] = useState(false);
   const title = zh ? "浏览时区" : "Browse time zones";
-  const close = zh ? "关闭时区列表" : "Close time zone list";
-  const terms = zoneWords(query.trim()).split(/\s+/);
-  const matches = browse
-    ? zones.filter((zone) =>
-        terms.every((term) => zoneWords(zone).includes(term)),
-      )
-    : [];
-  useLayoutEffect(() => {
-    if (browse && !dialog.current?.open) dialog.current?.showModal();
-  }, [browse]);
   return (
     <div className="timezone-control">
       <Choice name="zone" label={zh ? "时区" : "Time zone"} options={zones} />
-      <button
-        ref={trigger}
-        className="browse-zones"
-        type="button"
-        aria-haspopup="dialog"
-        onClick={() => {
-          setQuery("");
-          setBrowse(true);
-        }}
-      >
-        {title}
-      </button>
-      {browse && (
-        <dialog
-          className="option-dialog"
-          ref={dialog}
-          aria-labelledby={heading}
-          onClose={(event) => {
-            if (event.currentTarget.open) return;
-            setBrowse(false);
-            trigger.current?.focus({ preventScroll: true });
-          }}
-        >
-          <div className="option-heading">
-            <h2 id={heading}>{title}</h2>
-            <button
-              type="button"
-              className="icon-control"
-              aria-label={close}
-              onClick={() => dialog.current?.close()}
-            >
-              <X aria-hidden="true" />
-            </button>
-            <label>
-              {zh ? "搜索时区" : "Search time zones"}
-              <input
-                type="search"
-                autoComplete="off"
-                value={query}
-                onChange={(event) => {
-                  setQuery(event.target.value);
-                  list.current?.scrollTo(0, 0);
-                }}
-              />
-            </label>
-          </div>
-          <ul
-            ref={list}
-            className="zone-options"
-            aria-label={zh ? "时区选项" : "Time zone options"}
-            data-menu-scroll
-          >
-            {matches.map((zone) => (
-              <li key={zone}>
-                <button
-                  type="button"
-                  aria-pressed={zone === selected}
-                  onClick={() => {
-                    set("zone", zone);
-                    dialog.current?.close();
-                  }}
-                >
-                  <span>{zone.replaceAll("_", " ")}</span>
-                  {zone === selected && <Check aria-hidden="true" />}
-                </button>
-              </li>
-            ))}
-            {!matches.length && (
-              <li>
-                <span role="status">
-                  {zh ? "没有匹配的时区" : "No matching time zones"}
-                </span>
-              </li>
-            )}
-          </ul>
-        </dialog>
-      )}
+      <OptionBrowse
+        title={title}
+        value={selected}
+        options={zones.map((value) => ({
+          value,
+          label: value.replaceAll("_", " "),
+        }))}
+        change={(value) => set("zone", value)}
+        closeLabel={zh ? "关闭时区列表" : "Close time zone list"}
+        label={zh ? "时区选项" : "Time zone options"}
+        search={zh ? "搜索时区" : "Search time zones"}
+        empty={zh ? "没有匹配的时区" : "No matching time zones"}
+      />
     </div>
   );
 }

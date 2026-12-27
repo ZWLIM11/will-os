@@ -55,9 +55,11 @@ test.describe("inner controls", () => {
     await title.fill("Synthetic entry");
     const filters = page.locator(".record-filters");
     await filters.getByLabel("Search records").fill("synthetic");
-    await filters.getByLabel("Filter by Activity").selectOption("Gym");
-    await filters.getByLabel("From").fill("2026-01-03");
-    await filters.getByLabel("Through").fill("2026-01-02");
+    await filters
+      .getByRole("combobox", { name: "Filter by Activity", exact: true })
+      .selectOption("Gym");
+    await filters.getByLabel("From", { exact: true }).fill("2026-01-03");
+    await filters.getByLabel("Through", { exact: true }).fill("2026-01-02");
     await expect(filters.getByRole("status")).toContainText(
       "Choose an end date",
     );

@@ -51,7 +51,10 @@ test("form actions and menu dropdown controls fit without losing the current sel
   page,
 }) => {
   await page.goto("/app/life/fitness");
-  const filter = page.getByLabel("Filter by Activity");
+  const filter = page.getByRole("combobox", {
+    name: "Filter by Activity",
+    exact: true,
+  });
   await filter.selectOption("Gym");
   await page.getByRole("button", { name: "Add session" }).tap();
   const form = page.locator("form[data-kind]");

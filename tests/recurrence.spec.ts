@@ -6,8 +6,10 @@ async function weekly(page: Page, date = "2024-01-31", repeat = "Weekly") {
   await page.getByText("Add task").click();
   const form = page.locator("form[data-kind=agenda]");
   await form.getByLabel("Title").fill("Synthetic schedule");
-  await form.getByLabel("Date").fill(date);
-  await form.getByLabel("Repeat").selectOption(repeat);
+  await form.getByLabel("Date", { exact: true }).fill(date);
+  await form
+    .getByRole("combobox", { name: "Repeat", exact: true })
+    .selectOption(repeat);
   await form.getByText("Save record").click();
   await expect(
     page.getByRole("heading", { name: "Synthetic schedule" }),
@@ -36,9 +38,13 @@ for (const route of ["Edit", "Complete", "Today"]) {
         );
         if (route === "Edit") {
           await button(page, "Edit").click();
-          await form.getByLabel("Date").fill(date);
-          await form.getByLabel("Repeat").selectOption(repeat);
-          await form.getByLabel("Status").selectOption("Done");
+          await form.getByLabel("Date", { exact: true }).fill(date);
+          await form
+            .getByRole("combobox", { name: "Repeat", exact: true })
+            .selectOption(repeat);
+          await form
+            .getByRole("combobox", { name: "Status", exact: true })
+            .selectOption("Done");
           await form.getByText("Save record").click();
         } else if (route === "Today") {
           await page.goto("/app");
@@ -88,7 +94,9 @@ test("a failed edit rolls back the successor and retry commits once", async ({
   const form = await weekly(page);
   const initial = await records(page);
   await button(page, "Edit").click();
-  await form.getByLabel("Status").selectOption("Done");
+  await form
+    .getByRole("combobox", { name: "Status", exact: true })
+    .selectOption("Done");
   await page.evaluate(() => {
     const put = IDBObjectStore.prototype.put;
     IDBObjectStore.prototype.put = function (value, key) {
@@ -112,7 +120,9 @@ test("two tabs, repeated taps and reopening preserve the same successor", async 
 }) => {
   const form = await weekly(page);
   await button(page, "Edit").click();
-  await form.getByLabel("Status").selectOption("Done");
+  await form
+    .getByRole("combobox", { name: "Status", exact: true })
+    .selectOption("Done");
   const peer = await context.newPage();
   await peer.goto("/app/life/calendar");
   peer.on("dialog", (d) => d.dismiss());
@@ -148,7 +158,9 @@ test("a linked occurrence keeps its own date after the earlier task is edited", 
   const successor = (await records(page)).find((r) => r.v.status === "Open");
   await original.getByText("Edit", { exact: true }).click();
   await form.getByLabel("Title").fill("Edited historical title");
-  await form.getByLabel("Repeat").selectOption("Monthly");
+  await form
+    .getByRole("combobox", { name: "Repeat", exact: true })
+    .selectOption("Monthly");
   await form.getByText("Save record").click();
   await expect(
     page.getByRole("heading", { name: "Edited historical title" }),

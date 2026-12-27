@@ -143,10 +143,48 @@ test("landscape in a standalone app window keeps search, navigation and form act
     await menu.getByRole("button", { name: "Close menu" }).click();
 
     await setKeyboard(page, 375);
+    async function lastChoice(title: string, label: string) {
+      await page.getByRole("button", { name: title, exact: true }).click();
+      const picker = page.getByRole("dialog", { name: title });
+      const last = picker.getByRole("button", { name: label, exact: true });
+      await setKeyboard(page, 155, 13);
+      await scrollDialogTo(last);
+      await betweenEdges(last, 40, 56);
+      expect(
+        await last.evaluate((el) => {
+          const box = el.getBoundingClientRect();
+          return el.contains(
+            document.elementFromPoint(
+              box.x + box.width / 2,
+              box.y + box.height / 2,
+            ),
+          );
+        }),
+      ).toBe(true);
+      await last.click();
+      await expect(picker).toBeHidden();
+      await setKeyboard(page, 375);
+    }
+    await lastChoice("Browse options for Filter by Activity", "Achievement");
+    await expect(
+      page.getByRole("combobox", { name: "Filter by Activity" }),
+    ).toHaveValue("Achievement");
+    await page.getByLabel("From", { exact: true }).fill("2028-02-01");
+    await lastChoice("Browse dates for From", "29 February 2028");
+    await expect(page.getByLabel("From", { exact: true })).toHaveValue(
+      "2028-02-29",
+    );
+
     await page.getByRole("button", { name: "Add session" }).click();
     const form = page.locator("form[data-kind]");
     const name = form.locator("input").first();
     await name.fill("Standalone synthetic activity");
+    await lastChoice("Browse options for Activity", "Achievement");
+    await expect(
+      form.getByRole("combobox", { name: "Activity", exact: true }),
+    ).toHaveValue("Achievement");
+    await expect(name).toHaveValue("Standalone synthetic activity");
+    await name.focus();
     await setKeyboard(page, 158);
     await fits(name);
     await betweenEdges(name, 40, 56);

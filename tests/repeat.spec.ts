@@ -168,7 +168,7 @@ for (const type of ["Task", "Expense"]) {
       const text = type === "Task" ? "整理收据 Review receipts" : "午餐 Lunch";
       if (type === "Expense") await amount.fill("12.50");
       await title.fill(text);
-      await d.getByLabel(/date/i).fill("2026-08-12");
+      await d.locator('input[type="date"]').fill("2026-08-12");
       await d.getByText("Details", { exact: true }).tap();
       await d.locator("textarea").fill("Synthetic detail");
       await keyboard(page, 350);
@@ -181,7 +181,7 @@ for (const type of ["Task", "Expense"]) {
         "Your entry is still here",
       );
       await expect(title).toHaveValue(text);
-      await expect(d.getByLabel(/date/i)).toHaveValue("2026-08-12");
+      await expect(d.locator('input[type="date"]')).toHaveValue("2026-08-12");
       await expect(d.locator("textarea")).toHaveValue("Synthetic detail");
       if (type === "Expense") {
         await expect(amount).toHaveValue("12.50");
@@ -251,7 +251,7 @@ for (const type of ["Task", "Expense"]) {
         title = d.getByLabel("Title"),
         amount = d.getByLabel("Amount"),
         first = type === "Task" ? title : amount,
-        date = d.getByLabel(/date/i);
+        date = d.locator('input[type="date"]');
       const today = await date.inputValue();
       for (let i = 0; i < 3; i++) {
         await expect(first).toBeFocused();

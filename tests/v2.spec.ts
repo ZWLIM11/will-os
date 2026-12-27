@@ -44,7 +44,9 @@ test("recurrence creates one successor and note history restores an edit", async
   await page.getByText("Add task").click();
   const form = page.locator("form[data-kind=agenda]");
   await form.getByLabel("Title").fill("Synthetic weekly");
-  await form.getByLabel("Repeat").selectOption("Weekly");
+  await form
+    .getByRole("combobox", { name: "Repeat", exact: true })
+    .selectOption("Weekly");
   await form.getByText("Save record").click();
   await page.getByText("Complete", { exact: true }).click();
   await expect(
@@ -194,7 +196,7 @@ test("a paid subscription advances its date and logs one expense", async ({
   await page.getByText("Add entry").click();
   const f = page.locator("form[data-kind=finance]");
   await f.getByLabel("Title").fill("Fixture renewal");
-  await f.getByLabel("Date").fill("2026-01-31");
+  await f.getByLabel("Date", { exact: true }).fill("2026-01-31");
   await f
     .getByRole("combobox", { name: "Type", exact: true })
     .selectOption("Subscription");

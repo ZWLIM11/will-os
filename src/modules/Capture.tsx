@@ -1,3 +1,4 @@
+import { DateField } from "../components/Pickers";
 import { useEdits } from "../app/edits";
 import { useState, useRef, useEffect, useLayoutEffect } from "react";
 import {
@@ -516,18 +517,13 @@ export function CaptureTools() {
                     onChange={(e) => change({ ...form, title: e.target.value })}
                   />
                 </label>
-                <label>
-                  {type === "Task" ? "Due date" : "Date"}
-                  <input
-                    type="date"
-                    required
-                    max="9999-12-31"
-                    value={changed(form) ? form.date : today}
-                    onChange={(e) =>
-                      change({ ...form, date: e.target.value, pinned: true })
-                    }
-                  />
-                </label>
+                <DateField
+                  label={type === "Task" ? "Due date" : "Date"}
+                  required
+                  disabled={busy}
+                  value={changed(form) ? form.date : today}
+                  change={(date) => change({ ...form, date, pinned: true })}
+                />
                 {changed(form) && !form.pinned && form.date !== today && (
                   <div className="row">
                     <button

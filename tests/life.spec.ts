@@ -71,9 +71,13 @@ test("fitness filters and confirmed edit or deletion", async ({ page }) => {
   await expect(
     page.getByText("1 session · 45 min", { exact: true }),
   ).toBeVisible();
-  await page.getByLabel("Filter by Activity").selectOption("Badminton");
+  await page
+    .getByRole("combobox", { name: "Filter by Activity", exact: true })
+    .selectOption("Badminton");
   await expect(page.getByText(/0 sessions/)).toBeVisible();
-  await page.getByLabel("Filter by Activity").selectOption("Gym");
+  await page
+    .getByRole("combobox", { name: "Filter by Activity", exact: true })
+    .selectOption("Gym");
   page.once("dialog", (d) => d.dismiss());
   await page.getByText("Delete", { exact: true }).click();
   await expect(

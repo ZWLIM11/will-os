@@ -1,3 +1,4 @@
+import { asOptions, SelectField } from "../components/Pickers";
 import PhotoBatch from "./PhotoBatch";
 import { useEffect, useRef, useState } from "react";
 import { ArrowUp, ArrowDown, ImagePlus, ExternalLink } from "lucide-react";
@@ -342,20 +343,19 @@ export default function Gallery() {
                 onChange={(e) => change({ ...fields, title: e.target.value })}
               />
             </label>
-            <label>
-              Category
-              <select
-                disabled={busy}
-                value={fields.category}
-                onChange={(e) =>
-                  change({ ...fields, category: e.target.value })
-                }
-              >
-                {["Nature", "City", "Street", "Travel", "Food"].map((c) => (
-                  <option key={c}>{c}</option>
-                ))}
-              </select>
-            </label>
+            <SelectField
+              label="Category"
+              disabled={busy}
+              value={fields.category}
+              change={(category) => change({ ...fields, category })}
+              options={asOptions([
+                "Nature",
+                "City",
+                "Street",
+                "Travel",
+                "Food",
+              ])}
+            />
             <label>
               Alt text
               <input
