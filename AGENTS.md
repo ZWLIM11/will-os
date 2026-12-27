@@ -2,6 +2,8 @@
 
 ## Open phone menus and dropdowns
 
+Published from GitHub main at f8587bc. Cloudflare and live signed-out checks passed. Carry docs/phone-open-menus-release forward.
+
 The open-menu layout is in src/phone-controls.css and uses src/app/keyboard.ts to size scroll regions. Preserve native selects alongside the searchable time zone list. Check pointer hit-testing and nested scroll boundaries with synthetic browser profiles. Physical iPhone picker and keyboard checks remain separate.
 
 ## Phone buttons and dropdowns
