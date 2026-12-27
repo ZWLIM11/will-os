@@ -2,6 +2,8 @@
 
 ## iPhone date, category and filter pickers
 
+Published from GitHub main at 0a2b07f. Cloudflare and live signed-out checks passed.
+
 Added scrollable date and choice lists alongside existing native controls in record editors, filters, Search, Quick Capture and Gallery Manager. The lists fit short landscape viewports, and closing them preserves the underlying form.
 
 ## Open phone menus and dropdowns

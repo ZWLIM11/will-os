@@ -2,6 +2,8 @@
 
 ## iPhone date, category and filter pickers
 
+Published from GitHub main at 0a2b07f. Cloudflare and live signed-out checks passed. Carry docs/phone-record-pickers-release forward.
+
 Use src/components/Pickers.tsx for shared browse controls. Keep native inputs and selects available. Modal portals must contain Escape, form key events and close events so parent Search, Capture and Recovery dialogs preserve their state. Use synthetic landscape and standalone tests before release.
 
 ## Open phone menus and dropdowns
