@@ -2,6 +2,8 @@
 
 ## Phone buttons and dropdowns
 
+Published from GitHub main at f11171b. Cloudflare and live signed-out checks passed.
+
 Improved phone dropdown spacing and touch targets. Save and Cancel wrap into separate rows when text needs more room, and navigation chevrons show which subsections are expanded.
 
 ## iPhone landscape and Home Screen

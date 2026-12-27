@@ -2,6 +2,8 @@
 
 ## Phone buttons and dropdowns
 
+Published from GitHub main at f11171b. Cloudflare and live signed-out checks passed. Carry docs/phone-controls-release forward.
+
 Use src/phone-controls.css for mobile picker and action fit. Keep native selects, visible focus, forced-colors behavior and section links separate from chevron buttons. Test 320 px, long option values and enlarged text without using real owner data.
 
 ## iPhone landscape and Home Screen
