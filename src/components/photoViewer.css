@@ -1,0 +1,215 @@
+#main[data-module] button.open-photo {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: fit-content;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: hidden;
+  border-radius: var(--will-control);
+}
+#main[data-module] .photo-proof button.open-photo {
+  width: 100%;
+  height: 100%;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+}
+#main[data-module] .photo-entry button.open-photo {
+  width: 100%;
+  max-width: 200px;
+}
+button.open-photo > svg {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  border-radius: 50%;
+  color: #fff;
+  background: #0b0c10bf;
+  width: 30px;
+  height: 30px;
+  padding: 7px;
+}
+html:has(.photo-viewer[open]),
+body:has(.photo-viewer[open]) {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+dialog.photo-viewer[open] {
+  position: fixed;
+  inset: 0 auto auto 0;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: var(--will-safe-top) var(--will-safe-right) var(--will-safe-bottom)
+    var(--will-safe-left);
+  border: 0;
+  border-radius: 0;
+  background: #090a0c;
+  color: #faf9f5;
+  overflow: hidden;
+  container-type: inline-size;
+}
+.photo-viewer::backdrop {
+  background: #090a0c;
+}
+.viewer-bar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 8px;
+  background: #101115;
+  border-bottom: 1px solid #ffffff1f;
+}
+.viewer-bar button {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: inherit;
+  background: transparent;
+  touch-action: manipulation;
+}
+.viewer-bar button:disabled {
+  opacity: 0.42;
+}
+.viewer-bar button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -3px;
+}
+.viewer-bar button:enabled:is(:hover, :active) {
+  background: #ffffff24;
+  color: #fff;
+}
+.viewer-bar .viewer-close {
+  background: #ffffff14;
+  margin-inline-start: 8px;
+}
+.viewer-bar svg {
+  width: 21px;
+  height: 21px;
+}
+.viewer-bar .viewer-fit {
+  width: auto;
+  min-width: 56px;
+  font-size: 14px;
+  border-radius: 10px;
+  font-variant-numeric: tabular-nums;
+}
+.viewer-fit svg {
+  display: none;
+}
+.viewer-count {
+  font-size: 14px;
+  white-space: nowrap;
+}
+.viewer-title {
+  flex: 1;
+  padding-inline: 10px;
+  text-align: center;
+  font-size: 0.92rem;
+  color: #d2d3d7;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.viewer-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.viewer-stage {
+  position: relative;
+  display: grid;
+  min-height: 0;
+  place-items: center;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  overflow: hidden;
+  cursor: zoom-in;
+}
+.viewer-stage[data-zoomed="true"] {
+  cursor: grab;
+}
+.viewer-stage[data-zoomed="true"]:active {
+  cursor: grabbing;
+}
+.viewer-stage img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  max-width: none;
+  border-radius: 0;
+  object-fit: contain;
+  pointer-events: none;
+}
+.viewer-stage span {
+  color: #d2d3d7;
+  text-align: center;
+}
+@container (max-width: 480px) {
+  .viewer-bar {
+    padding-inline: 4px;
+    gap: 0;
+  }
+  .viewer-bar .viewer-close {
+    margin-inline-start: 0;
+  }
+  .viewer-title {
+    padding: 0;
+    color: transparent;
+    font-size: 0;
+  }
+}
+@container (max-width: 359px) {
+  .viewer-count {
+    display: none;
+  }
+}
+@container (max-width: 299px) {
+  .viewer-bar .viewer-fit {
+    min-width: 44px;
+  }
+  .viewer-fit svg {
+    display: block;
+  }
+  .viewer-fit span {
+    display: none;
+  }
+}
+@container (max-width: 271px) {
+  .viewer-bar {
+    flex-wrap: wrap-reverse;
+    justify-content: center;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="true"]) .viewer-stage img {
+    animation: photo-appear 0.14s ease-out;
+  }
+}
+@keyframes photo-appear {
+  from {
+    opacity: 0.35;
+  }
+  to {
+    opacity: 1;
+  }
+}

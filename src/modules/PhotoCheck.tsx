@@ -1,3 +1,4 @@
+import { PhotoPreview } from "../components/PhotoPreview";
 import { useEffect, useState } from "react";
 import type { Library } from "./Gallery";
 export function Thumb({ image }: { image: Blob }) {
@@ -23,6 +24,12 @@ export function CatalogueCheck({
   const [index, set] = useState(0);
   const n = Math.min(index, Math.max(0, library.photos.length - 1));
   const p = library.photos[n];
+  const photos = library.photos.map((item) => ({
+    id: item.id,
+    title: item.title,
+    alt: item.alt,
+    source: "/api/gallery/owner/" + item.id,
+  }));
   return (
     <div className="queue-review">
       <button type="button" onClick={check}>
@@ -36,11 +43,13 @@ export function CatalogueCheck({
         <summary>Compare thumbnails · {library.photos.length} hosted</summary>
         {p ? (
           <>
-            <img
-              className="batch-image"
-              alt={p.alt}
-              src={"/api/gallery/owner/" + p.id + "/thumb"}
-            />
+            <PhotoPreview photos={photos} id={p.id}>
+              <img
+                className="batch-image"
+                alt={p.alt}
+                src={"/api/gallery/owner/" + p.id + "/thumb"}
+              />
+            </PhotoPreview>
             <p>
               {n + 1} of {library.photos.length} · {p.title} ·{" "}
               {p.published ? "Published" : "Private draft"}

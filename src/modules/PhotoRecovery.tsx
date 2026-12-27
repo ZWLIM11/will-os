@@ -1,3 +1,4 @@
+import { PhotoPreview } from "../components/PhotoPreview";
 import { Thumb, CatalogueCheck } from "./PhotoCheck";
 import { restoreStatus } from "./restoreStatus";
 import { useEffect, useRef, useState } from "react";
@@ -26,6 +27,13 @@ export default function PhotoRecovery({
     [msg, say] = useState("");
   const [checked, show] = useState<Awaited<ReturnType<typeof openPhotos>>>();
   const verify = useFresh();
+  const recovered =
+    checked?.photos.map((p) => ({
+      id: p.id,
+      title: p.title,
+      alt: p.alt,
+      source: p.prepared.image,
+    })) || [];
   const active = useRef<AbortController | null>(null);
   useEffect(() => () => active.current?.abort(), []);
   const selected = library.photos
@@ -171,7 +179,9 @@ export default function PhotoRecovery({
               const state = restoreStatus(library, checked.revision, p.id);
               return (
                 <article className="queue-review" key={p.id}>
-                  <Thumb image={p.prepared.thumb} />
+                  <PhotoPreview photos={recovered} id={p.id}>
+                    <Thumb image={p.prepared.thumb} />
+                  </PhotoPreview>
                   <strong>
                     Photo {i + 1} · {p.title}
                   </strong>

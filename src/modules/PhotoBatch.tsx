@@ -1,3 +1,4 @@
+import { PhotoPreview } from "../components/PhotoPreview";
 import { CatalogueCheck, Thumb } from "./PhotoCheck";
 import { uploadStatus } from "./restoreStatus";
 import PhotoRecovery from "./PhotoRecovery";
@@ -94,6 +95,25 @@ export default function PhotoBatch({
   const remaining = library ? library.limit - library.photos.length : 0;
   const drafts = library?.photos.filter((p) => !p.published) || [];
   const publicSet = drafts.filter((p) => selected.includes(p.id));
+  // Never include a hidden, unresolved upload in the swipe sequence.
+  const previews = items.flatMap((item, i) =>
+    item.prepared && (!unresolved || item.key === shown)
+      ? [
+          {
+            id: item.key,
+            title: item.title || "Photo " + (i + 1),
+            alt: item.alt,
+            source: item.prepared.image,
+          },
+        ]
+      : [],
+  );
+  const publications = publicSet.map((p) => ({
+    id: p.id,
+    title: p.title,
+    alt: p.alt,
+    source: url + "/" + p.id,
+  }));
   const reviewing = review !== undefined && review === library?.revision;
   function patch(key: string, fields: Partial<Item>) {
     set((all) => all.map((i) => (i.key === key ? { ...i, ...fields } : i)));
@@ -476,7 +496,9 @@ export default function PhotoBatch({
                   (item.prepared ? (
                     <div className="photo-editor">
                       <div>
-                        <Thumb image={item.prepared.thumb} />
+                        <PhotoPreview photos={previews} id={item.key}>
+                          <Thumb image={item.prepared.thumb} />
+                        </PhotoPreview>
 
                         <small>
                           JPEG ·{" "}
@@ -628,12 +650,14 @@ export default function PhotoBatch({
               <h3>Public preview</h3>
               {publicSet.map((p) => (
                 <article key={p.id}>
-                  <img
-                    className="batch-image"
-                    src={url + "/" + p.id}
-                    alt={p.alt}
-                    onLoad={() => seen((list) => [...list, p.id])}
-                  />
+                  <PhotoPreview photos={publications} id={p.id}>
+                    <img
+                      className="batch-image"
+                      src={url + "/" + p.id}
+                      alt={p.alt}
+                      onLoad={() => seen((list) => [...list, p.id])}
+                    />
+                  </PhotoPreview>
                   <h3>{p.title}</h3>
                   <p>
                     {p.category} · {p.caption}

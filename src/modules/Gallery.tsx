@@ -1,3 +1,4 @@
+import { PhotoPreview } from "../components/PhotoPreview";
 import { GalleryDecision, type GalleryReview } from "./GalleryDecision";
 import { asOptions, SelectField } from "../components/Pickers";
 import PhotoBatch from "./PhotoBatch";
@@ -247,6 +248,13 @@ export default function Gallery() {
     }
   }
   const source = preview || (editing ? api + "/" + editing.id : "");
+  const photos =
+    library?.photos.map((p) => ({
+      id: p.id,
+      title: p.title,
+      alt: p.alt,
+      source: api + "/" + p.id,
+    })) || [];
   const published = library?.photos.filter((p) => p.published).length || 0;
   return (
     <div className="photo-manager">
@@ -299,10 +307,22 @@ export default function Gallery() {
           <div className="photo-source">
             <div className="photo-proof">
               {source ? (
-                <img
-                  src={source}
-                  alt={fields.alt || "Preview of selected photo"}
-                />
+                <PhotoPreview
+                  id="editor"
+                  photos={[
+                    {
+                      id: "editor",
+                      source,
+                      alt: fields.alt,
+                      title: fields.title || "Selected photo",
+                    },
+                  ]}
+                >
+                  <img
+                    src={source}
+                    alt={fields.alt || "Preview of selected photo"}
+                  />
+                </PhotoPreview>
               ) : (
                 <>
                   <ImagePlus size={36} />
@@ -494,11 +514,13 @@ export default function Gallery() {
           </p>
           {library.photos.map((p, i) => (
             <article className="photo-entry" key={p.id} aria-label={p.title}>
-              <img
-                src={api + "/" + p.id + "/thumb"}
-                loading="lazy"
-                alt={p.alt}
-              />
+              <PhotoPreview id={p.id} photos={photos}>
+                <img
+                  src={api + "/" + p.id + "/thumb"}
+                  loading="lazy"
+                  alt={p.alt}
+                />
+              </PhotoPreview>
               <div>
                 <small>
                   {p.published ? "Published" : "Private draft"} · {p.category}

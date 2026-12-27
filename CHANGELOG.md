@@ -1,5 +1,9 @@
 # WILL OS releases
 
+## Full-screen photo previews
+
+Added full-screen previews with pinch and double-tap zoom, bounded panning, swipe navigation, keyboard shortcuts and a separate Close button. Archive previews follow the current filters.
+
 ## iPhone gallery and file uploads
 
 Published from GitHub main at f0d0463. Cloudflare and live signed-out checks passed.

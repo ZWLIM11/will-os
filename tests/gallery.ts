@@ -181,6 +181,19 @@ export async function checkGallery(
   ).toBe(409);
   await page.reload();
   await page.setViewportSize({ width: 667, height: 375 });
+  // The owner-only viewer loads the full draft without publishing or editing it.
+  const full = page.getByRole("dialog", { name: "Photo preview" });
+  await click("Open full screen · First");
+  await expect(full.getByRole("img")).toHaveAttribute(
+    "src",
+    "/api/gallery/owner/" + id,
+  );
+  await full.getByRole("button", { name: "Zoom in" }).click();
+  await expect(full.getByRole("button", { name: /150%/ })).toBeVisible();
+  await full.getByRole("button", { name: "Close photo preview" }).click();
+  await expect(full).toBeHidden();
+  expect((await (await owner.get(api)).json()).revision).toBe(state.revision);
+  expect(await publicPhotos()).toEqual([]);
   await click("Edit");
   const unsaved = page.getByLabel("Title", { exact: true });
   await unsaved.fill("Unsaved edit");
@@ -403,6 +416,14 @@ export async function checkGallery(
   await expect(page.getByLabel("Photo 1 title")).toHaveCount(0);
   await page.getByText("Reveal private preview · 1").click();
   await expect(page.getByLabel("Photo 1 title")).toBeVisible();
+  await page
+    .getByRole("article", { name: "Batch photo 1" })
+    .getByRole("button", { name: /Open full screen/ })
+    .click();
+  await expect(full.getByRole("button", { name: "Zoom in" })).toBeEnabled();
+  await expect(full.getByRole("button", { name: "Next photo" })).toHaveCount(0);
+  await full.getByRole("button", { name: "Close photo preview" }).click();
+  await expect(full).toBeHidden();
   await expect(page.getByLabel("Photo 2 title")).toHaveCount(0);
   await page.getByText("Hide private preview · 1").click();
   let checks = 0,
