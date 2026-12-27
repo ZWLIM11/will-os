@@ -559,7 +559,7 @@ export default function PhotoBatch({
                 : "Local preview only"}
               . Enter a title and descriptive alt text for each photo.
             </p>
-            <div className="row">
+            <div className="row upload-actions">
               <button
                 disabled={
                   !library?.receipts ||
@@ -641,15 +641,17 @@ export default function PhotoBatch({
                   <p>Alt text · {p.alt}</p>
                 </article>
               ))}
-              <button
-                disabled={!publicSet.every((p) => loaded.includes(p.id))}
-                onClick={publish}
-              >
-                Publish reviewed drafts
-              </button>
-              <button onClick={() => preview(undefined)}>
-                Cancel publication
-              </button>
+              <div className="row upload-actions">
+                <button
+                  disabled={!publicSet.every((p) => loaded.includes(p.id))}
+                  onClick={publish}
+                >
+                  Publish reviewed drafts
+                </button>
+                <button onClick={() => preview(undefined)}>
+                  Cancel publication
+                </button>
+              </div>
             </>
           ) : (
             <button

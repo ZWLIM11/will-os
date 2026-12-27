@@ -1,5 +1,9 @@
 # WILL OS
 
+## iPhone gallery and file uploads
+
+Keep the platform file chooser and explicit private save and public publish decisions. GalleryDecision uses the shared dialog viewport and scrolls the text and actions together. Avoid nesting a list viewport inside this short confirmation. Exercise file selection, draft save and cancel with synthetic images only. Never test by uploading to production.
+
 ## iPhone date, category and filter pickers
 
 Published from GitHub main at 0a2b07f. Cloudflare and live signed-out checks passed. Carry docs/phone-record-pickers-release forward.

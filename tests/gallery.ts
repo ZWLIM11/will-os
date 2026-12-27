@@ -89,8 +89,13 @@ export async function checkGallery(
     page.getByRole("button", { name: "Publish photo" }),
   ).toBeDisabled();
   await expect(page.getByRole("alert")).toContainText("could not be opened");
-  const add = async (title: string) => {
-    await page.getByLabel("Choose a file").setInputFiles(file);
+  const add = async (title: string, openChooser = false) => {
+    const input = page.getByLabel("Choose a file");
+    if (openChooser) {
+      const chooser = page.waitForEvent("filechooser");
+      await input.click();
+      await (await chooser).setFiles(file);
+    } else await input.setInputFiles(file);
     await expect(page.locator(".photo-proof img")).toBeVisible();
     await page.getByLabel("Title", { exact: true }).fill(title);
     await page.getByLabel("Alt text").fill("A green rectangle on white");
@@ -102,8 +107,58 @@ export async function checkGallery(
     page.once("dialog", (d) => d.accept());
     return click(name);
   };
-  await add("First");
-  await confirm("Save draft");
+  const originalSize = page.viewportSize()!;
+  await page.setViewportSize({ width: 844, height: 390 });
+  await add("First", true);
+  await page.getByLabel("Replace photo").setInputFiles([]);
+  await expect(page.locator(".photo-proof img")).toBeVisible();
+  await setKeyboard(page, 160, 16);
+  await click("Go to photo actions");
+  await expect(
+    page.getByRole("group", { name: "Photo actions", exact: true }),
+  ).toBeFocused();
+  await fits(page.getByRole("button", { name: "Save draft", exact: true }));
+  await fits(page.getByRole("button", { name: "Cancel", exact: true }));
+  await click("Cancel");
+  const discard = page.getByRole("dialog", {
+    name: "Discard gallery changes?",
+  });
+  await setKeyboard(page, 160, 16);
+  async function visibleAction(button: ReturnType<Page["getByRole"]>) {
+    await button.evaluate((el) => el.scrollIntoView({ block: "center" }));
+    await fits(button);
+    expect(
+      await button.evaluate((el) => {
+        const rect = el.getBoundingClientRect();
+        return el.contains(
+          document.elementFromPoint(
+            rect.x + rect.width / 2,
+            rect.y + rect.height / 2,
+          ),
+        );
+      }),
+    ).toBe(true);
+  }
+  const keep = discard.getByRole("button", { name: "Keep editing" });
+  await visibleAction(discard.getByRole("button", { name: "Discard changes" }));
+  await visibleAction(keep);
+  await keep.click();
+  await expect(discard).toBeHidden();
+  await expect(
+    page.getByRole("textbox", { name: "Title", exact: true }),
+  ).toHaveValue("First");
+  expect((await (await owner.get(api)).json()).photos).toEqual([]);
+  await setKeyboard(page, 390);
+  await click("Save draft");
+  const save = page.getByRole("dialog", { name: "Save a private draft?" });
+  const saveButton = save.getByRole("button", { name: "Save private draft" });
+  await setKeyboard(page, 160, 16);
+  await visibleAction(save.getByRole("button", { name: "Keep editing" }));
+  await visibleAction(saveButton);
+  await saveButton.click();
+  await expect(save).toBeHidden();
+  await setKeyboard(page, 390);
+  await page.setViewportSize(originalSize);
   await expect(page.getByText("Private draft saved.")).toBeVisible();
   const state = await (await owner.get(api)).json();
   let id = state.photos[0].id;
@@ -125,11 +180,38 @@ export async function checkGallery(
     ).status(),
   ).toBe(409);
   await page.reload();
+  await page.setViewportSize({ width: 667, height: 375 });
   await click("Edit");
-  page.once("dialog", (d) => d.dismiss());
+  const unsaved = page.getByLabel("Title", { exact: true });
+  await unsaved.fill("Unsaved edit");
+  await click("Cancel");
+  await setKeyboard(page, 148, 12);
+  const discardButton = discard.getByRole("button", {
+    name: "Discard changes",
+  });
+  await visibleAction(discardButton);
+  await discardButton.click();
+  await expect(discard).toBeHidden();
+  await setKeyboard(page, 375);
+  await expect(unsaved).toHaveValue("");
+  await page.setViewportSize(originalSize);
+  await click("Edit");
+  await expect(unsaved).toHaveValue("First");
+  async function publishOne(name: string) {
+    await click(name);
+    await page
+      .getByRole("dialog", { name: "Publish this photo?" })
+      .getByRole("button", { name: "Confirm publication" })
+      .click();
+  }
   await click("Publish photo");
+  const publishReview = page.getByRole("dialog", {
+    name: "Publish this photo?",
+  });
+  await publishReview.getByRole("button", { name: "Keep editing" }).click();
+  await expect(publishReview).toBeHidden();
   expect(await publicPhotos()).toEqual([]);
-  await confirm("Publish photo");
+  await publishOne("Publish photo");
   await expect(page.getByText("Published on Me-Myself.")).toBeVisible();
   expect(await publicPhotos()).toEqual([
     {
@@ -175,14 +257,14 @@ export async function checkGallery(
     "src",
     /^blob:/,
   );
-  await confirm("Publish changes");
+  await publishOne("Publish changes");
   await expect(page.getByRole("heading", { name: "Edited" })).toBeVisible();
   const replaced = (await publicPhotos())[0].id;
   expect(replaced).not.toBe(id);
   expect((await guest.get(feed + "/" + id)).status()).toBe(404);
   id = replaced;
   await add("Second");
-  await confirm("Publish photo");
+  await publishOne("Publish photo");
   await expect(page.getByRole("heading", { name: "Second" })).toBeVisible();
   await page
     .getByRole("article", { name: "Second" })
@@ -245,16 +327,17 @@ export async function checkGallery(
     page.getByText("Choose up to ten photos in total."),
   ).toBeVisible();
   await uploadFiles.setInputFiles(batchFiles.slice(0, 10));
-  // Ten full-resolution fixtures are resized in sequence. Wait for the
-  // completion message before checking every draft, including the last one.
-  await expect(page.getByText(/Review the prepared copies/)).toBeVisible({
-    timeout: 30000,
-  });
-  for (let n = 1; n <= 10; n++) {
-    const draft = page.getByLabel("Include draft " + n, { exact: true });
-    await expect(draft).toBeChecked();
-    await expect(draft).toBeEnabled();
-  }
+  // Full-size files are prepared sequentially. Check progress per file, then
+  // ensure the entire queue becomes editable, including the last draft.
+  const drafts = batchFiles
+    .slice(0, 10)
+    .map((_, i) =>
+      page.getByLabel("Include draft " + (i + 1), { exact: true }),
+    );
+  for (const draft of drafts)
+    await expect(draft).toBeChecked({ timeout: 15000 });
+  await expect(page.getByText(/Review the prepared copies/)).toBeVisible();
+  for (const draft of drafts) await expect(draft).toBeEnabled();
   await click("Clear local queue");
   expect((await (await owner.get(api)).json()).photos).toEqual([]);
 
@@ -288,9 +371,14 @@ export async function checkGallery(
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(360);
-  await page.setViewportSize(size);
+  await page.setViewportSize({ width: 667, height: 375 });
+  await visibleAction(page.getByRole("button", { name: "Clear local queue" }));
+  await visibleAction(
+    page.getByRole("button", { name: "Upload private drafts" }),
+  );
   page.once("dialog", (d) => d.dismiss());
   await click("Upload private drafts");
+  await page.setViewportSize(size);
   expect((await (await owner.get(api)).json()).photos).toEqual([]);
   await page.route(
     api,

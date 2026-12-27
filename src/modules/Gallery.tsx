@@ -1,3 +1,4 @@
+import { GalleryDecision, type GalleryReview } from "./GalleryDecision";
 import { asOptions, SelectField } from "../components/Pickers";
 import PhotoBatch from "./PhotoBatch";
 import { useEffect, useRef, useState } from "react";
@@ -45,6 +46,8 @@ export default function Gallery() {
   const [error, report] = useState("");
   const editor = useRef<HTMLHeadingElement>(null);
   const [reload, refresh] = useState(0);
+  const [review, setReview] = useState<GalleryReview>();
+  const actionBar = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!online) return;
     const abort = new AbortController();
@@ -94,8 +97,55 @@ export default function Gallery() {
     Object.entries(fields).some(
       ([key, value]) => value !== (editing || empty)[key as keyof typeof empty],
     );
-  function discard() {
-    return !dirty || confirm("Discard your unsaved gallery changes?");
+  function discard(after: () => void) {
+    if (!dirty) {
+      after();
+      return;
+    }
+    setReview({
+      title: "Discard gallery changes?",
+      detail: "Your unsaved photo and edits will be removed from this editor.",
+      confirmLabel: "Discard changes",
+      confirm: after,
+    });
+  }
+  function requestSave(action: "draft" | "publish") {
+    if (!online || !library || busy || badFile) return;
+    if (!fields.title.trim() || !fields.alt.trim() || (!editing && !local)) {
+      report("Choose a photo and enter a title and alt text.");
+      return;
+    }
+    setReview(
+      action === "draft"
+        ? {
+            title: "Save a private draft?",
+            detail:
+              "The processed photo and its details will be saved privately on Cloudflare.",
+            confirmLabel: "Save private draft",
+            confirm: () => void mutate("draft", editing),
+          }
+        : {
+            title: "Publish this photo?",
+            detail:
+              "The photo, title, category, alt text and caption will be public on Me-Myself. Anyone can view or save a copy.",
+            confirmLabel: "Confirm publication",
+            confirm: () => void mutate("publish", editing),
+          },
+    );
+  }
+  function showActions() {
+    const bar = actionBar.current;
+    if (!bar) return;
+    bar.focus({ preventScroll: true });
+    const viewport = window.visualViewport;
+    if (viewport?.scale === 1 && window.innerHeight - viewport.height >= 64) {
+      window.scrollBy({
+        top: bar.getBoundingClientRect().top - viewport.offsetTop - 10,
+        behavior: "instant",
+      });
+    } else {
+      bar.scrollIntoView({ block: "center", behavior: "instant" });
+    }
   }
   async function prepare(file: Blob) {
     wait(true);
@@ -119,13 +169,6 @@ export default function Gallery() {
       (badFile && (action === "draft" || action === "publish"))
     )
       return;
-    if (
-      action === "draft" &&
-      !confirm(
-        "Upload this processed photo and its details to a private draft on Cloudflare?",
-      )
-    )
-      return;
     const save = action === "publish" || action === "draft";
     if (
       save &&
@@ -134,13 +177,6 @@ export default function Gallery() {
       report("Choose a photo and enter a title and alt text.");
       return;
     }
-    if (
-      action === "publish" &&
-      !confirm(
-        "Publish this photo, title, category, alt text and caption on Me-Myself? Anyone can view or save a copy.",
-      )
-    )
-      return;
     if (
       action === "delete" &&
       !confirm(
@@ -214,6 +250,9 @@ export default function Gallery() {
   const published = library?.photos.filter((p) => p.published).length || 0;
   return (
     <div className="photo-manager">
+      {review && (
+        <GalleryDecision review={review} dismiss={() => setReview(undefined)} />
+      )}
       <div className="between">
         <p>
           {library
@@ -256,8 +295,8 @@ export default function Gallery() {
         <h2 ref={editor} tabIndex={-1}>
           {editing ? "Edit photo" : "Add a photo"}
         </h2>
-        <div className="photo-editor">
-          <div>
+        <div className="photo-editor single-photo-editor">
+          <div className="photo-source">
             <div className="photo-proof">
               {source ? (
                 <img
@@ -321,6 +360,15 @@ export default function Gallery() {
                 </select>
               </label>
             )}
+            {(source || badFile) && (
+              <button
+                type="button"
+                className="jump-gallery-actions"
+                onClick={showActions}
+              >
+                Go to photo actions
+              </button>
+            )}
             <p>
               JPEG, PNG or WebP up to 20 MB. We prepare a JPEG copy up to 2,400
               px without the original filename or camera metadata. Transparent
@@ -330,7 +378,7 @@ export default function Gallery() {
           <form
             onSubmit={(e) => {
               e.preventDefault();
-              void mutate("publish", editing);
+              requestSave("publish");
             }}
           >
             <label>
@@ -381,12 +429,18 @@ export default function Gallery() {
               Drafts are private on Cloudflare. Check faces, addresses and other
               identifying details before publishing.
             </p>
-            <div className="row">
+            <div
+              className="row upload-actions"
+              role="group"
+              aria-label="Photo actions"
+              ref={actionBar}
+              tabIndex={-1}
+            >
               {!editing?.published && (
                 <button
                   type="button"
                   disabled={!library || busy || badFile}
-                  onClick={() => mutate("draft", editing)}
+                  onClick={() => requestSave("draft")}
                 >
                   Save draft
                 </button>
@@ -401,9 +455,7 @@ export default function Gallery() {
                 <button
                   type="button"
                   disabled={busy}
-                  onClick={() => {
-                    if (discard()) reset();
-                  }}
+                  onClick={() => discard(reset)}
                 >
                   Cancel
                 </button>
@@ -420,11 +472,11 @@ export default function Gallery() {
             <button
               disabled={busy}
               onClick={() => {
-                if (discard()) {
+                discard(() => {
                   reset();
                   setLibrary(undefined);
                   refresh((x) => x + 1);
-                }
+                });
               }}
             >
               Reload gallery
@@ -456,11 +508,11 @@ export default function Gallery() {
                   <button
                     disabled={busy}
                     onClick={() => {
-                      if (discard()) {
+                      discard(() => {
                         reset(p);
                         editor.current?.focus();
                         editor.current?.scrollIntoView({ block: "center" });
-                      }
+                      });
                     }}
                   >
                     Edit

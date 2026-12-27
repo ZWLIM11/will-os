@@ -1,5 +1,9 @@
 # WILL OS releases
 
+## iPhone gallery and file uploads
+
+Made the Gallery upload editor easier to use in landscape. Added a shortcut to photo actions and scrollable confirmations for private saves, publication and discarding edits. At large text sizes, the whole popup scrolls so its message and buttons stay reachable. File pickers keep their native system chooser and batch controls wrap to fit phone screens.
+
 ## iPhone date, category and filter pickers
 
 Published from GitHub main at 0a2b07f. Cloudflare and live signed-out checks passed.

@@ -84,9 +84,8 @@ test("rotation keeps the draft and scrolls to its actions in a very short landsc
   await fits(dialog);
 });
 
-test("landscape in a standalone app window keeps search, navigation and form actions reachable", async () => {
-  test.setTimeout(60000);
-  const context = await chromium.launchPersistentContext("", {
+function standaloneContext() {
+  return chromium.launchPersistentContext("", {
     channel: process.env.WILL_BROWSER === "edge" ? "msedge" : "chrome",
     headless: true,
     args: ["--app=http://127.0.0.1:4273/app"],
@@ -94,6 +93,11 @@ test("landscape in a standalone app window keeps search, navigation and form act
     timeout: 15000,
     reducedMotion: "reduce",
   });
+}
+
+test("landscape in a standalone app window keeps search, navigation and form actions reachable", async () => {
+  test.setTimeout(60000);
+  const context = await standaloneContext();
   try {
     const page = context.pages()[0];
     await page.setViewportSize({ width: 640, height: 375 });
@@ -202,6 +206,91 @@ test("landscape in a standalone app window keeps search, navigation and form act
     await expect(
       page.getByRole("navigation", { name: "Phone shortcuts" }),
     ).toBeVisible();
+  } finally {
+    await context.close();
+  }
+});
+
+test("standalone app keeps file selection, gallery dismissal and transfer cancellation inside landscape insets", async () => {
+  test.setTimeout(60000);
+  const context = await standaloneContext();
+  try {
+    const page = context.pages()[0];
+    await page.setViewportSize({ width: 667, height: 375 });
+    await page.goto("http://127.0.0.1:4273/app/archive/gallery");
+    await inset(page, 44, 44);
+    expect(
+      await page.evaluate(
+        () => matchMedia("(display-mode: standalone)").matches,
+      ),
+    ).toBe(true);
+    const file = page.getByLabel("Choose a file");
+    await betweenEdges(file, 44, 44);
+    const png = await page.evaluate(
+      () => document.createElement("canvas").toDataURL().split(",")[1],
+    );
+    const chooser = page.waitForEvent("filechooser");
+    await file.click();
+    await (
+      await chooser
+    ).setFiles({
+      name: "synthetic.png",
+      mimeType: "image/png",
+      buffer: Buffer.from(png, "base64"),
+    });
+    const jump = page.getByRole("button", { name: "Go to photo actions" });
+    await betweenEdges(jump, 44, 44);
+    await jump.click();
+    const cancel = page.getByRole("button", { name: "Cancel", exact: true });
+    await fits(cancel);
+    await cancel.click();
+    const dialog = page.getByRole("dialog", {
+      name: "Discard gallery changes?",
+    });
+    await betweenEdges(dialog, 44, 44);
+    const keep = dialog.getByRole("button", { name: "Keep editing" });
+    await expect(keep).toBeFocused();
+    await setKeyboard(page, 145, 13);
+    await scrollDialogTo(keep);
+    await keep.click();
+    await expect(page.locator(".photo-proof img")).toBeVisible();
+    await setKeyboard(page, 375);
+    await cancel.click();
+    await page.setViewportSize({ width: 320, height: 568 });
+    await inset(page, 0, 0, 34);
+    await page.evaluate(
+      () => (document.documentElement.style.fontSize = "150%"),
+    );
+    await setKeyboard(page, 255, 12);
+    const detail = dialog.getByText(/unsaved photo and edits/);
+    await scrollDialogTo(detail);
+    await expect(dialog).toHaveAccessibleDescription(/unsaved photo and edits/);
+    expect(
+      await detail.evaluate(
+        (el) => el.parentElement!.clientHeight >= el.clientHeight,
+      ),
+    ).toBe(true);
+    const discard = dialog.getByRole("button", { name: "Discard changes" });
+    await scrollDialogTo(discard);
+    await betweenEdges(discard, 0, 0);
+    await discard.click();
+    await expect(file).toBeVisible();
+    await expect(page.locator(".photo-proof img")).toHaveCount(0);
+
+    await page.setViewportSize({ width: 667, height: 375 });
+    await page.goto("http://127.0.0.1:4273/app/settings#transfer");
+    await inset(page, 44, 44);
+    const password = page.getByLabel("Transfer passphrase");
+    await password.fill(crypto.randomUUID());
+    const picker = page.getByLabel("Open transfer");
+    await betweenEdges(picker, 44, 44);
+    await picker.evaluate((el) => el.scrollIntoView({ block: "center" }));
+    await fits(picker);
+    await picker.dispatchEvent("cancel");
+    await expect(password).toHaveValue("");
+    await expect(page.locator("#transfer-result")).toContainText(
+      "No records changed",
+    );
   } finally {
     await context.close();
   }

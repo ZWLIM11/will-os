@@ -212,3 +212,13 @@ html[data-options-short] #root .option-dialog[open] [data-menu-scroll] {
     padding: 0;
   }
 }
+
+/* Native file chooser controls stay usable with long filenames. */
+@media (max-width: 720px),
+  (orientation: landscape) and (max-height: 540px) and (max-width: 1050px) {
+  #root input[type="file"] {
+    min-height: 44px;
+    max-width: 100%;
+    overflow: hidden;
+  }
+}
