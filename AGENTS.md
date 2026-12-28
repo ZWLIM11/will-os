@@ -1,5 +1,13 @@
 # WILL OS
 
+## Editing private photos and installing WILL OS
+
+Carry forward the verified sharing release at bd352dc. The owner approved publishing only the tested Gallery and iPhone shortcut changes through main. Keep the optional Expo development project separate. Never sign, enroll a device, publish to Expo, start a paid service or access real photos for testing.
+
+Archive and Gallery open the same Creative Studio from a card or the active full-screen photo. Keep the photo in memory. Archive inserts a fresh local record with db.rows.add. A hosted copy requires explicit confirmation, sanitized JPEGs, an empty target ID, the source catalogue revision and a unique operation per rendered export. Verify the receipt before reporting success. Never promote the copy or pass the original ID to an update. Regression tests live in tests/photo-viewer.spec.ts and tests/gallery.ts via tests/connected.spec.ts.
+
+Keep /install script-free and the Safari route available without a profile. Only the public icon and fixed HTTPS /app URL belong in the optional unsigned profile. It must contain exactly one removable Web Clip and allow profile removal. No device enrollment, certificates, permissions, credentials, tracking or redirects. Test its actual content type with the local Worker and verify it again after deployment. See docs/IPHONE_INSTALL.md.
+
 ## Save and share on iPhone
 
 Published from GitHub main at bd352dc. Cloudflare and signed-out checks passed. Carry docs/iphone-studio-share-release forward.

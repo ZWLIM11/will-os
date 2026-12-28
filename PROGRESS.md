@@ -1,5 +1,15 @@
 # WILL OS · V3 continuity (legacy checklist 33/39)
 
+## Gallery copies and the iPhone download
+
+- The owner approved GitHub main and Cloudflare for the tested Gallery editing flow and optional shortcut. The Expo Go experiment stays separate. No production photos, credentials, account settings or paid services are needed.
+- Implemented direct Creative Studio editing from an Archive or Gallery card and from the currently displayed full-screen photo. The editor starts at the original aspect ratio. Archive inserts a separate local photo with its date and tags. Gallery saves a confirmed new JPEG draft, retains the original and reconciles interrupted saves by receipt. Returning to the list focuses the new copy.
+- Added a script-free download choice on /install alongside Safari installation. Parsed the generated plist independently, checked the full key list and icon bytes, and verified the camera QR resolves to the install page. The unsigned download is a removable full-screen web shortcut. No native binary is distributed.
+- Targeted Chromium tests passed for rotation, pixel comparison, cancellation, public feed isolation, a stale revision and a dropped response. The first sandboxed Worker run showed temporary sign-in unavailability. The disposable Worker rerun passed. Mobile WebKit and standalone Edge completed a synthetic sign-in, Archive save, private draft, cancel and retry with simulated safe areas and enlarged text. Root and companion audits reported zero vulnerabilities. The optional Windows companion passed four action tests, Expo dependency validation and the SDK 58 iOS bundle export.
+- Remaining checks include physical iPhone installation, iOS share sheet behavior and Expo Go on trusted Wi-Fi. No Apple signing or physical device was available.
+- Checkpoints 7a59547 and c0a8da5 passed npm run verify with lint, type checking, 50 unit tests, security scans, all builds and 185 browser tests. Both Wrangler dry runs passed. The local HTTPS harness logged certificate warnings while the signed-in checks passed. Repeated the WebKit and standalone Edge checks including focus on the new copy. A fresh extraction of the separate Windows ZIP installed from its lockfile, passed the four companion tests and built the same iOS bundle offline.
+- Next, push the reviewed fast-forward to main and verify Cloudflare's active commit, the public install page, the exact profile bytes and MIME type, and signed-out redirects and API denials. Record rollout results locally without triggering another deployment.
+
 ## Save and share on iPhone
 
 The owner approved publishing the tested WILL OS release. The phone and full-screen editor now prepare a local file, show a preview and offer Share image when the browser supports sharing that file. Download file remains available. On iPhone, choose Save Image in the system share sheet. Normal desktop editing still downloads directly.

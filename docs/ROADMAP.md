@@ -1,5 +1,7 @@
 Verified tasks: 33/39 (task count only). Owner authorized all six local phases. See PROGRESS.md for scope, acceptance evidence and open release gates. Commit references use local tags phase-N.
 
+Private photo editing and iPhone installation · Exercise Archive insertion, Gallery draft receipts, original preservation, rotation and the [removable shortcut](IPHONE_INSTALL.md). Keep physical device acceptance separate from browser checks. See [Gallery](GALLERY.md).
+
 Creative Studio · Local iPhone crop and zoom, full-screen preview, and image export. Synthetic checks cover safe areas, touch gestures, rotation, download contents and retry. Check the local export sheet, file-only sharing and download fallback. Test the native Save Image action on an iPhone separately. See [the release record](../PROGRESS.md).
 
 Device sync · [Windows and iPhone](DEVICE_SYNC.md). Structured records, encrypted snapshots, conflict review and collapsible Sanctuary navigation.

@@ -1,5 +1,11 @@
 # WILL OS — Master Product & Engineering Plan
 
+## Private photo editing and iPhone installation
+
+Allow direct editing of a selected private Archive or Gallery photo in Creative Studio, including the current image after a swipe. Keep edits transient until explicit export. Always create a separate private copy in the source library, preserve the original, and keep publication a separate decision. Confirm hosted uploads, protect against stale revisions and interrupted responses, and keep actions reachable in portrait, landscape and standalone display.
+
+Support a Windows and iPhone owner without an Apple Developer Program membership. Preserve Safari installation and offer an optional downloadable, removable full-screen Web Clip for the protected WILL OS entry. Keep native experiments separate, with no automatic signing, enrollment, paid services or distribution. See docs/IPHONE_INSTALL.md and docs/GALLERY.md.
+
 ## Hosted device sync and navigation
 
 The owner requested automatic sync between the Windows laptop and iPhone and collapsible navigation. Use opt-in encrypted record sync through the existing authenticated Worker with a separate pairing code, explicit conflict review and no paid resource activation. Preserve browser data and the independent backup flow. Scope and operating instructions are in docs/DEVICE_SYNC.md.

@@ -1,5 +1,11 @@
 # WILL OS releases
 
+## Gallery copies and the iPhone download
+
+- Open the current Archive or Gallery photo directly in Creative Studio, crop or zoom, then save a new private copy. The original keeps its pixels and publication status.
+- Return to the saved photo, cancel without writing, or retry an interrupted draft save without reusing the original as the target.
+- Added a downloadable, removable iPhone Web Clip on the install page and kept the Safari Home Screen option.
+
 ## Save and share on iPhone
 
 Published from GitHub main at bd352dc. Cloudflare and signed-out checks passed.
