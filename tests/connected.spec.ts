@@ -97,6 +97,13 @@ test("combined site protects setup, private files and owner sessions in local wo
         headers: { Origin: site },
         maxRedirects: 0,
       });
+    const profile = await remote.get(origin + "/assets/WILL-OS.mobileconfig");
+    expect(profile.status()).toBe(200);
+    expect(profile.headers()["content-type"]).toContain(
+      "application/x-apple-aspen-config",
+    );
+    expect(profile.headers()["set-cookie"]).toBeUndefined();
+    expect(await profile.text()).toContain("com.apple.webClip.managed");
     await page.goto(origin);
     await expect(page.locator("script")).toHaveCount(0);
     await page

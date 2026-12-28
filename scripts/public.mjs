@@ -1,4 +1,4 @@
-import { withAppMetadata } from "./iphone.mjs";
+import { iphoneShortcut, withAppMetadata } from "./iphone.mjs";
 import { themes, osPath } from "../design/v1.mjs";
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { build } from "vite";
@@ -77,6 +77,11 @@ writeFileSync(
   Referrer-Policy: no-referrer
   X-Content-Type-Options: nosniff
   Permissions-Policy: camera=(), microphone=(), geolocation=()
+
+/assets/WILL-OS.mobileconfig
+  Content-Type: application/x-apple-aspen-config
+  Cache-Control: no-store
+  X-Robots-Tag: noindex
 `,
 );
 for (const entry of readdirSync(root)) {
@@ -110,3 +115,8 @@ for (const file of [
     readFileSync("design/iphone/" + file),
   );
 }
+
+writeFileSync(
+  new URL("assets/WILL-OS.mobileconfig", root),
+  iphoneShortcut(readFileSync("design/iphone/will-180.png")),
+);
