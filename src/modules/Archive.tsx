@@ -3,12 +3,15 @@ import { PhotoPreview } from "../components/PhotoPreview";
 import { Link } from "react-router-dom";
 import { Records, title, date, tags, notes } from "../components/Records";
 import { Documents, fileValue } from "./Documents";
-import { save, remove, useRows } from "../database/store";
+import { PhotoStudio, type PhotoTarget } from "./PhotoStudio";
+import { blob } from "./galleryDraft";
+import { addPhotoCopy, save, remove, useRows } from "../database/store";
 import { day } from "../app/prefs";
 export function validPhoto(s: string) {
   return /^data:image\/(png|jpeg|webp);base64,/.test(s);
 }
 export default function Archive() {
+  const [target, open] = useState<PhotoTarget>();
   const [year, choose] = useState(""),
     [q, filter] = useState(""),
     [when, pick] = useState(day()),
@@ -32,8 +35,39 @@ export default function Archive() {
       alt: r.v.title,
       source: r.v.file,
     }));
+  function editPhoto(id: string) {
+    const source = visible.find((r) => r.id === id && r.kind === "photo");
+    if (!source) return;
+    open({
+      destination: "Archive",
+      load: async () => blob(source),
+      save: async (file) => {
+        if (file.size > 4000000)
+          throw Error(
+            "This edit is over 4 MB. Choose JPEG or a smaller width.",
+          );
+        try {
+          const created = await addPhotoCopy({
+            date: source.v.date,
+            tags: source.v.tags,
+            title:
+              source.v.title.replace(/\.(png|jpe?g|webp)$/i, "") +
+              " · edit." +
+              file.type.slice(6),
+            file: await fileValue(file),
+          });
+          return created.id;
+        } catch {
+          throw Error(
+            "Couldn’t save the copy. Check available storage and try again.",
+          );
+        }
+      },
+    });
+  }
   return (
     <>
+      {target && <PhotoStudio target={target} close={() => open(undefined)} />}
       <div className="row">
         <Link className="primary" to="/app/archive/gallery">
           Manage Me-Myself gallery →
@@ -128,10 +162,13 @@ export default function Archive() {
             )}
             {r.kind === "photo" && validPhoto(r.v.file) && (
               <>
-                <PhotoPreview id={r.id} photos={photos}>
+                <PhotoPreview id={r.id} photos={photos} onEdit={editPhoto}>
                   <img loading="lazy" alt="Private archive" src={r.v.file} />
                 </PhotoPreview>
                 <div className="row">
+                  <button onClick={() => editPhoto(r.id)}>
+                    Edit in Creative Studio
+                  </button>
                   <a download={r.v.title} href={r.v.file}>
                     Original
                   </a>

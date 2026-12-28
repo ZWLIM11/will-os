@@ -251,3 +251,85 @@ test("local Gallery preview and batch browsing leave unsaved changes and selecti
   await dialog.getByRole("button", { name: /Close photo/ }).tap();
   await expect(page.getByLabel("Include draft 2")).not.toBeChecked();
 });
+
+test("Archive edits the displayed photo, keeps its pixels and inserts one private copy", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  const sent: string[] = [];
+  page.on("request", (r) => {
+    if (r.method() === "POST" || r.url().includes("/api/gallery/"))
+      sent.push(r.url());
+  });
+  const triggers = await prepare(page);
+  const originals = await triggers.evaluateAll((nodes) =>
+    nodes.map((n) => ({
+      title: n.querySelector("img")!.closest("article")!.querySelector("h3")!
+        .textContent!,
+      url: n.querySelector("img")!.src,
+    })),
+  );
+  await triggers.first().tap();
+  await controls(page, 0, 0, 20, 32);
+  const viewer = page.getByRole("dialog", { name: "Photo preview" });
+  await viewer.getByRole("button", { name: "Next photo" }).tap();
+  await viewer.getByRole("button", { name: "Edit in Creative Studio" }).tap();
+  const editor = page.locator("dialog.studio-screen");
+  await expect(editor).toBeVisible();
+  const original = originals[1];
+  const size = original.title.includes("tall") ? [360, 780] : [960, 320];
+  const canvas = editor.locator("canvas");
+  await expect(canvas).toHaveAttribute("width", String(size[0]));
+  await expect(canvas).toHaveAttribute("height", String(size[1]));
+  await page.setViewportSize({ width: 667, height: 320 });
+  await editor.getByRole("button", { name: "Zoom in" }).tap();
+  await editor.getByRole("button", { name: "Back to Archive" }).tap();
+  await page.getByRole("button", { name: "Keep editing" }).tap();
+  const pixels = await canvas.evaluate((c: HTMLCanvasElement) => c.toDataURL());
+  expect(pixels).not.toEqual(original.url);
+  await editor.getByRole("button", { name: "Export image" }).tap();
+  const sheet = page.locator(".story-export");
+  await sheet.getByRole("button", { name: "Save private copy" }).tap();
+  await expect(
+    sheet.getByRole("status").filter({ hasText: "Private copy saved" }),
+  ).toBeVisible();
+  await sheet.getByRole("button", { name: "Close export" }).tap();
+  await editor.getByRole("button", { name: "Export image" }).tap();
+  await expect(sheet.getByText("Save private copy")).toHaveCount(0);
+  await sheet.getByRole("button", { name: "Back to Archive" }).tap();
+  await expect(editor).toHaveCount(0);
+  await expect(triggers).toHaveCount(3);
+  await expect(page.locator(".open-photo:focus")).toHaveAccessibleName(
+    / · edit\.png$/,
+  );
+  await page.reload();
+  const all = page.locator("article .open-photo");
+  await expect(all).toHaveCount(4);
+  const results = await all.evaluateAll((nodes) =>
+    nodes.map((n) => ({
+      title: n.closest("article")!.querySelector("h3")!.textContent!,
+      url: n.querySelector("img")!.src,
+    })),
+  );
+  for (const photo of originals)
+    expect(
+      results.some((p) => p.title === photo.title && p.url === photo.url),
+    ).toBe(true);
+  expect(
+    results.some(
+      (p) =>
+        p.title === original.title.replace(".png", " · edit.png") &&
+        p.url === pixels,
+    ),
+  ).toBe(true);
+  expect(sent).toEqual([]);
+  await page
+    .getByRole("button", { name: "Edit in Creative Studio" })
+    .first()
+    .tap();
+  await editor.getByRole("button", { name: "Zoom in" }).tap();
+  await editor.getByRole("button", { name: "Back to Archive" }).tap();
+  await page.getByRole("button", { name: "Discard edits" }).tap();
+  await expect(editor).toHaveCount(0);
+  await expect(all).toHaveCount(4);
+});

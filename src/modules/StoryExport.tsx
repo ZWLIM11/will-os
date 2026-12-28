@@ -1,8 +1,15 @@
 import { useLayoutEffect, useRef, useState } from "react";
-import { Download, Share, X } from "lucide-react";
+import type { PhotoSession } from "./PhotoStudio";
+import { GalleryDecision } from "./GalleryDecision";
+import { Copy, Download, Share, X } from "lucide-react";
 import "./story-export.css";
 
-export type EditedImage = { url: string; file: File; format: string };
+export type EditedImage = {
+  url: string;
+  file: File;
+  format: string;
+  operation: string;
+};
 
 function supportsSharing(file: File) {
   try {
@@ -18,17 +25,26 @@ function supportsSharing(file: File) {
 
 export function StoryExport({
   image,
+  session,
+  saved,
+  onSaved,
   size,
   dismiss,
   download,
 }: {
   image: EditedImage;
+  session?: PhotoSession;
+  saved: boolean;
+  onSaved: () => void;
   size: { width: number; height: number };
   dismiss: () => void;
   download: () => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [supported] = useState(() => supportsSharing(image.file));
+  const [review, ask] = useState(false);
+  const [saving, wait] = useState(false);
+  const [failure, fail] = useState("");
   const [sharing, setSharing] = useState(false);
   const [message, setMessage] = useState("");
   const [failedPreview, setFailedPreview] = useState(false);
@@ -39,6 +55,24 @@ export function StoryExport({
     node.showModal();
     return () => node.close();
   }, []);
+
+  async function saveCopy() {
+    if (!session || saving || saved) return;
+    wait(true);
+    fail("");
+    try {
+      await session.save(file, image.operation);
+      onSaved();
+    } catch (err) {
+      fail(
+        err instanceof Error
+          ? err.message
+          : "Couldn’t save this copy. Try again.",
+      );
+    } finally {
+      wait(false);
+    }
+  }
 
   async function share() {
     if (sharing) return;
@@ -64,6 +98,9 @@ export function StoryExport({
       ref={dialog}
       className="story-export"
       aria-labelledby="export-title"
+      onCancel={(e) => {
+        if (saving) e.preventDefault();
+      }}
       onClose={(e) => {
         if (!e.currentTarget.open) dismiss();
       }}
@@ -73,6 +110,7 @@ export function StoryExport({
         <button
           type="button"
           aria-label="Close export"
+          disabled={saving}
           onClick={() => dialog.current?.close()}
         >
           <X />
@@ -100,19 +138,77 @@ export function StoryExport({
           <small>
             {size.width} × {size.height} px · {format.toUpperCase()}
           </small>
+          {session && (
+            <>
+              {saved ? (
+                <>
+                  <p role="status">
+                    {session.destination === "Gallery"
+                      ? "Private draft saved."
+                      : "Private copy saved in Archive."}{" "}
+                    Original unchanged.
+                  </p>
+                  <button
+                    type="button"
+                    className="primary"
+                    onClick={session.close}
+                  >
+                    Back to {session.destination}
+                  </button>
+                </>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    className="primary"
+                    disabled={saving || sharing}
+                    onClick={() =>
+                      session.destination === "Gallery"
+                        ? ask(true)
+                        : void saveCopy()
+                    }
+                  >
+                    <Copy />
+                    {saving ? "Saving…" : "Save private copy"}
+                  </button>
+                  <p>
+                    {session.destination === "Gallery"
+                      ? "New private JPEG draft in Gallery."
+                      : "New photo in Private Archive."}{" "}
+                    Original unchanged.
+                  </p>
+                  {failure && <p role="alert">{failure}</p>}
+                </>
+              )}
+              {review && (
+                <GalleryDecision
+                  review={{
+                    title: "Save a private copy?",
+                    detail:
+                      "Upload the edit as a new private JPEG draft on Cloudflare with the original gallery details. Nothing will be published.",
+                    confirmLabel: "Save private draft",
+                    confirm: () => void saveCopy(),
+                  }}
+                  dismiss={() => ask(false)}
+                />
+              )}
+            </>
+          )}
           {supported && (
             <button
               type="button"
-              className="primary"
+              className={session ? undefined : "primary"}
               aria-describedby="share-hint"
-              disabled={sharing}
+              disabled={sharing || saving}
               onClick={share}
             >
               <Share /> {sharing ? "Sharing…" : "Share image"}
             </button>
           )}
           <a
-            className={supported ? "download-file" : "download-file primary"}
+            className={
+              supported || session ? "download-file" : "download-file primary"
+            }
             href={url}
             download={file.name}
             onClick={download}

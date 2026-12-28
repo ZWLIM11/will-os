@@ -8,7 +8,7 @@ import type { Row } from "../database/store";
 import type { Library } from "./Gallery";
 import { useFresh } from "../app/Session";
 
-const url = "/api/gallery/owner";
+import { blob, send, reason, url } from "./galleryDraft";
 const categories = ["Nature", "City", "Street", "Travel", "Food"];
 const labels = { title: 90, alt: 240, caption: 500 };
 type Item = {
@@ -26,40 +26,6 @@ type Item = {
   recovered?: string;
   restoreSource?: string;
 };
-
-function blob(source: File | Row) {
-  if (source instanceof File) return source;
-  const file = source.v.file;
-  if (!/^data:image\/(jpeg|png|webp);base64,/.test(file))
-    throw Error("Invalid archive photo.");
-  const [header, raw] = file.split(",");
-  return new Blob([Uint8Array.from(atob(raw), (c) => c.charCodeAt(0))], {
-    type: header.slice(5, -7),
-  });
-}
-async function send(body: FormData) {
-  const response = await fetch(url, {
-    method: "POST",
-    headers: { "X-Will-Intent": "gallery" },
-    body,
-    redirect: "error",
-    cache: "no-store",
-    signal: AbortSignal.timeout(30000),
-  });
-  if (!response.ok) throw Error(String(response.status));
-  return (await response.json()) as Library;
-}
-function reason(e: unknown) {
-  const code = e instanceof Error ? e.message : "";
-  if (code === "409")
-    return "Gallery changed. Check the catalogue, review and try again.";
-  if (["401", "428", "403"].includes(code))
-    return "Sign in again or verify access and review the catalogue.";
-  if (code === "413") return "Check the remaining space and file size.";
-  if (["400", "415"].includes(code))
-    return "Review this image and its details.";
-  return "Outcome unknown. Check the catalogue before retrying.";
-}
 
 export default function PhotoBatch({
   library,

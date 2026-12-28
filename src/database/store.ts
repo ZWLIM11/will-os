@@ -213,6 +213,17 @@ export function useRowRead(kind?: Kind | Kind[]) {
   }, [JSON.stringify(kind)]);
   return { rows: read?.rows ?? [], failed: read?.failed, loading: !read };
 }
+// A Creative Studio copy can never replace a row, even on an ID collision.
+export async function addPhotoCopy(v: Values) {
+  const record = row.parse({
+    kind: "photo",
+    v,
+    id: crypto.randomUUID(),
+    updated: new Date().toISOString(),
+  });
+  await db.rows.add(record);
+  return record;
+}
 export async function save(
   kind: Kind,
   v: Values,

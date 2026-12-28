@@ -4,6 +4,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Expand,
+  Pencil,
   Minus,
   Plus,
   Scan,
@@ -23,10 +24,12 @@ export function PhotoPreview({
   photos,
   id,
   children,
+  onEdit,
 }: {
   photos: PreviewPhoto[];
   id: string;
   children: ReactNode;
+  onEdit?: (id: string) => void;
 }) {
   const [open, setOpen] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -37,6 +40,7 @@ export function PhotoPreview({
       <button
         type="button"
         className="open-photo"
+        data-photo-id={id}
         ref={trigger}
         aria-label={"Open full screen · " + photo.title}
         aria-haspopup="dialog"
@@ -50,6 +54,7 @@ export function PhotoPreview({
           <Viewer
             photos={photos}
             initial={id}
+            onEdit={onEdit}
             dismiss={() => {
               setOpen(false);
               trigger.current?.focus({ preventScroll: true });
@@ -64,10 +69,12 @@ export function PhotoPreview({
 function Viewer({
   photos,
   initial,
+  onEdit,
   dismiss,
 }: {
   photos: PreviewPhoto[];
   initial: string;
+  onEdit?: (id: string) => void;
   dismiss: () => void;
 }) {
   const [selected, select] = useState(initial);
@@ -207,6 +214,21 @@ function Viewer({
         >
           <Plus />
         </button>
+        {onEdit && (
+          <button
+            type="button"
+            className="viewer-edit"
+            aria-label="Edit in Creative Studio"
+            title="Edit in Creative Studio"
+            disabled={!loaded}
+            onClick={() => {
+              dialog.current?.close();
+              onEdit(photo.id);
+            }}
+          >
+            <Pencil />
+          </button>
+        )}
         <button
           type="button"
           className="viewer-close"

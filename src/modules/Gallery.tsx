@@ -11,7 +11,8 @@ import { usePref } from "../app/prefs";
 import { preparePhoto } from "./galleryImages";
 import "./gallery.css";
 
-const api = "/api/gallery/owner";
+import { PhotoStudio, type PhotoTarget } from "./PhotoStudio";
+import { blob, saveGalleryCopy, url as api } from "./galleryDraft";
 const empty = { title: "", alt: "", category: "Nature", caption: "" };
 type Photo = typeof empty & { id: string; published: boolean };
 export type Library = {
@@ -35,6 +36,7 @@ export default function Gallery() {
   const verify = useFresh();
   const theme = canonical(usePref("theme", "Dark"));
   const archive = useRows("photo");
+  const [target, open] = useState<PhotoTarget>();
   const [library, setLibrary] = useState<Library>();
   const [editing, select] = useState<Photo>();
   const [fields, change] = useState(empty);
@@ -247,6 +249,36 @@ export default function Gallery() {
       wait(false);
     }
   }
+  function editPhoto(id: string) {
+    const photo = library?.photos.find((p) => p.id === id);
+    if (!online || !library || !photo || busy) return;
+    // Keep the revision captured alongside the source. Never rebase an edit
+    // over another device's changes or send the source ID as a write target.
+    let revision = library.revision;
+    open({
+      destination: "Gallery",
+      load: async (signal) => {
+        const response = await fetch(api + "/" + photo.id, {
+          signal,
+          cache: "no-store",
+          redirect: "error",
+        });
+        if (!response.ok) throw Error();
+        return response.blob();
+      },
+      save: async (file, operation) => {
+        const { state, id } = await saveGalleryCopy(
+          photo,
+          revision,
+          file,
+          operation,
+        );
+        revision = state.revision;
+        setLibrary(state);
+        return id;
+      },
+    });
+  }
   const source = preview || (editing ? api + "/" + editing.id : "");
   const photos =
     library?.photos.map((p) => ({
@@ -258,6 +290,7 @@ export default function Gallery() {
   const published = library?.photos.filter((p) => p.published).length || 0;
   return (
     <div className="photo-manager">
+      {target && <PhotoStudio target={target} close={() => open(undefined)} />}
       {review && (
         <GalleryDecision review={review} dismiss={() => setReview(undefined)} />
       )}
@@ -357,13 +390,7 @@ export default function Gallery() {
                     )
                       return;
                     try {
-                      const [header, raw] = row.v.file.split(",");
-                      void prepare(
-                        new Blob(
-                          [Uint8Array.from(atob(raw), (c) => c.charCodeAt(0))],
-                          { type: header.slice(5, -7) },
-                        ),
-                      );
+                      void prepare(blob(row));
                     } catch {
                       report("Choose another archive image.");
                     }
@@ -514,7 +541,11 @@ export default function Gallery() {
           </p>
           {library.photos.map((p, i) => (
             <article className="photo-entry" key={p.id} aria-label={p.title}>
-              <PhotoPreview id={p.id} photos={photos}>
+              <PhotoPreview
+                id={p.id}
+                photos={photos}
+                onEdit={busy ? undefined : editPhoto}
+              >
                 <img
                   src={api + "/" + p.id + "/thumb"}
                   loading="lazy"
@@ -538,6 +569,9 @@ export default function Gallery() {
                     }}
                   >
                     Edit
+                  </button>
+                  <button disabled={busy} onClick={() => editPhoto(p.id)}>
+                    Edit in Creative Studio
                   </button>
                   <button
                     disabled={busy || dirty || i === 0}

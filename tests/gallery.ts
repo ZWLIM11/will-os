@@ -655,4 +655,67 @@ export async function checkGallery(
     await isolated.close();
   }
   expect(await (await owner.get(api)).json()).toEqual(after);
+  const previous = page.viewportSize()!;
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.goto(origin + "/app/archive/gallery");
+  const original = after.photos[0];
+  const originalURL = api + "/" + original.id;
+  const pixels = await (await owner.get(originalURL)).body();
+  const edit = page
+    .locator(".photo-entry")
+    .first()
+    .getByRole("button", { name: "Edit in Creative Studio" });
+  await edit.click();
+  const studio = page.locator("dialog.studio-screen");
+  await studio.getByRole("button", { name: "Zoom in" }).click();
+  await studio.getByRole("button", { name: "Export image" }).click();
+  const sheet = page.locator(".story-export");
+  await sheet.getByRole("button", { name: "Save private copy" }).click();
+  await page.getByRole("button", { name: "Keep editing" }).click();
+  expect(await (await owner.get(api)).json()).toEqual(after);
+  let attempts = 0;
+  await page.route(api, async (route) => {
+    if (route.request().method() !== "POST") return route.continue();
+    attempts++;
+    if (attempts === 1) return route.fulfill({ status: 409 });
+    expect((await route.fetch()).ok()).toBe(true);
+    await route.abort("failed");
+  });
+  async function submitCopy() {
+    await sheet.getByRole("button", { name: "Save private copy" }).click();
+    await sheet.getByRole("button", { name: "Save private draft" }).click();
+  }
+  await submitCopy();
+  await expect(sheet.getByRole("alert")).toContainText("Gallery changed");
+  expect(await (await owner.get(api)).json()).toEqual(after);
+  await submitCopy();
+  await expect(
+    sheet.getByText(/Private draft saved\. Original unchanged/),
+  ).toBeVisible();
+  await sheet.getByRole("button", { name: "Back to Gallery" }).click();
+  await expect(page.locator(".open-photo:focus")).toHaveAccessibleName(
+    / · edit$/,
+  );
+  await page.unroute(api);
+  expect(attempts).toBe(2);
+  const result = await (await owner.get(api)).json();
+  expect(result.photos).toHaveLength(3);
+  expect(result.photos.slice(0, 2)).toEqual(after.photos);
+  const draft = result.photos[2];
+  expect(draft).toMatchObject({
+    published: false,
+    alt: original.alt,
+    category: original.category,
+    caption: original.caption,
+  });
+  expect(draft.title).toContain(" · edit");
+  expect(draft.id).not.toBe(original.id);
+  expect((await (await owner.get(originalURL)).body()).equals(pixels)).toBe(
+    true,
+  );
+  expect(
+    (await (await owner.get(api + "/" + draft.id)).body()).equals(pixels),
+  ).toBe(false);
+  expect(await publicPhotos()).toEqual(published.slice(0, 1));
+  await page.setViewportSize(previous);
 }

@@ -178,12 +178,12 @@ dialog.photo-viewer[open] {
     font-size: 0;
   }
 }
-@container (max-width: 359px) {
+@container (max-width: 404px) {
   .viewer-count {
     display: none;
   }
 }
-@container (max-width: 299px) {
+@container (max-width: 343px) {
   .viewer-bar .viewer-fit {
     min-width: 44px;
   }
@@ -194,7 +194,7 @@ dialog.photo-viewer[open] {
     display: none;
   }
 }
-@container (max-width: 271px) {
+@container (max-width: 315px) {
   .viewer-bar {
     flex-wrap: wrap-reverse;
     justify-content: center;

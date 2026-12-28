@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
+  ArrowLeft,
   Download,
   Images,
   FileDown,
@@ -19,17 +20,32 @@ import {
   type Crop,
   type Story,
 } from "./story";
+import type { PhotoSession } from "./PhotoStudio";
+import { GalleryDecision } from "./GalleryDecision";
+import "./gallery.css";
 import "./creative.css";
 
 const phone =
   "(max-width: 720px), (orientation: landscape) and (max-height: 540px) and (max-width: 1050px)";
 
-export default function Creative() {
+export default function Creative({ session }: { session?: PhotoSession } = {}) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const modal = useRef<HTMLDialogElement>(null);
   const expand = useRef<HTMLButtonElement>(null);
-  const [full, setFull] = useState(false);
-  const [story, setStory] = useState(initial);
+  const [full, setFull] = useState(!!session);
+  const [saved, markSaved] = useState(false);
+  const [discard, askDiscard] = useState(false);
+  const [story, setStory] = useState<Story>(() =>
+    session
+      ? {
+          ...initial,
+          layout: "Photo",
+          pad: 0,
+          width: Math.min(2160, session.bitmap.width),
+          images: [{ bitmap: session.bitmap, crop: centered }],
+        }
+      : initial,
+  );
   const [last, remember] = useState<Story>();
   const [focused, select] = useState<ImageBitmap>();
   const [format, choose] = useState("png");
@@ -64,13 +80,13 @@ export default function Creative() {
       [...images, ...(last?.images ?? [])].map((p) => p.bitmap),
     );
     for (const bitmap of retained.current)
-      if (!next.has(bitmap)) bitmap.close();
+      if (bitmap !== session?.bitmap && !next.has(bitmap)) bitmap.close();
     retained.current = next;
   }, [images, last]);
   useEffect(
     () => () => {
       generation.current++;
-      for (const b of retained.current) b.close();
+      for (const b of retained.current) if (b !== session?.bitmap) b.close();
     },
     [],
   );
@@ -86,6 +102,7 @@ export default function Creative() {
     setCopy(undefined);
     setShowExport(false);
     setDownloaded(false);
+    markSaved(false);
     exporting(false);
     report("");
     return () => {
@@ -188,7 +205,12 @@ export default function Creative() {
           try {
             const file = new File([blob], name, { type: blob.type });
             const url = URL.createObjectURL(file);
-            setCopy({ url, file, format: actual });
+            setCopy({
+              url,
+              file,
+              format: actual,
+              operation: crypto.randomUUID().replaceAll("-", ""),
+            });
             exporting(false);
             if (showOptions) {
               setShowExport(true);
@@ -210,7 +232,15 @@ export default function Creative() {
       failed();
     }
   }
+  function requestClose() {
+    if (session && last && !saved) askDiscard(true);
+    else modal.current?.close();
+  }
   function finish() {
+    if (session) {
+      session.close();
+      return;
+    }
     pending.current++;
     exporting(false);
     setFull(false);
@@ -223,10 +253,13 @@ export default function Creative() {
           <button
             type="button"
             className="studio-exit"
-            aria-label="Done editing"
-            onClick={() => modal.current?.close()}
+            aria-label={
+              session ? "Back to " + session.destination : "Done editing"
+            }
+            onClick={requestClose}
           >
-            <Minimize2 /> <span>Done</span>
+            {session ? <ArrowLeft /> : <Minimize2 />}{" "}
+            <span>{session ? "Back" : "Done"}</span>
           </button>
         ) : (
           <button
@@ -403,8 +436,17 @@ export default function Creative() {
                 value={layout}
                 onChange={(e) => patch({ layout: e.target.value })}
               >
-                {["Rows", "Columns", "Hero", "Highlight", "Resize"].map((m) => (
-                  <option key={m}>{m}</option>
+                {(session
+                  ? ["Photo", "Highlight", "Rows", "Resize"]
+                  : ["Rows", "Columns", "Hero", "Highlight", "Resize"]
+                ).map((m) => (
+                  <option key={m} value={m}>
+                    {session && m === "Rows"
+                      ? "Story · 9:16"
+                      : session && m === "Highlight"
+                        ? "Square"
+                        : m}
+                  </option>
                 ))}
               </select>
             </label>
@@ -414,7 +456,15 @@ export default function Creative() {
                 value={width}
                 onChange={(e) => patch({ width: +e.target.value })}
               >
-                {[720, 1080, 1440, 2160].map((n) => (
+                {[
+                  ...new Set([
+                    ...(session ? [Math.min(2160, session.bitmap.width)] : []),
+                    720,
+                    1080,
+                    1440,
+                    2160,
+                  ]),
+                ].map((n) => (
                   <option key={n}>{n}</option>
                 ))}
               </select>
@@ -422,7 +472,7 @@ export default function Creative() {
             {layout === "Highlight" && (
               <p>Highlight makes a square cover with the first photo.</p>
             )}
-            {cropEnabled && (
+            {cropEnabled && layout !== "Photo" && (
               <label>
                 Padding · {pad}px
                 <input
@@ -498,47 +548,57 @@ export default function Creative() {
     </div>
   );
   return (
-    <section className="creative-studio">
-      <h2>Story maker</h2>
-      <p>
-        Make a 9:16 collage, a square cover or a resized copy. Photos stay on
-        this device. Your originals stay unchanged.
-      </p>
-      <label className="studio-choose">
-        <Images aria-hidden="true" size={20} />
-        Choose photos
-        <input
-          type="file"
-          aria-describedby="studio-limit"
-          multiple
-          accept="image/png,image/jpeg,image/webp"
-          disabled={loading || busy}
-          onChange={(e) => {
-            const files = Array.from(e.target.files || []);
-            e.target.value = "";
-            void pick(files);
-          }}
-        />
-      </label>
-      <small id="studio-limit">
-        PNG, JPEG or WebP · Up to six photos, 10 MB and 24 MP each.
-      </small>
-      {(loading || images.length > 0) && (
-        <small role="status">
-          {loading
-            ? "Preparing photos…"
-            : (images.length === 1 ? "1 photo" : images.length + " photos") +
-              " in the editor. A new selection replaces " +
-              (images.length === 1 ? "it." : "them.")}
-        </small>
+    <>
+      {!session && (
+        <section className="creative-studio">
+          <h2>Story maker</h2>
+          <p>
+            Make a 9:16 collage, a square cover or a resized copy. Photos stay
+            on this device. Your originals stay unchanged.
+          </p>
+          <label className="studio-choose">
+            <Images aria-hidden="true" size={20} />
+            Choose photos
+            <input
+              type="file"
+              aria-describedby="studio-limit"
+              multiple
+              accept="image/png,image/jpeg,image/webp"
+              disabled={loading || busy}
+              onChange={(e) => {
+                const files = Array.from(e.target.files || []);
+                e.target.value = "";
+                void pick(files);
+              }}
+            />
+          </label>
+          <small id="studio-limit">
+            PNG, JPEG or WebP · Up to six photos, 10 MB and 24 MP each.
+          </small>
+          {(loading || images.length > 0) && (
+            <small role="status">
+              {loading
+                ? "Preparing photos…"
+                : (images.length === 1
+                    ? "1 photo"
+                    : images.length + " photos") +
+                  " in the editor. A new selection replaces " +
+                  (images.length === 1 ? "it." : "them.")}
+            </small>
+          )}
+          {!images.length && error && <p role="alert">{error}</p>}
+        </section>
       )}
-      {!images.length && error && <p role="alert">{error}</p>}
       {!!images.length &&
         (full ? (
           <dialog
             ref={modal}
             className="studio-screen"
-            aria-label="Story editor"
+            aria-label={session ? "Creative Studio" : "Story editor"}
+            onCancel={(e) => {
+              e.preventDefault();
+              requestClose();
+            }}
             onClose={(e) => {
               if (!e.currentTarget.open) finish();
             }}
@@ -551,6 +611,9 @@ export default function Creative() {
       {showExport && copy && (
         <StoryExport
           image={copy}
+          session={session}
+          saved={saved}
+          onSaved={() => markSaved(true)}
           size={size}
           dismiss={() => {
             setShowExport(false);
@@ -559,6 +622,17 @@ export default function Creative() {
           download={() => setDownloaded(true)}
         />
       )}
-    </section>
+      {discard && (
+        <GalleryDecision
+          review={{
+            title: "Discard your edits?",
+            detail: "Your original photo will stay unchanged.",
+            confirmLabel: "Discard edits",
+            confirm: finish,
+          }}
+          dismiss={() => askDiscard(false)}
+        />
+      )}
+    </>
   );
 }

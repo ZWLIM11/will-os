@@ -16,7 +16,7 @@ export const initial: Story = {
 };
 export function dimensions({ layout, width, images }: Story) {
   const source = images[0]?.bitmap;
-  if (layout === "Resize" && source) {
+  if ((layout === "Photo" || layout === "Resize") && source) {
     const w = Math.max(
       1,
       Math.min(width, Math.round((4096 * source.width) / source.height)),
@@ -59,7 +59,7 @@ export function frames(
 
 export function storyFrames(story: Story) {
   const { width, height } = dimensions(story);
-  if (story.layout === "Resize")
+  if (story.layout === "Resize" || story.layout === "Photo")
     return story.images.length ? [[0, 0, width, height]] : [];
   const count =
     story.layout === "Highlight"

@@ -1,5 +1,13 @@
 # Me-Myself photography
 
+## Edit a copy on iPhone
+
+Open **Archive** or **Gallery Manager** and choose **Edit in Creative Studio**. In full screen you can swipe to a photo and tap the pencil. Pinch and drag, or use the zoom and position controls. Choose **Export image → Save private copy**. To cancel, close the export sheet and use **Back**. Confirm discard if prompted.
+
+- **Private Archive** creates a new photo on this device with the original date and tags. The 4 MB limit still applies. Choose JPEG or reduce the width if needed. No Gallery upload occurs.
+- **Gallery Manager** asks you to confirm **Save private draft**. This uploads a new resized JPEG and thumbnail with the gallery details, even when the source is published. Return to Gallery and check the alt text before separately publishing. The original and public feed remain unchanged.
+- **Photos on iPhone** is a separate destination. Tap **Share image → Save Image** if offered. Confirm in Photos. After a save conflict, keep a download of your edit before reloading. A lost response is checked against the operation receipt. If the outcome is unclear, inspect the catalogue before trying again.
+
 Sign in to [Gallery Manager](https://will-os.limziwei2004.workers.dev/app/archive/gallery) or select Archive → Manage Me-Myself gallery. Choose a file or a Private Archive photo. Check the preview for people, text and locations. Enter a title, category and useful alt text. The optional caption is public too. Save draft uploads a private copy to Cloudflare. To publish a draft, choose Edit and then Publish photo. Confirm the public audience.
 
 Visit [Photography](https://me-myself.limziwei2004.workers.dev/#photography) or reload it to see changes. Category determines the album. Move photos earlier or later to choose the first public photo. Edit replaces a photo or changes its details. Unpublish returns a photo to drafts. Delete removes the gallery copy from active storage. These actions cannot recall downloads or already open pages.
